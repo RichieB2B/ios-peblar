@@ -74,11 +74,9 @@
     }
     .nav-logo-icon {
       width: 32px; height: 32px; border-radius: 8px;
-      background: var(--orange);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 18px; color: white;
-      font-family: Georgia, serif; font-style: italic;
+      overflow: hidden; flex-shrink: 0;
     }
+    .nav-logo-icon img { width: 100%; height: 100%; display: block; }
     .nav-links { display: flex; gap: 28px; list-style: none; }
     .nav-links a {
       font-size: 15px; color: var(--ink-soft); text-decoration: none;
@@ -103,14 +101,11 @@
     .hero-badge svg { width: 14px; height: 14px; }
     .hero-icon {
       width: 120px; height: 120px; border-radius: 26px;
-      background: white;
       box-shadow: var(--shadow-lg), 0 0 0 1px var(--border);
       margin: 0 auto 36px;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 72px; color: var(--orange);
-      font-family: Georgia, serif; font-style: italic;
       overflow: hidden;
     }
+    .hero-icon img { width: 100%; height: 100%; display: block; }
     .hero h1 {
       font-size: clamp(38px, 7vw, 64px);
       font-weight: 800; letter-spacing: -1.5px; line-height: 1.1;
@@ -345,7 +340,7 @@
 <nav>
   <div class="container nav-inner">
     <a href="#" class="nav-logo">
-      <div class="nav-logo-icon">p</div>
+      <div class="nav-logo-icon"><img src="AppIcon.png" alt="Peblar Control icon" /></div>
       Peblar Control
     </a>
     <ul class="nav-links">
@@ -365,7 +360,7 @@
       <svg viewBox="0 0 24 24" class="icon"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
       Native iOS App
     </div>
-    <div class="hero-icon">p</div>
+    <div class="hero-icon"><img src="AppIcon.png" alt="Peblar Control app icon" /></div>
     <h1>Your Peblar charger,<br><span>in your pocket.</span></h1>
     <p>Peblar Control is a native iPhone companion for Peblar EV chargers. Monitor live power data, switch smart charging modes, manage RFID tokens, update firmware — all from a clean iOS interface.</p>
     <div class="hero-actions">
@@ -714,7 +709,7 @@
 <footer>
   <div class="container">
     <div class="footer-logo">
-      <div class="nav-logo-icon">p</div>
+      <div class="nav-logo-icon"><img src="AppIcon.png" alt="Peblar Control icon" /></div>
       Peblar Control
     </div>
     <p>
