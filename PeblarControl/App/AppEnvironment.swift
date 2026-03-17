@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import WidgetKit
 
 @MainActor
 @Observable
@@ -48,6 +49,7 @@ final class AppEnvironment {
 
             KeychainService.saveCredentials(ChargerCredentials(host: trimmedHost, password: password))
             isConnected = true
+            WidgetCenter.shared.reloadAllTimelines()
         } catch {
             connectionError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
@@ -66,6 +68,7 @@ final class AppEnvironment {
         health = nil
         userConfig = nil
         KeychainService.deleteCredentials()
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     // MARK: - Data Refresh

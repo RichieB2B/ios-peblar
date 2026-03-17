@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Smart Charging Mode
 
-enum SmartChargingMode: String, CaseIterable, Identifiable {
+enum SmartChargingMode: String, CaseIterable, Identifiable, Sendable {
     case defaultMode = "default"
     case fastSolar = "fast_solar"
     case smartSolar = "smart_solar"

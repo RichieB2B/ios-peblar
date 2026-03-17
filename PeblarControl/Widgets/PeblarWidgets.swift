@@ -1,5 +1,6 @@
 import WidgetKit
 import SwiftUI
+import AppIntents
 
 // MARK: - Timeline Entry
 
@@ -80,9 +81,12 @@ private struct SmallWidgetView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.orange)
                 Spacer()
-                Circle()
-                    .fill(stateColor)
-                    .frame(width: 8, height: 8)
+                Button(intent: RefreshWidgetIntent()) {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .buttonStyle(.plain)
             }
             .padding(.bottom, 6)
 
@@ -155,9 +159,17 @@ private struct MediumWidgetView: View {
 
                 Spacer()
 
-                Text(entry.date, style: .time)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                HStack(spacing: 6) {
+                    Text(entry.date, style: .time)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                    Button(intent: RefreshWidgetIntent()) {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
 
             Divider()
@@ -192,9 +204,17 @@ private struct LargeWidgetView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text(entry.date, style: .time)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
+                HStack(spacing: 6) {
+                    Text(entry.date, style: .time)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                    Button(intent: RefreshWidgetIntent()) {
+                        Image(systemName: "arrow.clockwise")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                    .buttonStyle(.plain)
+                }
             }
 
             if let msg = entry.errorMessage {
@@ -293,6 +313,18 @@ private struct PhaseCol: View {
             Text("\(power) W").font(.caption.monospacedDigit())
             Text(String(format: "%.1f A", Double(current) / 1000)).font(.caption2).foregroundStyle(.secondary)
         }
+    }
+}
+
+// MARK: - Refresh Intent
+
+struct RefreshWidgetIntent: AppIntent {
+    static var title: LocalizedStringResource = "Refresh Peblar Widget"
+    static var description = IntentDescription("Fetches the latest data from your Peblar charger.")
+
+    func perform() async throws -> some IntentResult {
+        WidgetCenter.shared.reloadAllTimelines()
+        return .result()
     }
 }
 
