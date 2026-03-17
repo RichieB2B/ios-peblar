@@ -1,0 +1,309 @@
+import SwiftUI
+
+struct DashboardView: View {
+
+    @Environment(AppEnvironment.self) private var appEnv
+    @State private var refreshTimer: Timer?
+    @State private var isRefreshing = false
+    @State private var lastRefresh: Date?
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                // EV Connection Status Card
+                NavigationLink { EVInterfaceView() } label: {
+                    EVStatusCard()
+                }
+                .buttonStyle(.plain)
+
+                // Power / Meter Summary Card
+                NavigationLink { MeterView() } label: {
+                    MeterSummaryCard()
+                }
+                .buttonStyle(.plain)
+
+                // Errors & Warnings Card
+                if let system = appEnv.system,
+                   (!system.activeErrorCodes.isEmpty || !system.activeWarningCodes.isEmpty) {
+                    NavigationLink { SystemStatusView() } label: {
+                        AlertsCard(system: system)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                // Signal & Uptime Card
+                if let system = appEnv.system {
+                    NavigationLink { SystemStatusView() } label: {
+                        SystemSummaryCard(system: system)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding()
+        }
+        .navigationTitle("Dashboard")
+        .navigationBarTitleDisplayMode(.large)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                HStack(spacing: 4) {
+                    if let last = lastRefresh {
+                        Text(last, format: .dateTime.hour().minute().second())
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    if isRefreshing {
+                        ProgressView().scaleEffect(0.7)
+                    } else {
+                        Button {
+                            Task { await refresh() }
+                        } label: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                    }
+                }
+            }
+        }
+        .task {
+            await refresh()
+            startAutoRefresh()
+        }
+        .onDisappear {
+            stopAutoRefresh()
+        }
+    }
+
+    private func refresh() async {
+        isRefreshing = true
+        await appEnv.refreshDashboard()
+        lastRefresh = Date()
+        isRefreshing = false
+    }
+
+    private func startAutoRefresh() {
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
+            Task { @MainActor in await refresh() }
+        }
+    }
+
+    private func stopAutoRefresh() {
+        refreshTimer?.invalidate()
+        refreshTimer = nil
+    }
+}
+
+// MARK: - EV Status Card
+
+private struct EVStatusCard: View {
+
+    @Environment(AppEnvironment.self) private var appEnv
+
+    var body: some View {
+        CardContainer {
+            HStack {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("EV Status", systemImage: "ev.plug.ac.type.1.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+
+                    if let ev = appEnv.evInterface {
+                        Text(ev.cpState.displayName)
+                            .font(.title3.bold())
+                            .foregroundStyle(statusColor(for: ev.cpState))
+
+                        Text("Limit: \(String(format: "%.1f", Double(ev.chargeCurrentLimit) / 1000)) A  |  Actual: \(String(format: "%.1f", Double(ev.chargeCurrentLimitActual) / 1000)) A")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+
+                        Text("Source: \(ev.chargeCurrentLimitSource.rawValue)")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    } else {
+                        Text("Loading…")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                if let ev = appEnv.evInterface {
+                    Image(systemName: ev.cpState == .charging ? "bolt.circle.fill" : "bolt.circle")
+                        .font(.system(size: 48))
+                        .foregroundStyle(statusColor(for: ev.cpState))
+                }
+            }
+        }
+    }
+
+    private func statusColor(for state: CPState) -> Color {
+        switch state {
+        case .charging: return .green
+        case .chargingSuspended: return .yellow
+        case .noEVConnected: return .secondary
+        case .error, .fault, .invalid: return .red
+        default: return .orange
+        }
+    }
+}
+
+// MARK: - Meter Summary Card
+
+private struct MeterSummaryCard: View {
+
+    @Environment(AppEnvironment.self) private var appEnv
+
+    var body: some View {
+        CardContainer {
+            VStack(alignment: .leading, spacing: 12) {
+                Label("Power & Energy", systemImage: "bolt.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+
+                if let meter = appEnv.meter {
+                    HStack(spacing: 0) {
+                        MetricItem(
+                            value: "\(meter.powerTotal)",
+                            unit: "W",
+                            label: "Total Power"
+                        )
+                        Divider().frame(height: 44)
+                        MetricItem(
+                            value: String(format: "%.2f", meter.energySessionKWh),
+                            unit: "kWh",
+                            label: "Session"
+                        )
+                        Divider().frame(height: 44)
+                        MetricItem(
+                            value: String(format: "%.2f", meter.totalCurrentAmps),
+                            unit: "A",
+                            label: "Current"
+                        )
+                    }
+
+                    Divider()
+
+                    // Per-phase power
+                    HStack {
+                        PhaseLabel(phase: "L1", power: meter.powerPhase1, current: meter.currentPhase1)
+                        Spacer()
+                        PhaseLabel(phase: "L2", power: meter.powerPhase2, current: meter.currentPhase2)
+                        Spacer()
+                        PhaseLabel(phase: "L3", power: meter.powerPhase3, current: meter.currentPhase3)
+                    }
+                } else {
+                    Text("Loading…")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}
+
+private struct MetricItem: View {
+    let value: String
+    let unit: String
+    let label: String
+
+    var body: some View {
+        VStack(spacing: 2) {
+            HStack(alignment: .lastTextBaseline, spacing: 2) {
+                Text(value).font(.title2.monospacedDigit().bold())
+                Text(unit).font(.caption).foregroundStyle(.secondary)
+            }
+            Text(label).font(.caption2).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct PhaseLabel: View {
+    let phase: String
+    let power: Int
+    let current: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(phase).font(.caption.bold()).foregroundStyle(.secondary)
+            Text("\(power) W").font(.caption.monospacedDigit())
+            Text(String(format: "%.1f A", Double(current) / 1000)).font(.caption2).foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - Alerts Card
+
+private struct AlertsCard: View {
+    let system: PeblarSystem
+
+    var body: some View {
+        CardContainer {
+            VStack(alignment: .leading, spacing: 8) {
+                if !system.activeErrorCodes.isEmpty {
+                    Label("Errors", systemImage: "exclamationmark.octagon.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.red)
+                    ForEach(system.activeErrorCodes, id: \.self) { code in
+                        Text(code).font(.caption).foregroundStyle(.red)
+                    }
+                }
+                if !system.activeWarningCodes.isEmpty {
+                    Label("Warnings", systemImage: "exclamationmark.triangle.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.orange)
+                    ForEach(system.activeWarningCodes, id: \.self) { code in
+                        Text(code).font(.caption).foregroundStyle(.orange)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - System Summary Card
+
+private struct SystemSummaryCard: View {
+    let system: PeblarSystem
+
+    private var uptimeString: String {
+        let s = system.uptime
+        let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
+        return String(format: "%02d:%02d:%02d", h, m, sec)
+    }
+
+    var body: some View {
+        CardContainer {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("System", systemImage: "server.rack")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Text("Uptime: \(uptimeString)")
+                        .font(.caption)
+                    Text("FW \(system.firmwareVersion)")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 4) {
+                    if let wlan = system.wlanSignalStrength {
+                        Label("\(wlan) dBm", systemImage: "wifi")
+                            .font(.caption)
+                    }
+                    if let cell = system.cellularSignalStrength {
+                        Label("\(cell) dBm", systemImage: "antenna.radiowaves.left.and.right")
+                            .font(.caption)
+                    }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Shared Card Container
+
+struct CardContainer<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .padding()
+            .background(.background.secondary, in: RoundedRectangle(cornerRadius: 12))
+    }
+}

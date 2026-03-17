@@ -1,0 +1,174 @@
+import SwiftUI
+
+struct UserConfigView: View {
+
+    @Environment(AppEnvironment.self) private var appEnv
+    @State private var chargeLimitAmps: Int = 16
+    @State private var isSaving = false
+    @State private var errorMessage: String?
+    @State private var successMessage: String?
+
+    var body: some View {
+        Group {
+            if let config = appEnv.userConfig {
+                List {
+                    Section {
+                        VStack(alignment: .leading, spacing: 8) {
+                            HStack {
+                                Text("User-defined charge limit")
+                                Spacer()
+                                Text("\(chargeLimitAmps) A")
+                                    .bold().foregroundStyle(.blue).monospacedDigit()
+                            }
+                            Slider(value: Binding(
+                                get: { Double(chargeLimitAmps) },
+                                set: { chargeLimitAmps = Int($0) }
+                            ), in: 6...32, step: 1) {
+                                Text("Limit")
+                            } minimumValueLabel: { Text("6A").font(.caption2) } maximumValueLabel: { Text("32A").font(.caption2) }
+                        }
+                        .padding(.vertical, 4)
+
+                        if let error = errorMessage {
+                            Label(error, systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.red).font(.caption)
+                        }
+                        if let success = successMessage {
+                            Label(success, systemImage: "checkmark.circle.fill")
+                                .foregroundStyle(.green).font(.caption)
+                        }
+
+                        Button {
+                            Task { await saveChargeLimit() }
+                        } label: {
+                            HStack {
+                                Spacer()
+                                if isSaving { ProgressView().padding(.trailing, 4) }
+                                Text(isSaving ? "Saving…" : "Save Charge Limit")
+                                    .bold()
+                                Spacer()
+                            }
+                        }
+                        .disabled(isSaving)
+                    } header: {
+                        Text("Charge Current Limit")
+                    } footer: {
+                        Text("Allowed: \(config.userDefinedChargeLimitCurrentAllowed ? "Yes" : "No")")
+                    }
+
+                    Section("BOP (Balance of Power)") {
+                        LabeledContent("Source", value: config.bopSource)
+                        LabeledContent("HomeWizard address", value: config.bopHomeWizardAddress.isEmpty ? "–" : config.bopHomeWizardAddress)
+                        LabeledContent("Fallback current", value: "\(config.bopFallbackCurrent) A")
+                        LabeledContent("BOP enabled", value: config.currentControlBopEnabled ? "Yes" : "No")
+                        LabeledContent("CT type", value: config.currentControlBopEnabled ? "Enabled" : "–")
+                        LabeledContent("Fuse rating", value: "\(config.currentControlBopFuseRating) A")
+                    }
+
+                    Section("Group Load Balancing") {
+                        LabeledContent("Enabled", value: config.groupLoadBalancingEnabled ? "Yes" : "No")
+                        LabeledContent("Role", value: config.groupLoadBalancingRole)
+                        LabeledContent("Interface", value: config.groupLoadBalancingInterface)
+                        LabeledContent("Group ID", value: "\(config.groupLoadBalancingGroupId)")
+                        LabeledContent("Max current", value: "\(config.groupLoadBalancingMaxCurrent) A")
+                        LabeledContent("Fallback current", value: "\(config.groupLoadBalancingFallbackCurrent) A")
+                    }
+
+                    Section("Solar Charging") {
+                        LabeledContent("Allowed", value: config.solarChargingAllowed ? "Yes" : "No")
+                        LabeledContent("Enabled", value: config.solarChargingEnabled ? "Yes" : "No")
+                        LabeledContent("Mode", value: config.solarChargingMode.rawValue)
+                        LabeledContent("Source", value: config.solarChargingSource)
+                    }
+
+                    Section("Scheduled Charging") {
+                        LabeledContent("Allowed", value: config.scheduledChargingAllowed ? "Yes" : "No")
+                        LabeledContent("Enabled", value: config.scheduledChargingEnabled ? "Yes" : "No")
+                    }
+
+                    Section("Phase Control") {
+                        LabeledContent("Connected phases", value: "\(config.connectedPhases)")
+                        LabeledContent("Phase rotation", value: config.phaseRotation)
+                        LabeledContent("Ground monitoring", value: config.groundMonitoring ? "Yes" : "No")
+                        LabeledContent("VDE phase imbalance", value: config.vdePhaseImbalanceEnabled ? "Enabled" : "Disabled")
+                        LabeledContent("VDE limit", value: "\(config.vdePhaseImbalanceLimit) A")
+                    }
+
+                    Section("HMI") {
+                        LabeledContent("Buzzer volume", value: "\(config.buzzerVolume)")
+                        LabeledContent("LED mode", value: config.ledIntensityMode.rawValue)
+                        LabeledContent("LED manual intensity", value: "\(config.ledIntensityManual)")
+                        LabeledContent("LED min", value: "\(config.ledIntensityMin)")
+                        LabeledContent("LED max", value: "\(config.ledIntensityMax)")
+                    }
+
+                    Section("Security & Access") {
+                        LabeledContent("Keep socket locked", value: config.userKeepSocketLocked ? "Yes" : "No")
+                        LabeledContent("Charge without auth", value: config.sessionManagerChargeWithoutAuth ? "Yes" : "No")
+                        LabeledContent("Smart charging allowed", value: config.localSmartChargingAllowed ? "Yes" : "No")
+                    }
+
+                    Section("Power Limit Input") {
+                        LabeledContent("Enabled", value: config.powerLimitInputEnabled ? "Yes" : "No")
+                        LabeledContent("DI1 inverse", value: config.powerLimitInputDi1Inverse ? "Yes" : "No")
+                        LabeledContent("DI1 limit", value: "\(config.powerLimitInputDi1Limit) A")
+                        LabeledContent("DI2 inverse", value: config.powerLimitInputDi2Inverse ? "Yes" : "No")
+                        LabeledContent("DI2 limit", value: "\(config.powerLimitInputDi2Limit) A")
+                    }
+
+                    Section("Household Power Limit") {
+                        LabeledContent("Allowed", value: config.userDefinedHouseholdPowerLimitAllowed ? "Yes" : "No")
+                        LabeledContent("Enabled", value: config.userDefinedHouseholdPowerLimitEnabled ? "Yes" : "No")
+                        LabeledContent("Source", value: config.userDefinedHouseholdPowerLimitSource)
+                        LabeledContent("Limit", value: String(format: "%.3f kW", Double(config.userDefinedHouseholdPowerLimit) / 1000))
+                    }
+
+                    Section("OCPP") {
+                        LabeledContent("SECC OCPP active", value: config.seccOcppActive ? "Yes" : "No")
+                        LabeledContent("SECC OCPP URI", value: config.seccOcppUri.isEmpty ? "–" : config.seccOcppUri)
+                        LabeledContent("CPO name", value: config.predefinedCpoName.isEmpty ? "–" : config.predefinedCpoName)
+                    }
+
+                    Section("Smart Charging Mode") {
+                        LabeledContent("Active mode", value: config.smartChargingMode.displayName)
+                    }
+
+                    Section("Time") {
+                        LabeledContent("Time zone", value: config.timeZone)
+                    }
+                }
+            } else {
+                ProgressView("Loading configuration…")
+            }
+        }
+        .navigationTitle("User Configuration")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { Task { await appEnv.refreshUserConfig() } } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+            }
+        }
+        .task {
+            await appEnv.refreshUserConfig()
+            if let limit = appEnv.userConfig?.userDefinedChargeLimitCurrent, limit > 0 {
+                chargeLimitAmps = min(32, max(6, limit))
+            }
+        }
+    }
+
+    private func saveChargeLimit() async {
+        guard let session = appEnv.session else { return }
+        isSaving = true
+        errorMessage = nil
+        successMessage = nil
+        do {
+            _ = try await session.patchUserConfiguration(PeblarSetChargeLimitRequest(userDefinedChargeLimitCurrent: chargeLimitAmps))
+            await appEnv.refreshUserConfig()
+            successMessage = "Charge limit set to \(chargeLimitAmps) A."
+        } catch {
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+        isSaving = false
+    }
+}

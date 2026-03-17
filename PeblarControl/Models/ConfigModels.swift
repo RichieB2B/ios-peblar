@@ -1,0 +1,257 @@
+import Foundation
+
+// MARK: - Smart Charging Mode
+
+enum SmartChargingMode: String, CaseIterable, Identifiable {
+    case defaultMode = "default"
+    case fastSolar = "fast_solar"
+    case smartSolar = "smart_solar"
+    case pureSolar = "pure_solar"
+    case scheduled = "scheduled"
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .defaultMode: return "Default (no strategy)"
+        case .fastSolar: return "Fast Solar (grid + solar)"
+        case .smartSolar: return "Smart Solar (optimized mix)"
+        case .pureSolar: return "Pure Solar only"
+        case .scheduled: return "Scheduled charging"
+        }
+    }
+
+    var systemImage: String {
+        switch self {
+        case .defaultMode: return "bolt.fill"
+        case .fastSolar: return "bolt.and.sparkles"
+        case .smartSolar: return "sun.and.horizon.fill"
+        case .pureSolar: return "sun.max.fill"
+        case .scheduled: return "calendar.badge.clock"
+        }
+    }
+}
+
+enum SolarChargingMode: String, Codable {
+    case maxSolar = "MaxSolar"
+    case optimizedSolar = "OptimizedSolar"
+    case pureSolar = "PureSolar"
+}
+
+enum LedIntensityMode: String, Codable {
+    case auto = "Auto"
+    case fixed = "Fixed"
+}
+
+// MARK: - User Configuration (GET /api/v1/config/user)
+
+struct PeblarUserConfiguration: Codable {
+    let bopFallbackCurrent: Int
+    let bopHomeWizardAddress: String
+    let bopSource: String
+    let connectedPhases: Int
+    let currentControlBopEnabled: Bool
+    let currentControlBopFuseRating: Int
+    let currentControlFixedChargeCurrentLimit: Int
+    let groundMonitoring: Bool
+    let groupLoadBalancingEnabled: Bool
+    let groupLoadBalancingFallbackCurrent: Int
+    let groupLoadBalancingGroupId: Int
+    let groupLoadBalancingInterface: String
+    let groupLoadBalancingMaxCurrent: Int
+    let groupLoadBalancingRole: String
+    let buzzerVolume: Int
+    let ledIntensityManual: Int
+    let ledIntensityMax: Int
+    let ledIntensityMin: Int
+    let ledIntensityMode: LedIntensityMode
+    let localRestApiAccessMode: AccessMode
+    let localRestApiAllowed: Bool
+    let localRestApiEnabled: Bool
+    let localSmartChargingAllowed: Bool
+    let modbusServerAccessMode: AccessMode
+    let modbusServerAllowed: Bool
+    let modbusServerEnabled: Bool
+    let phaseRotation: String
+    let powerLimitInputDi1Inverse: Bool
+    let powerLimitInputDi1Limit: Int
+    let powerLimitInputDi2Inverse: Bool
+    let powerLimitInputDi2Limit: Int
+    let powerLimitInputEnabled: Bool
+    let predefinedCpoName: String
+    let scheduledChargingAllowed: Bool
+    let scheduledChargingEnabled: Bool
+    let seccOcppActive: Bool
+    let seccOcppUri: String
+    let sessionManagerChargeWithoutAuth: Bool
+    let solarChargingAllowed: Bool
+    let solarChargingEnabled: Bool
+    let solarChargingMode: SolarChargingMode
+    let solarChargingSource: String
+    let timeZone: String
+    let userDefinedChargeLimitCurrent: Int
+    let userDefinedChargeLimitCurrentAllowed: Bool
+    let userDefinedHouseholdPowerLimit: Int
+    let userDefinedHouseholdPowerLimitAllowed: Bool
+    let userDefinedHouseholdPowerLimitEnabled: Bool
+    let userDefinedHouseholdPowerLimitSource: String
+    let userKeepSocketLocked: Bool
+    let vdePhaseImbalanceEnabled: Bool
+    let vdePhaseImbalanceLimit: Int
+    let webIfUpdateHelper: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case bopFallbackCurrent = "BopFallbackCurrent"
+        case bopHomeWizardAddress = "BopHomeWizardAddress"
+        case bopSource = "BopSource"
+        case connectedPhases = "ConnectedPhases"
+        case currentControlBopEnabled = "CurrentCtrlBopEnable"
+        case currentControlBopFuseRating = "CurrentCtrlBopFuseRating"
+        case currentControlFixedChargeCurrentLimit = "CurrentCtrlFixedChargeCurrentLimit"
+        case groundMonitoring = "GroundMonitoring"
+        case groupLoadBalancingEnabled = "GroupLoadBalancingEnable"
+        case groupLoadBalancingFallbackCurrent = "GroupLoadBalancingFallbackCurrent"
+        case groupLoadBalancingGroupId = "GroupLoadBalancingGroupId"
+        case groupLoadBalancingInterface = "GroupLoadBalancingInterface"
+        case groupLoadBalancingMaxCurrent = "GroupLoadBalancingMaxCurrent"
+        case groupLoadBalancingRole = "GroupLoadBalancingRole"
+        case buzzerVolume = "HmiBuzzerVolume"
+        case ledIntensityManual = "HmiLedIntensityManual"
+        case ledIntensityMax = "HmiLedIntensityMax"
+        case ledIntensityMin = "HmiLedIntensityMin"
+        case ledIntensityMode = "HmiLedIntensityMode"
+        case localRestApiAccessMode = "LocalRestApiAccessMode"
+        case localRestApiAllowed = "LocalRestApiAllowed"
+        case localRestApiEnabled = "LocalRestApiEnable"
+        case localSmartChargingAllowed = "LocalSmartChargingAllowed"
+        case modbusServerAccessMode = "ModbusServerAccessMode"
+        case modbusServerAllowed = "ModbusServerAllowed"
+        case modbusServerEnabled = "ModbusServerEnable"
+        case phaseRotation = "PhaseRotation"
+        case powerLimitInputDi1Inverse = "PowerLimitInputDi1Inverse"
+        case powerLimitInputDi1Limit = "PowerLimitInputDi1Limit"
+        case powerLimitInputDi2Inverse = "PowerLimitInputDi2Inverse"
+        case powerLimitInputDi2Limit = "PowerLimitInputDi2Limit"
+        case powerLimitInputEnabled = "PowerLimitInputEnable"
+        case predefinedCpoName = "PredefinedCpoName"
+        case scheduledChargingAllowed = "ScheduledChargingAllowed"
+        case scheduledChargingEnabled = "ScheduledChargingEnable"
+        case seccOcppActive = "SeccOcppActive"
+        case seccOcppUri = "SeccOcppUri"
+        case sessionManagerChargeWithoutAuth = "SessionManagerChargeWithoutAuth"
+        case solarChargingAllowed = "SolarChargingAllowed"
+        case solarChargingEnabled = "SolarChargingEnable"
+        case solarChargingMode = "SolarChargingMode"
+        case solarChargingSource = "SolarChargingSource"
+        case timeZone = "TimeZone"
+        case userDefinedChargeLimitCurrent = "UserDefinedChargeLimitCurrent"
+        case userDefinedChargeLimitCurrentAllowed = "UserDefinedChargeLimitCurrentAllowed"
+        case userDefinedHouseholdPowerLimit = "UserDefinedHouseholdPowerLimit"
+        case userDefinedHouseholdPowerLimitAllowed = "UserDefinedHouseholdPowerLimitAllowed"
+        case userDefinedHouseholdPowerLimitEnabled = "UserDefinedHouseholdPowerLimitEnable"
+        case userDefinedHouseholdPowerLimitSource = "UserDefinedHouseholdPowerLimitSource"
+        case userKeepSocketLocked = "UserKeepSocketLocked"
+        case vdePhaseImbalanceEnabled = "VDEPhaseImbalanceEnable"
+        case vdePhaseImbalanceLimit = "VDEPhaseImbalanceLimit"
+        case webIfUpdateHelper = "WebIfUpdateHelper"
+    }
+
+    /// Derives the active smart charging mode from stored flags
+    var smartChargingMode: SmartChargingMode {
+        if scheduledChargingEnabled && !solarChargingEnabled { return .scheduled }
+        if !solarChargingEnabled { return .defaultMode }
+        switch solarChargingMode {
+        case .maxSolar: return .fastSolar
+        case .optimizedSolar: return .smartSolar
+        case .pureSolar: return .pureSolar
+        }
+    }
+}
+
+// MARK: - User Configuration Patch
+
+struct PeblarSetChargeLimitRequest: Encodable {
+    let userDefinedChargeLimitCurrent: Int
+
+    enum CodingKeys: String, CodingKey {
+        case userDefinedChargeLimitCurrent = "UserDefinedChargeLimitCurrent"
+    }
+}
+
+struct PeblarSmartChargingRequest: Encodable {
+    let solarChargingEnable: Bool?
+    let solarChargingMode: SolarChargingMode?
+    let scheduledChargingEnable: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case solarChargingEnable = "SolarChargingEnable"
+        case solarChargingMode = "SolarChargingMode"
+        case scheduledChargingEnable = "ScheduledChargingEnable"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        if let solarChargingEnable { try container.encode(solarChargingEnable, forKey: .solarChargingEnable) }
+        if let solarChargingMode { try container.encode(solarChargingMode, forKey: .solarChargingMode) }
+        if let scheduledChargingEnable { try container.encode(scheduledChargingEnable, forKey: .scheduledChargingEnable) }
+    }
+
+    init(mode: SmartChargingMode) {
+        switch mode {
+        case .defaultMode:
+            solarChargingEnable = false; solarChargingMode = nil; scheduledChargingEnable = false
+        case .scheduled:
+            solarChargingEnable = false; solarChargingMode = nil; scheduledChargingEnable = true
+        case .fastSolar:
+            solarChargingEnable = true; solarChargingMode = .maxSolar; scheduledChargingEnable = false
+        case .smartSolar:
+            solarChargingEnable = true; solarChargingMode = .optimizedSolar; scheduledChargingEnable = false
+        case .pureSolar:
+            solarChargingEnable = true; solarChargingMode = .pureSolar; scheduledChargingEnable = false
+        }
+    }
+}
+
+// MARK: - REST/Modbus API Control
+
+struct PeblarRestApiAccessRequest: Encodable {
+    let localRestApiEnabled: Bool?
+    let localRestApiAccessMode: AccessMode?
+
+    enum CodingKeys: String, CodingKey {
+        case localRestApiEnabled = "LocalRestApiEnable"
+        case localRestApiAccessMode = "LocalRestApiAccessMode"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        if let localRestApiEnabled { try container.encode(localRestApiEnabled, forKey: .localRestApiEnabled) }
+        if let localRestApiAccessMode { try container.encode(localRestApiAccessMode, forKey: .localRestApiAccessMode) }
+    }
+}
+
+struct PeblarModbusAccessRequest: Encodable {
+    let modbusServerEnabled: Bool?
+    let modbusServerAccessMode: AccessMode?
+
+    enum CodingKeys: String, CodingKey {
+        case modbusServerEnabled = "ModbusServerEnable"
+        case modbusServerAccessMode = "ModbusServerAccessMode"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        if let modbusServerEnabled { try container.encode(modbusServerEnabled, forKey: .modbusServerEnabled) }
+        if let modbusServerAccessMode { try container.encode(modbusServerAccessMode, forKey: .modbusServerAccessMode) }
+    }
+}
+
+// MARK: - API Token
+
+struct PeblarApiToken: Codable {
+    let apiToken: String
+
+    enum CodingKeys: String, CodingKey {
+        case apiToken = "ApiToken"
+    }
+}

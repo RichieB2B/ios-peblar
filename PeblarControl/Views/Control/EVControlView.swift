@@ -1,0 +1,131 @@
+import SwiftUI
+
+struct EVControlView: View {
+
+    @Environment(AppEnvironment.self) private var appEnv
+    @State private var chargeLimitAmps: Int = 16
+    @State private var forceSinglePhase: Bool = false
+    @State private var isSaving = false
+    @State private var errorMessage: String?
+    @State private var successMessage: String?
+
+    private let minAmps = 6
+    private let maxAmps = 32
+
+    var body: some View {
+        List {
+            // Current EV Status
+            if let ev = appEnv.evInterface {
+                Section("Current EV Status") {
+                    LabeledContent("CP State", value: ev.cpState.displayName)
+                    LabeledContent("Current limit", value: String(format: "%.1f A", Double(ev.chargeCurrentLimit) / 1000))
+                    LabeledContent("Actual limit", value: String(format: "%.1f A", Double(ev.chargeCurrentLimitActual) / 1000))
+                    LabeledContent("Limited by", value: ev.chargeCurrentLimitSource.rawValue)
+                    LabeledContent("Single phase", value: ev.forceSinglePhase ? "Forced" : "Auto")
+                }
+            }
+
+            // Charge Current Limit
+            Section {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Charge current limit")
+                        Spacer()
+                        Text("\(chargeLimitAmps) A")
+                            .bold()
+                            .foregroundStyle(.blue)
+                            .monospacedDigit()
+                    }
+                    Slider(
+                        value: Binding(
+                            get: { Double(chargeLimitAmps) },
+                            set: { chargeLimitAmps = Int($0) }
+                        ),
+                        in: Double(minAmps)...Double(maxAmps),
+                        step: 1
+                    ) {
+                        Text("Charge limit")
+                    } minimumValueLabel: {
+                        Text("\(minAmps)A").font(.caption2)
+                    } maximumValueLabel: {
+                        Text("\(maxAmps)A").font(.caption2)
+                    }
+                }
+                .padding(.vertical, 4)
+            } header: {
+                Text("Set Charge Current Limit")
+            } footer: {
+                Text("Sets the maximum charge current. The actual current may be lower due to hardware or environmental limits.")
+            }
+
+            // Force Single Phase
+            Section {
+                Toggle("Force single-phase charging", isOn: $forceSinglePhase)
+            } footer: {
+                Text("When enabled, the charger uses only one phase even if three phases are available.")
+            }
+
+            // Error / success messages
+            if let error = errorMessage {
+                Section {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red)
+                        .font(.caption)
+                }
+            }
+            if let success = successMessage {
+                Section {
+                    Label(success, systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .font(.caption)
+                }
+            }
+
+            // Apply button
+            Section {
+                Button {
+                    Task { await apply() }
+                } label: {
+                    HStack {
+                        Spacer()
+                        if isSaving { ProgressView().padding(.trailing, 4) }
+                        Text(isSaving ? "Applying…" : "Apply")
+                            .bold()
+                        Spacer()
+                    }
+                }
+                .disabled(isSaving)
+            }
+        }
+        .navigationTitle("EV Interface Control")
+        .task { await load() }
+    }
+
+    private func load() async {
+        guard let api = appEnv.apiClient else { return }
+        if let ev = try? await api.evInterface() {
+            appEnv.evInterface = ev
+            chargeLimitAmps = max(minAmps, min(maxAmps, ev.chargeCurrentLimit / 1000))
+            forceSinglePhase = ev.forceSinglePhase
+        }
+    }
+
+    private func apply() async {
+        guard let api = appEnv.apiClient else { return }
+        isSaving = true
+        errorMessage = nil
+        successMessage = nil
+
+        do {
+            appEnv.evInterface = try await api.setEvInterface(
+                chargeCurrentLimitAmps: chargeLimitAmps,
+                forceSinglePhase: forceSinglePhase
+            )
+            successMessage = "EV interface updated successfully."
+        } catch {
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+
+        isSaving = false
+    }
+}

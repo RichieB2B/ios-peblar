@@ -1,0 +1,142 @@
+import Foundation
+
+// MARK: - EV Interface (GET/PATCH /api/wlac/v1/evinterface)
+
+enum CPState: String, Codable {
+    case noEVConnected = "State A"
+    case chargingSuspended = "State B"
+    case charging = "State C"
+    case chargingVentilation = "State D"
+    case error = "State E"
+    case fault = "State F"
+    case invalid = "Invalid"
+    case unknown = "Unknown"
+
+    var displayName: String {
+        switch self {
+        case .noEVConnected: return "EV not connected"
+        case .chargingSuspended: return "Charging suspended"
+        case .charging: return "Charging"
+        case .chargingVentilation: return "Charging (ventilation requested)"
+        case .error: return "Error — short or powered off"
+        case .fault: return "Fault — charger not operational"
+        case .invalid: return "Invalid"
+        case .unknown: return "Unknown"
+        }
+    }
+}
+
+enum ChargeLimiter: String, Codable {
+    case chargingCable = "Charging cable"
+    case currentLimiter = "Current limiter"
+    case dynamicLoadBalancing = "Dynamic load balancing"
+    case externalPowerLimit = "External power limit"
+    case groupLoadBalancing = "Group load balancing"
+    case hardwareLimitation = "Hardware limitation"
+    case highTemperature = "High temperature"
+    case householdPowerLimit = "Household power limit"
+    case installationLimit = "Installation limit"
+    case localModbusApi = "Local Modbus API"
+    case localRestApi = "Local REST API"
+    case localScheduledCharging = "Local scheduled charging"
+    case ocppSmartCharging = "OCPP smart charging"
+    case overcurrentProtection = "Overcurrent protection"
+    case phaseImbalance = "Phase imbalance"
+    case powerFactor = "Power factor"
+    case solarCharging = "Solar charging"
+}
+
+struct PeblarEVInterface: Codable {
+    /// In mA — divide by 1000 for display in A
+    let chargeCurrentLimit: Int
+    /// In mA
+    let chargeCurrentLimitActual: Int
+    let chargeCurrentLimitSource: ChargeLimiter
+    let cpState: CPState
+    let forceSinglePhase: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case chargeCurrentLimit = "ChargeCurrentLimit"
+        case chargeCurrentLimitActual = "ChargeCurrentLimitActual"
+        case chargeCurrentLimitSource = "ChargeCurrentLimitSource"
+        case cpState = "CpState"
+        case forceSinglePhase = "Force1Phase"
+    }
+}
+
+struct PeblarEVInterfaceChange: Encodable {
+    /// In mA
+    let chargeCurrentLimit: Int?
+    let forceSinglePhase: Bool?
+
+    enum CodingKeys: String, CodingKey {
+        case chargeCurrentLimit = "ChargeCurrentLimit"
+        case forceSinglePhase = "Force1Phase"
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        if let chargeCurrentLimit { try container.encode(chargeCurrentLimit, forKey: .chargeCurrentLimit) }
+        if let forceSinglePhase { try container.encode(forceSinglePhase, forKey: .forceSinglePhase) }
+    }
+}
+
+// MARK: - Health (GET /api/wlac/v1/health)
+
+enum AccessMode: String, Codable {
+    case readWrite = "ReadWrite"
+    case readOnly = "ReadOnly"
+}
+
+struct PeblarHealth: Codable {
+    let accessMode: AccessMode
+    let apiVersion: String
+
+    enum CodingKeys: String, CodingKey {
+        case accessMode = "AccessMode"
+        case apiVersion = "ApiVersion"
+    }
+}
+
+// MARK: - Meter (GET /api/wlac/v1/meter)
+
+struct PeblarMeter: Codable {
+    /// In mA
+    let currentPhase1: Int
+    let currentPhase2: Int
+    let currentPhase3: Int
+    /// In Wh
+    let energySession: Int
+    let energyTotal: Int
+    /// In W
+    let powerPhase1: Int
+    let powerPhase2: Int
+    let powerPhase3: Int
+    let powerTotal: Int
+    /// In V (optional)
+    let voltagePhase1: Int?
+    let voltagePhase2: Int?
+    let voltagePhase3: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case currentPhase1 = "CurrentPhase1"
+        case currentPhase2 = "CurrentPhase2"
+        case currentPhase3 = "CurrentPhase3"
+        case energySession = "EnergySession"
+        case energyTotal = "EnergyTotal"
+        case powerPhase1 = "PowerPhase1"
+        case powerPhase2 = "PowerPhase2"
+        case powerPhase3 = "PowerPhase3"
+        case powerTotal = "PowerTotal"
+        case voltagePhase1 = "VoltagePhase1"
+        case voltagePhase2 = "VoltagePhase2"
+        case voltagePhase3 = "VoltagePhase3"
+    }
+
+    var totalCurrentAmps: Double {
+        Double(currentPhase1 + currentPhase2 + currentPhase3) / 1000.0
+    }
+
+    var energySessionKWh: Double { Double(energySession) / 1000.0 }
+    var energyTotalKWh: Double { Double(energyTotal) / 1000.0 }
+}

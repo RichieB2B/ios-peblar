@@ -1,0 +1,101 @@
+import SwiftUI
+
+struct SmartChargingView: View {
+
+    @Environment(AppEnvironment.self) private var appEnv
+    @State private var selectedMode: SmartChargingMode?
+    @State private var isSaving = false
+    @State private var errorMessage: String?
+    @State private var successMessage: String?
+
+    var body: some View {
+        List {
+            Section {
+                if let config = appEnv.userConfig {
+                    Text("Current mode: **\(config.smartChargingMode.displayName)**")
+                        .font(.subheadline)
+                }
+            } header: {
+                Text("Current Mode")
+            }
+
+            Section {
+                ForEach(SmartChargingMode.allCases) { mode in
+                    Button {
+                        selectedMode = mode
+                    } label: {
+                        HStack {
+                            Label(mode.displayName, systemImage: mode.systemImage)
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            if selectedMode == mode {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .foregroundStyle(.blue)
+                            } else if selectedMode == nil && appEnv.userConfig?.smartChargingMode == mode {
+                                Image(systemName: "checkmark.circle")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .disabled(isSaving)
+                }
+            } header: {
+                Text("Select Mode")
+            }
+
+            if let error = errorMessage {
+                Section {
+                    Label(error, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(.red)
+                        .font(.caption)
+                }
+            }
+
+            if let success = successMessage {
+                Section {
+                    Label(success, systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                        .font(.caption)
+                }
+            }
+
+            Section {
+                Button {
+                    Task { await applyMode() }
+                } label: {
+                    HStack {
+                        Spacer()
+                        if isSaving {
+                            ProgressView().padding(.trailing, 4)
+                        }
+                        Text(isSaving ? "Applying…" : "Apply")
+                            .bold()
+                        Spacer()
+                    }
+                }
+                .disabled(selectedMode == nil || isSaving)
+            }
+        }
+        .navigationTitle("Smart Charging")
+        .task { await appEnv.refreshUserConfig() }
+    }
+
+    private func applyMode() async {
+        guard let mode = selectedMode, let session = appEnv.session else { return }
+        isSaving = true
+        errorMessage = nil
+        successMessage = nil
+
+        do {
+            let request = PeblarSmartChargingRequest(mode: mode)
+            try await session.patchUserConfigurationVoid(request)
+            await appEnv.refreshUserConfig()
+            selectedMode = nil
+            successMessage = "Smart charging mode updated to \(mode.displayName)."
+        } catch {
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+
+        isSaving = false
+    }
+}

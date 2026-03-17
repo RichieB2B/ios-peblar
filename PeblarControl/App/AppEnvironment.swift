@@ -1,0 +1,90 @@
+import Foundation
+import SwiftUI
+
+@MainActor
+@Observable
+final class AppEnvironment {
+
+    // MARK: - Connection State
+
+    var isConnected = false
+    var isConnecting = false
+    var connectionError: String?
+
+    var session: PeblarSession?
+    var apiClient: PeblarAPIClient?
+    var currentHost: String = ""
+
+    // MARK: - Cached Data (refreshed on dashboard)
+
+    var meter: PeblarMeter?
+    var system: PeblarSystem?
+    var evInterface: PeblarEVInterface?
+    var health: PeblarHealth?
+    var userConfig: PeblarUserConfiguration?
+
+    // MARK: - Connection
+
+    func connectWithSavedCredentials() async {
+        guard let creds = KeychainService.loadCredentials() else { return }
+        await connect(host: creds.host, password: creds.password)
+    }
+
+    func connect(host: String, password: String) async {
+        isConnecting = true
+        connectionError = nil
+
+        let trimmedHost = host.trimmingCharacters(in: .whitespaces)
+        let newSession = PeblarSession(host: trimmedHost)
+
+        do {
+            try await newSession.login(password: password)
+            let token = try await newSession.apiToken()
+            let newApiClient = PeblarAPIClient(host: trimmedHost, token: token)
+
+            self.session = newSession
+            self.apiClient = newApiClient
+            self.currentHost = trimmedHost
+
+            KeychainService.saveCredentials(ChargerCredentials(host: trimmedHost, password: password))
+            isConnected = true
+        } catch {
+            connectionError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+
+        isConnecting = false
+    }
+
+    func disconnect() {
+        session = nil
+        apiClient = nil
+        currentHost = ""
+        isConnected = false
+        meter = nil
+        system = nil
+        evInterface = nil
+        health = nil
+        userConfig = nil
+        KeychainService.deleteCredentials()
+    }
+
+    // MARK: - Data Refresh
+
+    func refreshDashboard() async {
+        guard let api = apiClient else { return }
+        async let meterData = try? api.meter()
+        async let systemData = try? api.system()
+        async let evData = try? api.evInterface()
+        async let healthData = try? api.health()
+
+        meter = await meterData
+        system = await systemData
+        evInterface = await evData
+        health = await healthData
+    }
+
+    func refreshUserConfig() async {
+        guard let session else { return }
+        userConfig = try? await session.userConfiguration()
+    }
+}
