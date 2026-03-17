@@ -39,6 +39,14 @@
 		F0B68B57E76B491D8C09E1CF /* UpdateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E59B57CC74D4D779E2EA182 /* UpdateView.swift */; };
 		F5310C36ABE04C6BADC170D6 /* PeblarControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5574FD1F460A4A1495E07163 /* PeblarControlApp.swift */; };
 		FDC8EA780D5944799FA118E2 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE12B81001C044889E1CBB4D /* AppEnvironment.swift */; };
+		509D334138DC41228DD60D54 /* PeblarWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335D41CEAC844533884FC723 /* PeblarWidgets.swift */; };
+		661B90DC5AA243AB8F50B14A /* PeblarWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D1B8BEB5FFC44DA8BE96ACFA /* PeblarWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		DD7E98DA347741068169BD2F /* ChargerCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D33B77026A94565B4F9BD52 /* ChargerCredentials.swift */; };
+		C7CC78180F834A76AC6CBEE8 /* ChargingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6FBC1F6B524252B36421D7 /* ChargingModels.swift */; };
+		864A41FC03CE40D2BBDFC196 /* PeblarError.swift in Sources */ = {isa = PBXBuildFile; fileRef = A92782C5AD774E4F84F7B68E /* PeblarError.swift */; };
+		0E416FFC47AA4DED80AD717C /* PeblarSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41560AB527B424EA868A4C5 /* PeblarSession.swift */; };
+		4F765BEB643F497EB4A49B3B /* PeblarAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = EACA3E912AF143719ABE1F36 /* PeblarAPIClient.swift */; };
+		92C733A9B53D460892C4FC3C /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A790E589CB434D9DA0326838 /* KeychainService.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -75,6 +83,11 @@
 		F8B97A37CDC4436A9382B7C2 /* EVControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EVControlView.swift; sourceTree = "<group>"; };
 		F9FAB3127DCD406B9F2ABA27 /* MeterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MeterView.swift; sourceTree = "<group>"; };
 		FAD78D4D3C1B4A2C9D0397C8 /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		335D41CEAC844533884FC723 /* PeblarWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarWidgets.swift; sourceTree = "<group>"; };
+		53257802065649128283AC61 /* PeblarWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PeblarWidgets.entitlements; sourceTree = "<group>"; };
+		AF9E1C6B3D2047F8A2D94E51 /* PeblarWidgetsInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PeblarWidgetsInfo.plist; sourceTree = "<group>"; };
+		B202A9893A294394A3112148 /* PeblarControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PeblarControl.entitlements; sourceTree = "<group>"; };
+		D1B8BEB5FFC44DA8BE96ACFA /* PeblarWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeblarWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -85,9 +98,26 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8686D1960CE04496858910F3 /* Frameworks (Widget) */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		D54CF6F4A50445AAA218CA82 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				335D41CEAC844533884FC723 /* PeblarWidgets.swift */,
+				53257802065649128283AC61 /* PeblarWidgets.entitlements */,
+				AF9E1C6B3D2047F8A2D94E51 /* PeblarWidgetsInfo.plist */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
 		19FA0823FAE04A58957B4BF9 /* AppIntents */ = {
 			isa = PBXGroup;
 			children = (
@@ -182,9 +212,11 @@
 				1A8FFDBD7A7D41E99EE0D4D7 /* Models */,
 				9A043C5B281E4D2F8655F599 /* Services */,
 				19FA0823FAE04A58957B4BF9 /* AppIntents */,
+				D54CF6F4A50445AAA218CA82 /* Widgets */,
 				929E202DDA6A44E39DEB35CD /* Views */,
 				89910DF48F364D9BA62293DD /* Assets.xcassets */,
 				1B5D95541610458FB275F21C /* Preview Content */,
+				B202A9893A294394A3112148 /* PeblarControl.entitlements */,
 			);
 			path = PeblarControl;
 			sourceTree = "<group>";
@@ -235,6 +267,7 @@
 			isa = PBXGroup;
 			children = (
 				6E2747F0A5794F0EA6BE9ECB /* PeblarControl.app */,
+				D1B8BEB5FFC44DA8BE96ACFA /* PeblarWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -249,10 +282,12 @@
 				33B731D043C44AD5B0C01170 /* Sources */,
 				D22FF18181434AACA185B7B5 /* Frameworks */,
 				3FA4D639C1054B199181E1E2 /* Resources */,
+				1B23115E98AA4A4AB4B9BFC7 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				2B9EDFB449EA44828814ED5B /* PBXTargetDependency */,
 			);
 			name = PeblarControl;
 			packageProductDependencies = (
@@ -261,7 +296,44 @@
 			productReference = 6E2747F0A5794F0EA6BE9ECB /* PeblarControl.app */;
 			productType = "com.apple.product-type.application";
 		};
+		4CA0295E18EE4FBAABAC4AAB /* PeblarWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 19B11A96BE0547F595A23A71 /* Build configuration list for PBXNativeTarget "PeblarWidgets" */;
+			buildPhases = (
+				4E133D8EF33C4004B88D490F /* Sources (Widget) */,
+				8686D1960CE04496858910F3 /* Frameworks (Widget) */,
+				44FB780765304D0DAC4D0AB3 /* Resources (Widget) */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PeblarWidgets;
+			packageProductDependencies = (
+			);
+			productName = PeblarWidgets;
+			productReference = D1B8BEB5FFC44DA8BE96ACFA /* PeblarWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		3C61BEA727AC4A2E946609FB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D578F0FEF79744C5B8F2108B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4CA0295E18EE4FBAABAC4AAB;
+			remoteInfo = PeblarWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		2B9EDFB449EA44828814ED5B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4CA0295E18EE4FBAABAC4AAB /* PeblarWidgets */;
+			targetProxy = 3C61BEA727AC4A2E946609FB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXProject section */
 		D578F0FEF79744C5B8F2108B /* Project object */ = {
@@ -270,11 +342,14 @@
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1530;
 				LastUpgradeCheck = 2630;
-				TargetAttributes = {
-					D5F2AE822E9C45CFAD6AFEAF = {
-						CreatedOnToolsVersion = 15.3;
-					};
+			TargetAttributes = {
+				D5F2AE822E9C45CFAD6AFEAF = {
+					CreatedOnToolsVersion = 15.3;
 				};
+				4CA0295E18EE4FBAABAC4AAB = {
+					CreatedOnToolsVersion = 15.3;
+				};
+			};
 			};
 			buildConfigurationList = 05E031CC82054612B7AAAF32 /* Build configuration list for PBXProject "PeblarControl" */;
 			compatibilityVersion = "Xcode 14.0";
@@ -290,6 +365,7 @@
 			projectRoot = "";
 			targets = (
 				D5F2AE822E9C45CFAD6AFEAF /* PeblarControl */,
+				4CA0295E18EE4FBAABAC4AAB /* PeblarWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -304,7 +380,28 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		44FB780765304D0DAC4D0AB3 /* Resources (Widget) */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		1B23115E98AA4A4AB4B9BFC7 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				661B90DC5AA243AB8F50B14A /* PeblarWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		33B731D043C44AD5B0C01170 /* Sources */ = {
@@ -341,6 +438,20 @@
 				5C12FDBFE5F747658D5B09DE /* RESTAPIView.swift in Sources */,
 				AA2F95ED2A9D4AD7A9BDB4C7 /* ModbusView.swift in Sources */,
 				2569438400504B218921D894 /* RFIDTokensView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4E133D8EF33C4004B88D490F /* Sources (Widget) */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				509D334138DC41228DD60D54 /* PeblarWidgets.swift in Sources */,
+				DD7E98DA347741068169BD2F /* ChargerCredentials.swift in Sources */,
+				C7CC78180F834A76AC6CBEE8 /* ChargingModels.swift in Sources */,
+				864A41FC03CE40D2BBDFC196 /* PeblarError.swift in Sources */,
+				0E416FFC47AA4DED80AD717C /* PeblarSession.swift in Sources */,
+				4F765BEB643F497EB4A49B3B /* PeblarAPIClient.swift in Sources */,
+				92C733A9B53D460892C4FC3C /* KeychainService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -412,6 +523,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -438,6 +550,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -527,6 +640,45 @@
 			};
 			name = Debug;
 		};
+		CDB427F95D2746C1B25F8B9B /* Debug (Widget) */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				EXTENSION_SAFE_API_ONLY = YES;
+				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.peblarcontrol.app.widgets;
+				PRODUCT_NAME = PeblarWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		381C473EC8BD48BAA59D1FBD /* Release (Widget) */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				EXTENSION_SAFE_API_ONLY = YES;
+				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.peblarcontrol.app.widgets;
+				PRODUCT_NAME = PeblarWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -544,6 +696,15 @@
 			buildConfigurations = (
 				80A28947B1524967B98F5E62 /* Debug */,
 				68384B260F844ACCA3163B49 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		19B11A96BE0547F595A23A71 /* Build configuration list for PBXNativeTarget "PeblarWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CDB427F95D2746C1B25F8B9B /* Debug (Widget) */,
+				381C473EC8BD48BAA59D1FBD /* Release (Widget) */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -2,11 +2,15 @@ import Foundation
 import Security
 
 /// Stores and retrieves charger host + password from the iOS Keychain.
+/// Items are stored in the shared App Group keychain access group so the
+/// widget extension can access the same credentials as the main app.
 enum KeychainService {
 
     private static let service = "com.peblarcontrol.app"
     private static let hostKey = "charger_host"
     private static let passwordKey = "charger_password"
+    /// Shared between the main app and widget extension via App Groups.
+    private static let accessGroup = "group.com.peblarcontrol.app"
 
     // MARK: - Save
 
@@ -21,6 +25,7 @@ enum KeychainService {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: key,
+            kSecAttrAccessGroup as String: accessGroup,
         ]
         let attributes: [String: Any] = [kSecValueData as String: data]
 
@@ -45,6 +50,7 @@ enum KeychainService {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: key,
+            kSecAttrAccessGroup as String: accessGroup,
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne,
         ]
@@ -66,6 +72,7 @@ enum KeychainService {
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: key,
+            kSecAttrAccessGroup as String: accessGroup,
         ]
         SecItemDelete(query as CFDictionary)
     }
