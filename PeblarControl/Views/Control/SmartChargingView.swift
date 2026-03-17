@@ -1,5 +1,24 @@
 import SwiftUI
 
+private struct SmartChargingModeIcon: View {
+    let mode: SmartChargingMode
+
+    var body: some View {
+        switch mode {
+        case .fastSolar:
+            ZStack {
+                Image(systemName: "sun.max.fill")
+                    .foregroundStyle(.tint)
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: 7, weight: .bold))
+                    .foregroundStyle(.white)
+            }
+        default:
+            Image(systemName: mode.systemImage)
+        }
+    }
+}
+
 struct SmartChargingView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
@@ -25,8 +44,12 @@ struct SmartChargingView: View {
                         selectedMode = mode
                     } label: {
                         HStack {
-                            Label(mode.displayName, systemImage: mode.systemImage)
-                                .foregroundStyle(.primary)
+                            Label {
+                                Text(mode.displayName)
+                                    .foregroundStyle(.primary)
+                            } icon: {
+                                SmartChargingModeIcon(mode: mode)
+                            }
                             Spacer()
                             if selectedMode == mode {
                                 Image(systemName: "checkmark.circle.fill")
