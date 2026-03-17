@@ -47,6 +47,9 @@
 		0E416FFC47AA4DED80AD717C /* PeblarSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41560AB527B424EA868A4C5 /* PeblarSession.swift */; };
 		4F765BEB643F497EB4A49B3B /* PeblarAPIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = EACA3E912AF143719ABE1F36 /* PeblarAPIClient.swift */; };
 		92C733A9B53D460892C4FC3C /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A790E589CB434D9DA0326838 /* KeychainService.swift */; };
+		2C6283D9AAEF49688C9585BC /* SystemModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DDCBE2937B842B2A24326C2 /* SystemModels.swift */; };
+		EE3E98B41FEC465D8C047FD5 /* ConfigModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24F1A88B1D894809990F78C3 /* ConfigModels.swift */; };
+		7ED7793AABCF48859C7B2E3E /* RFIDModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E45B37976E5C40C38006A3AF /* RFIDModels.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -448,6 +451,9 @@
 				509D334138DC41228DD60D54 /* PeblarWidgets.swift in Sources */,
 				DD7E98DA347741068169BD2F /* ChargerCredentials.swift in Sources */,
 				C7CC78180F834A76AC6CBEE8 /* ChargingModels.swift in Sources */,
+				2C6283D9AAEF49688C9585BC /* SystemModels.swift in Sources */,
+				EE3E98B41FEC465D8C047FD5 /* ConfigModels.swift in Sources */,
+				7ED7793AABCF48859C7B2E3E /* RFIDModels.swift in Sources */,
 				864A41FC03CE40D2BBDFC196 /* PeblarError.swift in Sources */,
 				0E416FFC47AA4DED80AD717C /* PeblarSession.swift in Sources */,
 				4F765BEB643F497EB4A49B3B /* PeblarAPIClient.swift in Sources */,
