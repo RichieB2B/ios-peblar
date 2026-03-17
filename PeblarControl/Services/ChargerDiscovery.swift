@@ -63,14 +63,17 @@ final class ChargerDiscovery: ObservableObject {
         guard name.uppercased().hasPrefix("PBLR-") else { return }
         guard !discoveredChargers.contains(where: { $0.hostname == name }) else { return }
 
-        // Extract TXT record fields
+        // Extract TXT record fields.
+        // NWTXTRecord.dictionary is [String: Substring?]; subscript returns
+        // Substring?? (outer optional = key present, inner = value present).
+        // flatMap({ $0 }) flattens to Substring?, then map(String.init) lifts to String?.
         var serialNumber = name
         var softwareVersion = "Unknown"
         if case let .bonjour(txtRecord) = result.metadata {
-            if let snData = txtRecord.dictionary["sn"], case let .string(sn) = snData {
+            if let sn = txtRecord.dictionary["sn"].flatMap({ $0 }).map(String.init) {
                 serialNumber = sn
             }
-            if let verData = txtRecord.dictionary["version"], case let .string(ver) = verData {
+            if let ver = txtRecord.dictionary["version"].flatMap({ $0 }).map(String.init) {
                 softwareVersion = ver
             }
         }
