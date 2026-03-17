@@ -329,6 +329,68 @@
       font-weight: 700; font-size: 16px; color: var(--ink);
     }
 
+    /* ── Screenshots ────────────────────────────────────────────────── */
+    .screenshots-section { padding: 80px 0; overflow: hidden; }
+    .screenshots-scroll {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      padding: 24px 24px 32px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .screenshots-scroll::-webkit-scrollbar { display: none; }
+    /* centre the row when it fits on screen */
+    @media (min-width: 1100px) {
+      .screenshots-scroll {
+        justify-content: center;
+        overflow-x: visible;
+        padding: 24px 0 32px;
+      }
+    }
+    .screenshot-item {
+      flex: 0 0 auto;
+      scroll-snap-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+    .phone-frame {
+      position: relative;
+      width: 220px;
+      border-radius: 36px;
+      border: 8px solid var(--ink);
+      box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--ink) 60%, transparent),
+        var(--shadow-lg);
+      overflow: hidden;
+      background: #000;
+    }
+    /* notch bar */
+    .phone-frame::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 80px; height: 22px;
+      background: var(--ink);
+      border-radius: 0 0 14px 14px;
+      z-index: 2;
+    }
+    .phone-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .screenshot-caption {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      text-align: center;
+    }
+
     /* ── SF Symbol SVG icons (inline) ───────────────────────────────── */
     .icon { stroke: currentColor; fill: none; stroke-width: 1.8;
             stroke-linecap: round; stroke-linejoin: round; }
@@ -402,6 +464,47 @@
     </div>
   </div>
 </div>
+
+<!-- ── Screenshots ──────────────────────────────────────────────────── -->
+<section class="screenshots-section">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:40px">
+      <p class="section-label">See it in action</p>
+      <h2>Beautiful, native iOS UI</h2>
+    </div>
+  </div>
+  <div class="screenshots-scroll">
+
+    <div class="screenshot-item">
+      <div class="phone-frame">
+        <img src="screenshot-1.png" alt="Dashboard screen showing live EV status, power and energy metrics" />
+      </div>
+      <span class="screenshot-caption">Dashboard</span>
+    </div>
+
+    <div class="screenshot-item">
+      <div class="phone-frame">
+        <img src="screenshot-2.png" alt="Control screen with active control and live monitoring sections" />
+      </div>
+      <span class="screenshot-caption">Control</span>
+    </div>
+
+    <div class="screenshot-item">
+      <div class="phone-frame">
+        <img src="screenshot-3.png" alt="Smart Charging screen showing the five charging mode options" />
+      </div>
+      <span class="screenshot-caption">Smart Charging</span>
+    </div>
+
+    <div class="screenshot-item">
+      <div class="phone-frame">
+        <img src="screenshot-4.png" alt="Settings screen with system info, APIs, RFID tokens and device controls" />
+      </div>
+      <span class="screenshot-caption">Settings</span>
+    </div>
+
+  </div>
+</section>
 
 <!-- ── Features overview ────────────────────────────────────────────── -->
 <section class="section" id="features">
