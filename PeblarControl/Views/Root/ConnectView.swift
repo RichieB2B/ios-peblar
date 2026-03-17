@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ConnectView: View {
 
@@ -109,6 +110,26 @@ struct ScanView: View {
                                 Text("Scanning…")
                                     .foregroundStyle(.secondary)
                             }
+                        } else if discovery.isPermissionDenied {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Label("Local network access denied", systemImage: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.orange)
+                                    .font(.subheadline.bold())
+                                Text("Allow Peblar Control to access your local network in Settings to discover chargers automatically.")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                Button {
+                                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                                        UIApplication.shared.open(url)
+                                    }
+                                } label: {
+                                    Label("Open Settings", systemImage: "gear")
+                                        .font(.subheadline)
+                                }
+                                .buttonStyle(.bordered)
+                                .padding(.top, 2)
+                            }
+                            .padding(.vertical, 4)
                         } else if let error = discovery.scanError {
                             Label(error, systemImage: "exclamationmark.triangle.fill")
                                 .foregroundStyle(.orange)

@@ -10,12 +10,15 @@ final class ChargerDiscovery: ObservableObject {
     @Published var discoveredChargers: [DiscoveredCharger] = []
     @Published var isScanning = false
     @Published var scanError: String?
+    /// `true` when the scan failed because local network permission was denied.
+    @Published var isPermissionDenied = false
 
     private var browser: NWBrowser?
 
     func startScan() {
         discoveredChargers = []
         scanError = nil
+        isPermissionDenied = false
         isScanning = true
 
         let descriptor = NWBrowser.Descriptor.bonjourWithTXTRecord(type: "_http._tcp", domain: "local.")
@@ -39,10 +42,19 @@ final class ChargerDiscovery: ObservableObject {
                 guard let self else { return }
                 switch state {
                 case .failed(let error):
-                    self.scanError = error.localizedDescription
+                    if case let .dns(code) = error, code == -65555 {
+                        // kDNSServiceErr_NoAuth — local network permission denied.
+                        self.isPermissionDenied = true
+                        self.scanError = "Local network access is required to discover chargers."
+                    } else {
+                        self.scanError = error.localizedDescription
+                    }
                     self.isScanning = false
                 case .cancelled:
                     self.isScanning = false
+                case .ready:
+                    self.scanError = nil
+                    self.isPermissionDenied = false
                 default:
                     break
                 }
