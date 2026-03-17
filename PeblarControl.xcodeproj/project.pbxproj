@@ -399,7 +399,7 @@
 		68384B260F844ACCA3163B49 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSTETS_CATALOG_APP_ICON_SET_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -425,7 +425,7 @@
 		80A28947B1524967B98F5E62 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSTETS_CATALOG_APP_ICON_SET_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
