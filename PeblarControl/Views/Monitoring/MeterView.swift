@@ -3,7 +3,8 @@ import SwiftUI
 struct MeterView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
-    @State private var isLoading = false
+    @State private var refreshTimer: Timer?
+    @State private var lastRefresh: Date?
 
     var body: some View {
         Group {
@@ -41,18 +42,41 @@ struct MeterView: View {
         .navigationTitle("Meter")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    Task { await load() }
-                } label: {
-                    Image(systemName: "arrow.clockwise")
+                HStack(spacing: 4) {
+                    if let last = lastRefresh {
+                        Text(last, format: .dateTime.hour().minute().second())
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                    Button {
+                        Task { await load() }
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
                 }
             }
         }
-        .task { await load() }
+        .task {
+            await load()
+            startAutoRefresh()
+        }
+        .onDisappear { stopAutoRefresh() }
     }
 
     private func load() async {
         guard let api = appEnv.apiClient else { return }
         appEnv.meter = try? await api.meter()
+        lastRefresh = Date()
+    }
+
+    private func startAutoRefresh() {
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
+            Task { @MainActor in await load() }
+        }
+    }
+
+    private func stopAutoRefresh() {
+        refreshTimer?.invalidate()
+        refreshTimer = nil
     }
 }
