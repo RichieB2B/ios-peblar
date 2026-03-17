@@ -90,6 +90,7 @@
 		53257802065649128283AC61 /* PeblarWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PeblarWidgets.entitlements; sourceTree = "<group>"; };
 		AF9E1C6B3D2047F8A2D94E51 /* PeblarWidgetsInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PeblarWidgetsInfo.plist; sourceTree = "<group>"; };
 		B202A9893A294394A3112148 /* PeblarControl.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PeblarControl.entitlements; sourceTree = "<group>"; };
+		3837D1951B5A4B6F8DB40047 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		D1B8BEB5FFC44DA8BE96ACFA /* PeblarWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeblarWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -220,6 +221,7 @@
 				89910DF48F364D9BA62293DD /* Assets.xcassets */,
 				1B5D95541610458FB275F21C /* Preview Content */,
 				B202A9893A294394A3112148 /* PeblarControl.entitlements */,
+				3837D1951B5A4B6F8DB40047 /* Info.plist */,
 			);
 			path = PeblarControl;
 			sourceTree = "<group>";
@@ -532,14 +534,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSBonjourServices = _http._tcp;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Peblar Control needs local network access to discover and communicate with your Peblar EV charger.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_FILE = PeblarControl/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.peblarcontrol.app;
@@ -559,14 +554,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSBonjourServices = _http._tcp;
-				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Peblar Control needs local network access to discover and communicate with your Peblar EV charger.";
-				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_FILE = PeblarControl/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.peblarcontrol.app;

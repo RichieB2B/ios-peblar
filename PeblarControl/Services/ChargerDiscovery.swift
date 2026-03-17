@@ -14,12 +14,18 @@ final class ChargerDiscovery: ObservableObject {
     @Published var isPermissionDenied = false
 
     private var browser: NWBrowser?
+    /// Short-lived UDP connection used solely to trigger the Local Network
+    /// permission dialog. NWBrowser browsing `_http._tcp` doesn't always
+    /// trigger it reliably; sending a UDP packet to the broadcast address does.
+    private var permissionTrigger: NWConnection?
 
     func startScan() {
         discoveredChargers = []
         scanError = nil
         isPermissionDenied = false
         isScanning = true
+
+        triggerLocalNetworkPermission()
 
         let descriptor = NWBrowser.Descriptor.bonjourWithTXTRecord(type: "_http._tcp", domain: "local.")
         let parameters = NWParameters()
@@ -68,6 +74,23 @@ final class ChargerDiscovery: ObservableObject {
         browser?.cancel()
         browser = nil
         isScanning = false
+    }
+
+    /// Sends a single UDP packet to the local broadcast address so that iOS
+    /// shows the "Local Network" permission dialog and registers the app in
+    /// Settings → Privacy & Security → Local Network.
+    private func triggerLocalNetworkPermission() {
+        permissionTrigger?.cancel()
+        let conn = NWConnection(host: "255.255.255.255", port: 9, using: .udp)
+        permissionTrigger = conn
+        conn.stateUpdateHandler = { [weak self] _ in
+            // Cancel after a short delay — we only need the connection attempt.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                self?.permissionTrigger?.cancel()
+                self?.permissionTrigger = nil
+            }
+        }
+        conn.start(queue: .main)
     }
 
     private func handleResult(_ result: NWBrowser.Result) {
