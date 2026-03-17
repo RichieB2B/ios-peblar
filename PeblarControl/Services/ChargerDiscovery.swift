@@ -70,10 +70,10 @@ final class ChargerDiscovery: ObservableObject {
         var serialNumber = name
         var softwareVersion = "Unknown"
         if case let .bonjour(txtRecord) = result.metadata {
-            if let sn = txtRecord.dictionary["sn"].flatMap({ $0 }).map(String.init) {
+            if let sn = txtRecord.dictionary["sn"].flatMap({ $0 }).map({ String($0) }) {
                 serialNumber = sn
             }
-            if let ver = txtRecord.dictionary["version"].flatMap({ $0 }).map(String.init) {
+            if let ver = txtRecord.dictionary["version"].flatMap({ $0 }).map({ String($0) }) {
                 softwareVersion = ver
             }
         }
