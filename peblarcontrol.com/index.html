@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peblar Control — iPhone companion for your Peblar EV charger</title>
+  <meta name="description" content="Peblar Control is a native iPhone app that puts every feature of your Peblar EV charger in your pocket — from live power monitoring to smart charging modes, RFID tokens, firmware updates and Siri shortcuts." />
+  <style>
+    /* ── Reset & tokens ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange:    #F3920B;
+      --orange-dk: #D97D08;
+      --orange-lt: #FEF0DC;
+      --ink:       #1A1A1A;
+      --ink-soft:  #555;
+      --ink-muted: #888;
+      --surface:   #FFFFFF;
+      --surface-2: #F7F7F7;
+      --border:    #E8E8E8;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --shadow:    0 2px 16px rgba(0,0,0,.08);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink:       #F0F0F0;
+        --ink-soft:  #B0B0B0;
+        --ink-muted: #707070;
+        --surface:   #1C1C1E;
+        --surface-2: #2C2C2E;
+        --border:    #3A3A3C;
+        --orange-lt: #2A1A00;
+        --shadow:    0 2px 16px rgba(0,0,0,.4);
+        --shadow-lg: 0 8px 40px rgba(0,0,0,.5);
+      }
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Layout helpers ─────────────────────────────────────────────── */
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    .section    { padding: 96px 0; }
+    .section--alt { background: var(--surface-2); }
+
+    /* ── Navigation ─────────────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: color-mix(in srgb, var(--surface) 85%, transparent);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 17px; color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-logo-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--orange);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 18px; color: white;
+      font-family: Georgia, serif; font-style: italic;
+    }
+    .nav-links { display: flex; gap: 28px; list-style: none; }
+    .nav-links a {
+      font-size: 15px; color: var(--ink-soft); text-decoration: none;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--orange); }
+
+    @media (max-width: 600px) { .nav-links { display: none; } }
+
+    /* ── Hero ───────────────────────────────────────────────────────── */
+    .hero {
+      padding: 88px 0 80px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--orange-lt); color: var(--orange);
+      font-size: 13px; font-weight: 600; padding: 4px 12px;
+      border-radius: 999px; margin-bottom: 28px;
+      border: 1px solid color-mix(in srgb, var(--orange) 30%, transparent);
+    }
+    .hero-badge svg { width: 14px; height: 14px; }
+    .hero-icon {
+      width: 120px; height: 120px; border-radius: 26px;
+      background: white;
+      box-shadow: var(--shadow-lg), 0 0 0 1px var(--border);
+      margin: 0 auto 36px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 72px; color: var(--orange);
+      font-family: Georgia, serif; font-style: italic;
+      overflow: hidden;
+    }
+    .hero h1 {
+      font-size: clamp(38px, 7vw, 64px);
+      font-weight: 800; letter-spacing: -1.5px; line-height: 1.1;
+      margin-bottom: 20px;
+    }
+    .hero h1 span { color: var(--orange); }
+    .hero p {
+      font-size: clamp(17px, 2.5vw, 20px); color: var(--ink-soft);
+      max-width: 600px; margin: 0 auto 44px;
+    }
+    .hero-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 28px; border-radius: var(--radius-sm);
+      font-size: 16px; font-weight: 600; text-decoration: none;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
+    .btn-primary { background: var(--orange); color: white; }
+    .btn-primary:hover { background: var(--orange-dk); }
+    .btn-secondary {
+      background: var(--surface-2); color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .hero-note {
+      margin-top: 20px; font-size: 13px; color: var(--ink-muted);
+    }
+
+    /* ── Stats strip ────────────────────────────────────────────────── */
+    .stats {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 32px 0;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 24px; text-align: center;
+    }
+    .stat-value { font-size: 32px; font-weight: 800; color: var(--orange); }
+    .stat-label { font-size: 14px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* ── Section header ─────────────────────────────────────────────── */
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-label {
+      font-size: 13px; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--orange);
+      margin-bottom: 12px;
+    }
+    .section-header h2 {
+      font-size: clamp(28px, 5vw, 42px);
+      font-weight: 800; letter-spacing: -1px; line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-header p {
+      font-size: 18px; color: var(--ink-soft);
+      max-width: 560px; margin: 0 auto;
+    }
+
+    /* ── Feature cards grid ─────────────────────────────────────────── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .section--alt .feature-card { background: var(--surface); }
+    .feature-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: var(--orange-lt);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .feature-icon svg { width: 24px; height: 24px; color: var(--orange); }
+    .feature-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p  { font-size: 15px; color: var(--ink-soft); line-height: 1.55; }
+
+    /* ── Highlight block (alternating) ─────────────────────────────── */
+    .highlight {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px; align-items: center;
+    }
+    .highlight.reverse { direction: rtl; }
+    .highlight.reverse > * { direction: ltr; }
+    @media (max-width: 768px) {
+      .highlight { grid-template-columns: 1fr; gap: 40px; }
+      .highlight.reverse { direction: ltr; }
+    }
+    .highlight-visual {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      min-height: 280px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .highlight h2 {
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 800; letter-spacing: -.8px;
+      line-height: 1.2; margin-bottom: 16px;
+    }
+    .highlight p {
+      font-size: 17px; color: var(--ink-soft); margin-bottom: 20px;
+    }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      background: var(--orange-lt); color: var(--orange);
+      font-size: 13px; font-weight: 600;
+      padding: 4px 12px; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--orange) 25%, transparent);
+    }
+
+    /* ── Mock UI elements ───────────────────────────────────────────── */
+    .mock-card {
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .mock-card-label {
+      font-size: 11px; font-weight: 600; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--ink-muted); margin-bottom: 6px;
+    }
+    .mock-card-value { font-size: 22px; font-weight: 800; }
+    .mock-card-sub   { font-size: 13px; color: var(--ink-muted); }
+    .mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mock-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .mock-row-label { color: var(--ink-soft); }
+    .mock-row-value { font-weight: 600; }
+    .badge-green {
+      background: #E6FAF0; color: #1A7A4A;
+      font-size: 12px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .badge-orange {
+      background: var(--orange-lt); color: var(--orange);
+      font-size: 12px; font-weight: 700;
+      padding: 2px 8px; border-radius: 999px;
+    }
+
+    /* ── Shortcut modes list ────────────────────────────────────────── */
+    .modes-list { display: flex; flex-direction: column; gap: 10px; }
+    .mode-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .mode-dot {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: var(--orange-lt);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .mode-dot svg { width: 18px; height: 18px; color: var(--orange); }
+    .mode-name  { font-size: 15px; font-weight: 600; }
+    .mode-desc  { font-size: 12px; color: var(--ink-muted); }
+
+    /* ── Privacy section ────────────────────────────────────────────── */
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .privacy-card {
+      border-radius: var(--radius-md);
+      padding: 28px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .privacy-card h3 { font-size: 16px; font-weight: 700; margin: 12px 0 8px; }
+    .privacy-card p  { font-size: 14px; color: var(--ink-soft); }
+
+    /* ── Requirements ───────────────────────────────────────────────── */
+    .req-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .req-list li {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 16px; color: var(--ink-soft);
+    }
+    .req-list li::before {
+      content: "";
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--orange); flex-shrink: 0;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+    footer a { color: var(--orange); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    .footer-logo {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; margin-bottom: 16px;
+      font-weight: 700; font-size: 16px; color: var(--ink);
+    }
+
+    /* ── SF Symbol SVG icons (inline) ───────────────────────────────── */
+    .icon { stroke: currentColor; fill: none; stroke-width: 1.8;
+            stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navigation ──────────────────────────────────────────────────── -->
+<nav>
+  <div class="container nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-icon">p</div>
+      Peblar Control
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#charging">Smart Charging</a></li>
+      <li><a href="#monitoring">Monitoring</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── Hero ────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-badge">
+      <!-- lightning bolt -->
+      <svg viewBox="0 0 24 24" class="icon"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Native iOS App
+    </div>
+    <div class="hero-icon">p</div>
+    <h1>Your Peblar charger,<br><span>in your pocket.</span></h1>
+    <p>Peblar Control is a native iPhone companion for Peblar EV chargers. Monitor live power data, switch smart charging modes, manage RFID tokens, update firmware — all from a clean iOS interface.</p>
+    <div class="hero-actions">
+      <a href="#features" class="btn btn-primary">
+        <!-- chevron down -->
+        <svg width="16" height="16" viewBox="0 0 24 24" class="icon" style="stroke:white"><path d="M6 9l6 6 6-6"/></svg>
+        Explore Features
+      </a>
+      <a href="https://github.com/RichieB2B/ios-peblar" class="btn btn-secondary">
+        <!-- code -->
+        <svg width="16" height="16" viewBox="0 0 24 24" class="icon"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        View Source
+      </a>
+    </div>
+    <p class="hero-note">Requires iOS 17 · Works on your local Wi-Fi network</p>
+  </div>
+</section>
+
+<!-- ── Stats strip ──────────────────────────────────────────────────── -->
+<div class="stats">
+  <div class="container">
+    <div class="stats-grid">
+      <div>
+        <div class="stat-value">5</div>
+        <div class="stat-label">Smart Charging Modes</div>
+      </div>
+      <div>
+        <div class="stat-value">5 s</div>
+        <div class="stat-label">Live Refresh Rate</div>
+      </div>
+      <div>
+        <div class="stat-value">100%</div>
+        <div class="stat-label">Local — No Cloud</div>
+      </div>
+      <div>
+        <div class="stat-value">Siri</div>
+        <div class="stat-label">Shortcuts Integration</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Features overview ────────────────────────────────────────────── -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Everything in one place</p>
+      <h2>Every feature of your<br>Peblar charger</h2>
+      <p>From the Dashboard to RFID token management, Peblar Control exposes the full API your charger ships with.</p>
+    </div>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- gauge -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><path d="M12 22C6.477 22 2 17.523 2 12S6.477 2 12 2s10 4.477 10 10"/><path d="M12 6v4"/><path d="M16.243 7.757l-2.829 2.829"/><path d="M18 12h-4"/></svg>
+        </div>
+        <h3>Live Dashboard</h3>
+        <p>At-a-glance view of EV connection state, real-time power and energy, active error and warning codes, and signal strength — auto-refreshed every 5 seconds.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- sun -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </div>
+        <h3>Smart Charging</h3>
+        <p>Switch between Default, Fast Solar, Smart Solar, Pure Solar, and Scheduled modes instantly. Each mode is also available as a Siri Shortcut.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- bolt -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3>EV Interface Control</h3>
+        <p>Set the charge current limit in amperes via a slider, force single-phase charging, and see the exact CP state and limit source reported by the charger.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- activity -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <h3>Meter Monitoring</h3>
+        <p>Per-phase power, current, and voltage readings updated every 5 seconds. Session energy and total lifetime energy displayed in kWh.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- server -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        </div>
+        <h3>System Status</h3>
+        <p>Active error and warning codes, firmware version, uptime, Wi-Fi and cellular signal strength — everything on one screen.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- key -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6"/><path d="M15.5 7.5l3 3L22 7l-3-3"/></svg>
+        </div>
+        <h3>RFID Token Management</h3>
+        <p>List all authorised RFID tokens, add new ones by ID, and delete tokens with a swipe. Control who can start a charging session at your charger.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- download cloud -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><polyline points="8 17 12 21 16 17"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.88 18.09A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.29"/></svg>
+        </div>
+        <h3>Firmware Updates</h3>
+        <p>Check current and available firmware and customisation package versions. Trigger over-the-air updates for both components directly from the app.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- network -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <h3>REST API &amp; Modbus</h3>
+        <p>Enable, disable, and switch between read-only and read-write modes for both the local REST API and Modbus integration. Copy or regenerate the API token.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- globe -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <h3>Built-in Web Interface</h3>
+        <p>Open the charger's built-in web interface in a full-screen browser without re-entering your password — the active session cookie is passed through automatically.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- wifi -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        </div>
+        <h3>Auto-Discovery</h3>
+        <p>Uses Bonjour/mDNS to find Peblar chargers on your local network automatically. No IP address needed — or type one in manually if preferred.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- lock -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3>Keychain Security</h3>
+        <p>Your charger host and password are stored exclusively in the iOS Keychain — never in iCloud, never in plain text. Credentials are restored automatically on relaunch.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">
+          <!-- settings sliders -->
+          <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </div>
+        <h3>User Configuration</h3>
+        <p>View and edit all user-facing settings exposed by the charger: LED intensity, smart charging parameters, and more — with inline save confirmation.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Smart Charging deep-dive ──────────────────────────────────────── -->
+<section class="section section--alt" id="charging">
+  <div class="container">
+    <div class="highlight">
+      <div>
+        <p class="section-label">Smart Charging</p>
+        <h2>Five modes.<br>One tap — or just ask Siri.</h2>
+        <p>Peblar Control exposes every smart charging strategy your charger supports. Switch modes from the app, or use the built-in Shortcuts and Siri integration to automate them.</p>
+        <div class="chip-list" style="margin-top:8px">
+          <span class="chip">Siri Shortcuts</span>
+          <span class="chip">Automations</span>
+          <span class="chip">Home Screen Widgets</span>
+        </div>
+      </div>
+      <div class="highlight-visual">
+        <div class="modes-list">
+          <div class="mode-row">
+            <div class="mode-dot">
+              <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div>
+              <div class="mode-name">Default</div>
+              <div class="mode-desc">No smart charging strategy</div>
+            </div>
+          </div>
+          <div class="mode-row">
+            <div class="mode-dot">
+              <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </div>
+            <div>
+              <div class="mode-name">Fast Solar</div>
+              <div class="mode-desc">Grid and solar for fastest charge</div>
+            </div>
+          </div>
+          <div class="mode-row">
+            <div class="mode-dot">
+              <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><path d="M12 6a6 6 0 0 0 0 12"/></svg>
+            </div>
+            <div>
+              <div class="mode-name">Smart Solar</div>
+              <div class="mode-desc">Optimised mix of grid and solar</div>
+            </div>
+          </div>
+          <div class="mode-row">
+            <div class="mode-dot">
+              <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </div>
+            <div>
+              <div class="mode-name">Pure Solar</div>
+              <div class="mode-desc">Solar energy only</div>
+            </div>
+          </div>
+          <div class="mode-row">
+            <div class="mode-dot">
+              <svg viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div>
+              <div class="mode-name">Scheduled</div>
+              <div class="mode-desc">Charge at scheduled times</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Monitoring deep-dive ──────────────────────────────────────────── -->
+<section class="section" id="monitoring">
+  <div class="container">
+    <div class="highlight reverse">
+      <div>
+        <p class="section-label">Live Monitoring</p>
+        <h2>Real-time data,<br>every 5 seconds.</h2>
+        <p>The Dashboard and Meter view refresh automatically so you always see what's happening — current draw per phase, session energy, CP state, firmware version, and error codes the moment they appear.</p>
+        <div class="chip-list" style="margin-top:8px">
+          <span class="chip">Per-phase power</span>
+          <span class="chip">Session energy</span>
+          <span class="chip">CP State</span>
+          <span class="chip">Error codes</span>
+          <span class="chip">Signal strength</span>
+        </div>
+      </div>
+      <div class="highlight-visual">
+        <div class="mock-grid">
+          <div class="mock-card">
+            <div class="mock-card-label">Total Power</div>
+            <div class="mock-card-value">7 400 <small style="font-size:14px;font-weight:500;color:var(--ink-muted)">W</small></div>
+            <div class="mock-card-sub">3-phase</div>
+          </div>
+          <div class="mock-card">
+            <div class="mock-card-label">Session</div>
+            <div class="mock-card-value">18.4 <small style="font-size:14px;font-weight:500;color:var(--ink-muted)">kWh</small></div>
+            <div class="mock-card-sub">this session</div>
+          </div>
+          <div class="mock-card">
+            <div class="mock-card-label">Current</div>
+            <div class="mock-card-value">32.0 <small style="font-size:14px;font-weight:500;color:var(--ink-muted)">A</small></div>
+            <div class="mock-card-sub">limit</div>
+          </div>
+          <div class="mock-card">
+            <div class="mock-card-label">EV State</div>
+            <div class="mock-card-value" style="font-size:16px"><span class="badge-green">Charging</span></div>
+            <div class="mock-card-sub">CP state C</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+          <div class="mock-row">
+            <span class="mock-row-label">L1</span>
+            <span class="mock-row-value">2 480 W · 10.7 A · 230 V</span>
+          </div>
+          <div class="mock-row">
+            <span class="mock-row-label">L2</span>
+            <span class="mock-row-value">2 467 W · 10.7 A · 231 V</span>
+          </div>
+          <div class="mock-row">
+            <span class="mock-row-label">L3</span>
+            <span class="mock-row-value">2 453 W · 10.6 A · 231 V</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Privacy & Security ────────────────────────────────────────────── -->
+<section class="section section--alt" id="privacy">
+  <div class="container">
+    <div class="section-header">
+      <p class="section-label">Privacy &amp; Security</p>
+      <h2>Fully local. No accounts.</h2>
+      <p>Peblar Control communicates directly with your charger over your home network. No data leaves your house.</p>
+    </div>
+    <div class="privacy-grid">
+      <div class="privacy-card">
+        <svg width="28" height="28" viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <h3>iOS Keychain storage</h3>
+        <p>Your charger address and password are stored in the iOS Keychain, protected by the Secure Enclave on your device.</p>
+      </div>
+      <div class="privacy-card">
+        <svg width="28" height="28" viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <h3>No cloud, no accounts</h3>
+        <p>There is no backend, no telemetry, no analytics, and no account sign-up. The app talks only to the IP address of your charger.</p>
+      </div>
+      <div class="privacy-card">
+        <svg width="28" height="28" viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        <h3>Session-based auth</h3>
+        <p>Login creates an HTTP session cookie valid for the duration of the session. The cookie is never written to disk outside of the iOS system cookie store.</p>
+      </div>
+      <div class="privacy-card">
+        <svg width="28" height="28" viewBox="0 0 24 24" class="icon" style="color:var(--orange)"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <h3>Open source</h3>
+        <p>Every line of code is publicly available. You can audit exactly what the app does before installing it on your device.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Requirements ──────────────────────────────────────────────────── -->
+<section class="section">
+  <div class="container">
+    <div class="highlight">
+      <div>
+        <p class="section-label">Requirements</p>
+        <h2>What you need<br>to get started</h2>
+        <p>Peblar Control works entirely over your home Wi-Fi network — no internet connection required once the app is installed.</p>
+      </div>
+      <div>
+        <ul class="req-list">
+          <li>iPhone running iOS 17 or later</li>
+          <li>A Peblar EV charger on your local network</li>
+          <li>Your charger's admin password</li>
+          <li>Wi-Fi on the same network as the charger (or manual IP entry)</li>
+          <li>Bonjour/mDNS for automatic discovery (optional)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ────────────────────────────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <div class="footer-logo">
+      <div class="nav-logo-icon">p</div>
+      Peblar Control
+    </div>
+    <p>
+      Built with ♥ for Peblar owners ·
+      <a href="https://github.com/RichieB2B/ios-peblar">GitHub</a> ·
+      <a href="https://github.com/RichieB2B/python-peblar">python-peblar</a>
+    </p>
+    <p style="margin-top:8px">Peblar Control is not affiliated with or endorsed by Prodrive Technologies or Peblar.</p>
+  </div>
+</footer>
+
+</body>
+</html>
