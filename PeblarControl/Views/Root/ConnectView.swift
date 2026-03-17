@@ -95,61 +95,88 @@ struct ScanView: View {
     let onSelect: (DiscoveredCharger) -> Void
     @Environment(\.dismiss) private var dismiss
 
+    @State private var manualHost = ""
+
     var body: some View {
         NavigationStack {
-            Group {
-                if discovery.discoveredChargers.isEmpty {
-                    VStack(spacing: 16) {
+            List {
+                // ── Discovered chargers ──────────────────────────────────
+                Section {
+                    if discovery.discoveredChargers.isEmpty {
                         if discovery.isScanning {
-                            ProgressView()
-                            Text("Scanning for Peblar chargers…")
-                                .foregroundStyle(.secondary)
-                            Text("Make sure you are on the same Wi-Fi network as your charger.")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-                        } else if let error = discovery.scanError {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .font(.system(size: 48))
-                                .foregroundStyle(.orange)
-                            Text(error)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .padding(.horizontal)
-                        } else {
-                            Image(systemName: "wifi.slash")
-                                .font(.system(size: 48))
-                                .foregroundStyle(.secondary)
-                            Text("No chargers found")
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    List(discovery.discoveredChargers) { charger in
-                        Button {
-                            onSelect(charger)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(charger.hostname)
-                                    .font(.headline)
-                                Text(charger.addresses.joined(separator: ", "))
-                                    .font(.caption)
+                            HStack(spacing: 12) {
+                                ProgressView()
+                                Text("Scanning…")
                                     .foregroundStyle(.secondary)
-                                HStack {
-                                    Text("S/N: \(charger.serialNumber)")
-                                    Spacer()
-                                    Text("v\(charger.softwareVersion)")
-                                }
-                                .font(.caption2)
+                            }
+                        } else if let error = discovery.scanError {
+                            Label(error, systemImage: "exclamationmark.triangle.fill")
+                                .foregroundStyle(.orange)
+                                .font(.caption)
+                        } else {
+                            Label("No chargers found on this network", systemImage: "wifi.slash")
                                 .foregroundStyle(.secondary)
+                                .font(.subheadline)
+                        }
+                    } else {
+                        ForEach(discovery.discoveredChargers) { charger in
+                            Button {
+                                onSelect(charger)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(charger.hostname)
+                                        .font(.headline)
+                                        .foregroundStyle(.primary)
+                                    Text(charger.addresses.joined(separator: ", "))
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                    HStack {
+                                        Text("S/N: \(charger.serialNumber)")
+                                        Spacer()
+                                        Text("v\(charger.softwareVersion)")
+                                    }
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                                }
                             }
                         }
                     }
+                } header: {
+                    Text("Discovered on this network")
+                } footer: {
+                    if discovery.isScanning {
+                        Text("Make sure your iPhone is on the same Wi-Fi network as the charger.")
+                    }
+                }
+
+                // ── Manual entry ─────────────────────────────────────────
+                Section {
+                    TextField("e.g. 192.168.1.100 or PBLR-123456.local", text: $manualHost)
+                        .keyboardType(.URL)
+                        .autocapitalization(.none)
+                        .autocorrectionDisabled()
+
+                    Button {
+                        let trimmed = manualHost.trimmingCharacters(in: .whitespaces)
+                        guard !trimmed.isEmpty else { return }
+                        let manual = DiscoveredCharger(
+                            hostname: trimmed,
+                            addresses: [trimmed],
+                            serialNumber: "–",
+                            softwareVersion: "–"
+                        )
+                        onSelect(manual)
+                    } label: {
+                        Label("Use this address", systemImage: "arrow.right.circle.fill")
+                    }
+                    .disabled(manualHost.trimmingCharacters(in: .whitespaces).isEmpty)
+                } header: {
+                    Text("Enter IP address manually")
+                } footer: {
+                    Text("Use an IP address (e.g. 192.168.1.100) or the mDNS hostname (e.g. PBLR-123456.local) if automatic discovery didn't find your charger.")
                 }
             }
-            .navigationTitle("Scan for Chargers")
+            .navigationTitle("Find Charger")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -159,7 +186,7 @@ struct ScanView: View {
                     if discovery.isScanning {
                         Button("Stop") { discovery.stopScan() }
                     } else {
-                        Button("Scan") { discovery.startScan() }
+                        Button("Scan Again") { discovery.startScan() }
                     }
                 }
             }
