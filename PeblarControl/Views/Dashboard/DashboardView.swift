@@ -6,6 +6,7 @@ struct DashboardView: View {
     @State private var refreshTimer: Timer?
     @State private var isRefreshing = false
     @State private var lastRefresh: Date?
+    @State private var showWebInterface = false
 
     var body: some View {
         ScrollView {
@@ -38,8 +39,21 @@ struct DashboardView: View {
                     }
                     .buttonStyle(.plain)
                 }
+
+                Button {
+                    showWebInterface = true
+                } label: {
+                    Label("Peblar web interface", systemImage: "globe")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .padding(.top, 4)
             }
             .padding()
+        }
+        .sheet(isPresented: $showWebInterface) {
+            PeblarWebSheet(host: appEnv.currentHost)
         }
         .navigationTitle("Dashboard")
         .navigationBarTitleDisplayMode(.large)
