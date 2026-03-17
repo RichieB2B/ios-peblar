@@ -12,23 +12,30 @@ extension SmartChargingMode: AppEnum {
         [
             .defaultMode: DisplayRepresentation(
                 title: "Default",
-                subtitle: "No smart charging strategy"
+                subtitle: "No smart charging strategy",
+                image: .init(systemName: "bolt.fill")
             ),
+            // Fast Solar uses a composed sun+bolt icon in the app; the closest
+            // single SF Symbol is sun.max.fill (the dominant shape).
             .fastSolar: DisplayRepresentation(
                 title: "Fast Solar",
-                subtitle: "Grid and solar combined for fastest charging"
+                subtitle: "Grid and solar combined for fastest charging",
+                image: .init(systemName: "sun.max.fill")
             ),
             .smartSolar: DisplayRepresentation(
                 title: "Smart Solar",
-                subtitle: "Optimised mix of grid and solar power"
+                subtitle: "Optimised mix of grid and solar power",
+                image: .init(systemName: "sun.and.horizon.fill")
             ),
             .pureSolar: DisplayRepresentation(
                 title: "Pure Solar",
-                subtitle: "Solar energy only"
+                subtitle: "Solar energy only",
+                image: .init(systemName: "sun.max.fill")
             ),
             .scheduled: DisplayRepresentation(
                 title: "Scheduled",
-                subtitle: "Charge at scheduled times"
+                subtitle: "Charge at scheduled times",
+                image: .init(systemName: "calendar.badge.clock")
             ),
         ]
     }
@@ -75,7 +82,7 @@ struct PeblarShortcutsProvider: AppShortcutsProvider {
                 "Change \(.applicationName) charging to \(\.$mode)",
             ],
             shortTitle: "Set Charging Mode",
-            systemImageName: "sun.and.horizon.fill"
+            systemImageName: "bolt.fill"
         )
     }
 }
