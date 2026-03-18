@@ -131,6 +131,18 @@ private struct EVStatusCard: View {
                         Text("Source: \(ev.chargeCurrentLimitSource.rawValue)")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
+
+                        if let authToken = appEnv.activeSessionAuthToken {
+                            Text("AuthToken: \(authToken)")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+
+                            if let description = appEnv.activeSessionAuthDescription, !description.isEmpty {
+                                Text("RFID: \(description)")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
                     } else {
                         Text("Loading…")
                             .foregroundStyle(.secondary)

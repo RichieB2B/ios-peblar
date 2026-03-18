@@ -23,6 +23,14 @@ final class AppEnvironment {
     var evInterface: PeblarEVInterface?
     var health: PeblarHealth?
     var userConfig: PeblarUserConfiguration?
+    var activeSessionAuthToken: String?
+    var activeSessionAuthDescription: String?
+
+    private static let meterHistoryTimestampFormatter: ISO8601DateFormatter = {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return formatter
+    }()
 
     // MARK: - Connection
 
@@ -67,6 +75,8 @@ final class AppEnvironment {
         evInterface = nil
         health = nil
         userConfig = nil
+        activeSessionAuthToken = nil
+        activeSessionAuthDescription = nil
         KeychainService.deleteCredentials()
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -84,6 +94,32 @@ final class AppEnvironment {
         system = await systemData
         evInterface = await evData
         health = await healthData
+
+        activeSessionAuthToken = nil
+        activeSessionAuthDescription = nil
+
+        guard evInterface?.cpState == .charging, let session else { return }
+
+        let now = Date()
+        let startOfDay = Calendar.current.startOfDay(for: now)
+        let start = Self.meterHistoryTimestampFormatter.string(from: startOfDay)
+        let stop = Self.meterHistoryTimestampFormatter.string(from: now)
+
+        async let meterHistory = try? session.meterHistory(start: start, stop: stop)
+        async let rfidTokens = try? session.rfidTokens()
+
+        guard let sessions = await meterHistory?.sessions else { return }
+        guard let activeSession = sessions.last(where: {
+            ($0.sessionStartTime?.isEmpty == false) &&
+            ($0.sessionEndTime == nil || $0.sessionEndTime?.isEmpty == true)
+        }) else { return }
+        guard let authToken = activeSession.authToken?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !authToken.isEmpty else { return }
+
+        activeSessionAuthToken = authToken
+        if let token = await rfidTokens?.first(where: { $0.rfidTokenUid.caseInsensitiveCompare(authToken) == .orderedSame }) {
+            activeSessionAuthDescription = token.rfidTokenDescription
+        }
     }
 
     func refreshUserConfig() async {

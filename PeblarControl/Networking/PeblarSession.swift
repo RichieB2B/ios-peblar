@@ -97,6 +97,29 @@ final class PeblarSession: ObservableObject {
         try await delete(path: "config/auth/standalonelist/\(uid)")
     }
 
+    // MARK: - Meter History
+
+    /// Returns charging sessions in a time range.
+    /// - Parameters:
+    ///   - start: Optional start timestamp (API format).
+    ///   - stop: Optional stop timestamp (API format).
+    func meterHistory(start: String? = nil, stop: String? = nil) async throws -> PeblarMeterHistory {
+        var queryItems: [URLQueryItem] = []
+        if let start, !start.isEmpty {
+            queryItems.append(URLQueryItem(name: "StartTime", value: start))
+        }
+        if let stop, !stop.isEmpty {
+            queryItems.append(URLQueryItem(name: "StopTime", value: stop))
+        }
+        let data = try await request(
+            path: "statistics/meterhistory",
+            method: "GET",
+            body: nil as Data?,
+            queryItems: queryItems
+        )
+        return try decode(data)
+    }
+
     // MARK: - Request Primitives
 
     private func get<T: Decodable>(path: String) async throws -> T {
@@ -142,8 +165,20 @@ final class PeblarSession: ObservableObject {
     }
 
     @discardableResult
-    private func request<B: DataProtocol>(path: String, method: String, body: B?, allowRetry: Bool = true) async throws -> Data {
-        let url = baseURL.appendingPathComponent(path)
+    private func request<B: DataProtocol>(
+        path: String,
+        method: String,
+        body: B?,
+        allowRetry: Bool = true,
+        queryItems: [URLQueryItem] = []
+    ) async throws -> Data {
+        var url = baseURL.appendingPathComponent(path)
+        if !queryItems.isEmpty, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            components.queryItems = queryItems
+            if let composed = components.url {
+                url = composed
+            }
+        }
         var req = URLRequest(url: url)
         req.httpMethod = method
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -154,7 +189,7 @@ final class PeblarSession: ObservableObject {
             return try await execute(req)
         } catch PeblarError.authenticationFailed where allowRetry {
             try await refreshSessionFromKeychain()
-            return try await request(path: path, method: method, body: body, allowRetry: false)
+            return try await request(path: path, method: method, body: body, allowRetry: false, queryItems: queryItems)
         }
     }
 

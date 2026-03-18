@@ -140,3 +140,36 @@ struct PeblarMeter: Codable {
     var energySessionKWh: Double { Double(energySession) / 1000.0 }
     var energyTotalKWh: Double { Double(energyTotal) / 1000.0 }
 }
+
+// MARK: - Meter History (GET /api/v1/statistics/meterhistory)
+
+struct PeblarMeterHistory: Codable {
+    let sessions: [PeblarMeterSession]
+
+    enum CodingKeys: String, CodingKey {
+        case sessions = "Sessions"
+    }
+}
+
+struct PeblarMeterSession: Codable, Identifiable {
+    /// Start timestamp (API string format).
+    let sessionStartTime: String?
+    /// End timestamp (missing/nil for active session).
+    let sessionEndTime: String?
+    /// RFID/Auth token used for the session when available.
+    let authToken: String?
+
+    enum CodingKeys: String, CodingKey {
+        case sessionStartTime = "SessionStartTime"
+        case sessionEndTime = "SessionEndTime"
+        case authToken = "AuthToken"
+    }
+
+    var id: String {
+        [
+            sessionStartTime ?? "",
+            sessionEndTime ?? "",
+            authToken ?? "",
+        ].joined(separator: "|")
+    }
+}
