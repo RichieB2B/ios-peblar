@@ -2,10 +2,11 @@ import Foundation
 
 /// Token-based client for the Peblar local REST API at `/api/wlac/v1/`.
 /// Mirrors the Python `PeblarApi` class.
+@MainActor
 final class PeblarAPIClient {
 
     private let host: String
-    private let token: String
+    private var token: String
     private let session: URLSession
     private var baseURL: URL { URL(string: "http://\(host)/api/wlac/v1/")! }
 
@@ -64,7 +65,7 @@ final class PeblarAPIClient {
     }
 
     @discardableResult
-    private func request<B: DataProtocol>(path: String, method: String, body: B?) async throws -> Data {
+    private func request<B: DataProtocol>(path: String, method: String, body: B?, allowRetry: Bool = true) async throws -> Data {
         let url = baseURL.appendingPathComponent(path)
         var req = URLRequest(url: url)
         req.httpMethod = method
@@ -73,7 +74,26 @@ final class PeblarAPIClient {
         if let body {
             req.httpBody = Data(body)
         }
-        return try await execute(req)
+        do {
+            return try await execute(req)
+        } catch PeblarError.authenticationFailed where allowRetry {
+            try await refreshTokenFromKeychain()
+            return try await request(path: path, method: method, body: body, allowRetry: false)
+        }
+    }
+
+    private func refreshTokenFromKeychain() async throws {
+        guard let creds = KeychainService.loadCredentials() else {
+            throw PeblarError.authenticationFailed
+        }
+        // Only refresh this API client when stored credentials match this host.
+        guard creds.host.trimmingCharacters(in: .whitespaces) == host else {
+            throw PeblarError.authenticationFailed
+        }
+
+        let session = PeblarSession(host: host)
+        try await session.login(password: creds.password)
+        token = try await session.apiToken()
     }
 
     private func execute(_ request: URLRequest) async throws -> Data {

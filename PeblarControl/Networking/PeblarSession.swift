@@ -22,7 +22,7 @@ final class PeblarSession: ObservableObject {
 
     func login(password: String) async throws {
         let body = ["Password": password, "PersistentSession": false] as [String: Any]
-        try await post(path: "auth/login", body: body)
+        try await post(path: "auth/login", body: body, allowRetry: false)
     }
 
     // MARK: - System
@@ -105,9 +105,9 @@ final class PeblarSession: ObservableObject {
     }
 
     @discardableResult
-    private func post(path: String, body: [String: Any]) async throws -> Data {
+    private func post(path: String, body: [String: Any], allowRetry: Bool = true) async throws -> Data {
         let data = try JSONSerialization.data(withJSONObject: body)
-        return try await request(path: path, method: "POST", body: data)
+        return try await request(path: path, method: "POST", body: data, allowRetry: allowRetry)
     }
 
     @discardableResult
@@ -142,7 +142,7 @@ final class PeblarSession: ObservableObject {
     }
 
     @discardableResult
-    private func request<B: DataProtocol>(path: String, method: String, body: B?) async throws -> Data {
+    private func request<B: DataProtocol>(path: String, method: String, body: B?, allowRetry: Bool = true) async throws -> Data {
         let url = baseURL.appendingPathComponent(path)
         var req = URLRequest(url: url)
         req.httpMethod = method
@@ -150,7 +150,23 @@ final class PeblarSession: ObservableObject {
         if let body {
             req.httpBody = Data(body)
         }
-        return try await execute(req)
+        do {
+            return try await execute(req)
+        } catch PeblarError.authenticationFailed where allowRetry {
+            try await refreshSessionFromKeychain()
+            return try await request(path: path, method: method, body: body, allowRetry: false)
+        }
+    }
+
+    private func refreshSessionFromKeychain() async throws {
+        guard let creds = KeychainService.loadCredentials() else {
+            throw PeblarError.authenticationFailed
+        }
+        // Only refresh this session when stored credentials match this host.
+        guard creds.host.trimmingCharacters(in: .whitespaces) == host else {
+            throw PeblarError.authenticationFailed
+        }
+        try await login(password: creds.password)
     }
 
     private func execute(_ request: URLRequest) async throws -> Data {
