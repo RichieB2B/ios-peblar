@@ -25,6 +25,8 @@ final class AppEnvironment {
     var userConfig: PeblarUserConfiguration?
     var activeSessionAuthToken: String?
     var activeSessionAuthDescription: String?
+    /// Unix epoch seconds at which the active charging session started.
+    var activeSessionStartTime: Int?
     private var cachedChargingRfidTokens: [PeblarRfidToken]?
 
     private static let meterHistoryTimestampFormatter: ISO8601DateFormatter = {
@@ -78,6 +80,7 @@ final class AppEnvironment {
         userConfig = nil
         activeSessionAuthToken = nil
         activeSessionAuthDescription = nil
+        activeSessionStartTime = nil
         cachedChargingRfidTokens = nil
         KeychainService.deleteCredentials()
         WidgetCenter.shared.reloadAllTimelines()
@@ -102,6 +105,7 @@ final class AppEnvironment {
         guard evInterface?.cpState == .charging else {
             activeSessionAuthToken = nil
             activeSessionAuthDescription = nil
+            activeSessionStartTime = nil
             cachedChargingRfidTokens = nil
             return
         }
@@ -138,6 +142,7 @@ final class AppEnvironment {
               !authToken.isEmpty else { return }
 
         activeSessionAuthToken = authToken
+        activeSessionStartTime = activeSession.sessionStartTime
         if let token = cachedChargingRfidTokens?.first(where: { $0.rfidTokenUid.caseInsensitiveCompare(authToken) == .orderedSame }) {
             activeSessionAuthDescription = token.rfidTokenDescription
         }

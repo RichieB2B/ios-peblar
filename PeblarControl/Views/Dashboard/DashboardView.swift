@@ -111,6 +111,19 @@ private struct EVStatusCard: View {
 
     @Environment(AppEnvironment.self) private var appEnv
 
+    private var sessionUptimeString: String? {
+        guard let epoch = appEnv.activeSessionStartTime else { return nil }
+        let s = max(0, Int(Date().timeIntervalSince1970) - epoch)
+        let d = s / 86400
+        let h = (s % 86400) / 3600
+        let m = (s % 3600) / 60
+        let sec = s % 60
+        if d > 0 {
+            return String(format: "%dd %02d:%02d:%02d", d, h, m, sec)
+        }
+        return String(format: "%02d:%02d:%02d", h, m, sec)
+    }
+
     var body: some View {
         CardContainer {
             HStack {
@@ -132,13 +145,19 @@ private struct EVStatusCard: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
 
+                        if let uptime = sessionUptimeString {
+                            Text("Session duration: \(uptime)")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+
                         if let authToken = appEnv.activeSessionAuthToken {
                             Text("AuthToken: \(authToken)")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
 
                             if let description = appEnv.activeSessionAuthDescription, !description.isEmpty {
-                                Text("RFID: \(description)")
+                                Text("RFID tag: \(description)")
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
@@ -289,7 +308,13 @@ private struct SystemSummaryCard: View {
 
     private var uptimeString: String {
         let s = system.uptime
-        let h = s / 3600, m = (s % 3600) / 60, sec = s % 60
+        let d = s / 86400
+        let h = (s % 86400) / 3600
+        let m = (s % 3600) / 60
+        let sec = s % 60
+        if d > 0 {
+            return String(format: "%dd %02d:%02d:%02d", d, h, m, sec)
+        }
         return String(format: "%02d:%02d:%02d", h, m, sec)
     }
 
