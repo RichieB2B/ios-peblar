@@ -25,6 +25,7 @@ final class AppEnvironment {
     var userConfig: PeblarUserConfiguration?
     var activeSessionAuthToken: String?
     var activeSessionAuthDescription: String?
+    private var cachedChargingRfidTokens: [PeblarRfidToken]?
 
     private static let meterHistoryTimestampFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
@@ -77,6 +78,7 @@ final class AppEnvironment {
         userConfig = nil
         activeSessionAuthToken = nil
         activeSessionAuthDescription = nil
+        cachedChargingRfidTokens = nil
         KeychainService.deleteCredentials()
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -95,29 +97,48 @@ final class AppEnvironment {
         evInterface = await evData
         health = await healthData
 
-        activeSessionAuthToken = nil
-        activeSessionAuthDescription = nil
+        guard let session else { return }
 
-        guard evInterface?.cpState == .charging, let session else { return }
+        guard evInterface?.cpState == .charging else {
+            activeSessionAuthToken = nil
+            activeSessionAuthDescription = nil
+            cachedChargingRfidTokens = nil
+            return
+        }
+
+        if cachedChargingRfidTokens == nil {
+            cachedChargingRfidTokens = try? await session.rfidTokens()
+        }
+
+        if let authToken = activeSessionAuthToken,
+           activeSessionAuthDescription == nil,
+           let token = cachedChargingRfidTokens?.first(where: {
+               $0.rfidTokenUid.caseInsensitiveCompare(authToken) == .orderedSame
+           }) {
+            activeSessionAuthDescription = token.rfidTokenDescription
+        }
+
+        // Keep token/description cached while charging; only resolve once per charging period.
+        if activeSessionAuthToken != nil {
+            return
+        }
 
         let now = Date()
-        let startOfDay = Calendar.current.startOfDay(for: now)
-        let start = Self.meterHistoryTimestampFormatter.string(from: startOfDay)
+        let startDate = now.addingTimeInterval(-48 * 60 * 60)
+        let start = Self.meterHistoryTimestampFormatter.string(from: startDate)
         let stop = Self.meterHistoryTimestampFormatter.string(from: now)
 
-        async let meterHistory = try? session.meterHistory(start: start, stop: stop)
-        async let rfidTokens = try? session.rfidTokens()
+        let meterHistory = try? await session.meterHistory(start: start, stop: stop)
 
-        guard let sessions = await meterHistory?.sessions else { return }
+        guard let sessions = meterHistory?.sessions else { return }
         guard let activeSession = sessions.last(where: {
-            ($0.sessionStartTime?.isEmpty == false) &&
-            ($0.sessionEndTime == nil || $0.sessionEndTime?.isEmpty == true)
+            ($0.sessionStartTime != nil) && ($0.sessionEndTime == nil)
         }) else { return }
         guard let authToken = activeSession.authToken?.trimmingCharacters(in: .whitespacesAndNewlines),
               !authToken.isEmpty else { return }
 
         activeSessionAuthToken = authToken
-        if let token = await rfidTokens?.first(where: { $0.rfidTokenUid.caseInsensitiveCompare(authToken) == .orderedSame }) {
+        if let token = cachedChargingRfidTokens?.first(where: { $0.rfidTokenUid.caseInsensitiveCompare(authToken) == .orderedSame }) {
             activeSessionAuthDescription = token.rfidTokenDescription
         }
     }

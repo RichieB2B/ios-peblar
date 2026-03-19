@@ -145,31 +145,44 @@ struct PeblarMeter: Codable {
 
 struct PeblarMeterHistory: Codable {
     let sessions: [PeblarMeterSession]
+    let corrupted: Bool?
+    let corruptedSession: [Bool]?
 
     enum CodingKeys: String, CodingKey {
-        case sessions = "Sessions"
+        case sessions = "Session"
+        case corrupted = "Corrupted"
+        case corruptedSession = "CorruptedSession"
     }
 }
 
 struct PeblarMeterSession: Codable, Identifiable {
-    /// Start timestamp (API string format).
-    let sessionStartTime: String?
-    /// End timestamp (missing/nil for active session).
-    let sessionEndTime: String?
+    /// Unix timestamp (seconds).
+    let sessionStartTime: Int?
+    /// Unix timestamp (seconds), missing for active session.
+    let sessionEndTime: Int?
     /// RFID/Auth token used for the session when available.
     let authToken: String?
+    let checksum: UInt32?
+    let sessionNumber: Int?
+    let sessionStartEnergymWh: Int?
+    let sessionEndEnergymWh: Int?
 
     enum CodingKeys: String, CodingKey {
         case sessionStartTime = "SessionStartTime"
         case sessionEndTime = "SessionEndTime"
         case authToken = "AuthToken"
+        case checksum = "Checksum"
+        case sessionNumber = "SessionNumber"
+        case sessionStartEnergymWh = "SessionStartEnergymWh"
+        case sessionEndEnergymWh = "SessionEndEnergymWh"
     }
 
     var id: String {
         [
-            sessionStartTime ?? "",
-            sessionEndTime ?? "",
+            sessionStartTime.map(String.init) ?? "",
+            sessionEndTime.map(String.init) ?? "",
             authToken ?? "",
+            sessionNumber.map(String.init) ?? "",
         ].joined(separator: "|")
     }
 }
