@@ -33,6 +33,7 @@
 		C35856833D9B40D2A41B516D /* ChargerCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D33B77026A94565B4F9BD52 /* ChargerCredentials.swift */; };
 		D1C74D064737449BB14BF60C /* SystemModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DDCBE2937B842B2A24326C2 /* SystemModels.swift */; };
 		DF2BEEF5901D4F6C97FB53C6 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5EC52B435CA4565AD0E85F3 /* DashboardView.swift */; };
+		E8D4C2A01B3E4F5D9C8A7B602 /* SessionHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8D4C2A01B3E4F5D9C8A7B601 /* SessionHistoryView.swift */; };
 		928638438D1B4D95A51F654A /* SmartChargingIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E6B6830E35E499C83B630CB /* SmartChargingIntents.swift */; };
 		71FD5251D2A342528D5982EB /* PeblarWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 029F73BC8388481E951B3E7B /* PeblarWebView.swift */; };
 		E2A282E554414404B8B59BD5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CB30D27648404E9FDEDB70 /* ContentView.swift */; };
@@ -71,6 +72,7 @@
 		A7B5AFAC7ABE4200BF67D29F /* ConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectView.swift; sourceTree = "<group>"; };
 		A92782C5AD774E4F84F7B68E /* PeblarError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarError.swift; sourceTree = "<group>"; };
 		B5EC52B435CA4565AD0E85F3 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
+		E8D4C2A01B3E4F5D9C8A7B601 /* SessionHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionHistoryView.swift; sourceTree = "<group>"; };
 		6E6B6830E35E499C83B630CB /* SmartChargingIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmartChargingIntents.swift; sourceTree = "<group>"; };
 		029F73BC8388481E951B3E7B /* PeblarWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarWebView.swift; sourceTree = "<group>"; };
 		CF6FBC1F6B524252B36421D7 /* ChargingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingModels.swift; sourceTree = "<group>"; };
@@ -173,6 +175,7 @@
 			isa = PBXGroup;
 			children = (
 				B5EC52B435CA4565AD0E85F3 /* DashboardView.swift */,
+				E8D4C2A01B3E4F5D9C8A7B601 /* SessionHistoryView.swift */,
 				029F73BC8388481E951B3E7B /* PeblarWebView.swift */,
 			);
 			path = Dashboard;
@@ -428,6 +431,7 @@
 				E2A282E554414404B8B59BD5 /* ContentView.swift in Sources */,
 				0F3C79F518E447C584F59714 /* ConnectView.swift in Sources */,
 				DF2BEEF5901D4F6C97FB53C6 /* DashboardView.swift in Sources */,
+				E8D4C2A01B3E4F5D9C8A7B602 /* SessionHistoryView.swift in Sources */,
 				71FD5251D2A342528D5982EB /* PeblarWebView.swift in Sources */,
 				928638438D1B4D95A51F654A /* SmartChargingIntents.swift in Sources */,
 				7CD611F9829D474CBD7FC59C /* MeterView.swift in Sources */,

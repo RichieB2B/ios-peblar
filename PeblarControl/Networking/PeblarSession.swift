@@ -117,6 +117,11 @@ final class PeblarSession: ObservableObject {
             body: nil as Data?,
             queryItems: queryItems
         )
+        if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let noSessions = obj["NoSessions"] as? Bool,
+           noSessions {
+            return PeblarMeterHistory(sessions: [], corrupted: nil, corruptedSession: nil)
+        }
         return try decode(data)
     }
 

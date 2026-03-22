@@ -40,6 +40,15 @@ struct DashboardView: View {
                     .buttonStyle(.plain)
                 }
 
+                NavigationLink {
+                    SessionHistoryView()
+                } label: {
+                    Label("Session history", systemImage: "clock.arrow.circlepath")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+
                 Button {
                     showWebInterface = true
                 } label: {
