@@ -12,6 +12,20 @@ struct RFIDTokensView: View {
 
     var body: some View {
         List {
+            if appEnv.userConfig?.seccOcppActive == true {
+                Section {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "info.circle.fill")
+                            .foregroundStyle(.blue)
+                            .font(.body)
+                        Text("Access control is handled by OCPP. RFID tokens added here are only used to enrich session information.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .padding(.vertical, 2)
+                }
+            }
+
             if tokens.isEmpty && !isLoading {
                 ContentUnavailableView(
                     "No RFID Tokens",
@@ -72,7 +86,10 @@ struct RFIDTokensView: View {
                 Task { await add(uid: uid, description: description) }
             }
         }
-        .task { await load() }
+        .task {
+            await appEnv.refreshUserConfig()
+            await load()
+        }
     }
 
     private func load() async {
