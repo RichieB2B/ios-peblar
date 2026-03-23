@@ -22,9 +22,18 @@ struct NetworkView: View {
                         }
                     }
                     Section("DNS") {
-                        LabeledContent("Preferred DNS") { valueCell(config.netMPreferredDnsServerAddr) }
-                        LabeledContent("Alternative DNS") { valueCell(config.netMAlternativeDnsServerAddr) }
                         LabeledContent("DNS automatic") { boolCell(config.netMDnsAuto) }
+                        if !config.netMDnsAuto {
+                            LabeledContent("Preferred DNS") { valueCell(config.netMPreferredDnsServerAddr) }
+                            LabeledContent("Alternative DNS") { valueCell(config.netMAlternativeDnsServerAddr) }
+                        } else {
+                            if !config.netMPreferredDnsServerAddr.isEmpty {
+                                LabeledContent("Preferred DNS") { valueCell(config.netMPreferredDnsServerAddr) }
+                            }
+                            if !config.netMAlternativeDnsServerAddr.isEmpty {
+                                LabeledContent("Alternative DNS") { valueCell(config.netMAlternativeDnsServerAddr) }
+                            }
+                        }
                     }
 
                     Section("Access point") {
@@ -35,9 +44,15 @@ struct NetworkView: View {
                             netmask: "",
                             gateway: ""
                         )
-                        LabeledContent("IPv4 address") { valueCell(ap.ipv4) }
-                        LabeledContent("Netmask") { valueCell(ap.netmask) }
-                        LabeledContent("Gateway") { valueCell(ap.gateway) }
+                        if !ap.ipv4.isEmpty {
+                            LabeledContent("IPv4 address") { valueCell(ap.ipv4) }
+                        }
+                        if !ap.netmask.isEmpty {
+                            LabeledContent("Netmask") { valueCell(ap.netmask) }
+                        }
+                        if !ap.gateway.isEmpty {
+                            LabeledContent("Gateway") { valueCell(ap.gateway) }
+                        }
                     }
 
                     Section("Ethernet") {
@@ -49,53 +64,93 @@ struct NetworkView: View {
                             netmask: config.netMEthIpv4Netmask,
                             gateway: config.netMEthGatewayAddr
                         )
-                        LabeledContent("IPv4 address") { valueCell(eth.ipv4) }
-                        LabeledContent("Netmask") { valueCell(eth.netmask) }
-                        LabeledContent("Gateway") { valueCell(eth.gateway) }
+                        if !eth.ipv4.isEmpty {
+                            LabeledContent("IPv4 address") { valueCell(eth.ipv4) }
+                        }
+                        if !eth.netmask.isEmpty {
+                            LabeledContent("Netmask") { valueCell(eth.netmask) }
+                        }
+                        if !eth.gateway.isEmpty {
+                            LabeledContent("Gateway") { valueCell(eth.gateway) }
+                        }
                     }
 
                     Section("WLAN") {
                         LabeledContent("Enabled") { boolCell(config.netMWlanEnable) }
                         LabeledContent("DHCP") { boolCell(config.netMWlanDhcpEnable) }
-                        LabeledContent("SSID") { valueCell(config.netMSsid) }
+                        if !config.netMSsid.isEmpty {
+                            LabeledContent("SSID") { valueCell(config.netMSsid) }
+                        }
                         let wlan = addressTriple(
                             interface: .wlanSta,
                             ipv4: config.netMWlanIpv4Addr,
                             netmask: config.netMWlanIpv4Netmask,
                             gateway: ""
                         )
-                        LabeledContent("IPv4 address") { valueCell(wlan.ipv4) }
-                        LabeledContent("Netmask") { valueCell(wlan.netmask) }
-                        LabeledContent("Gateway") { valueCell(wlan.gateway) }
+                        if !wlan.ipv4.isEmpty {
+                            LabeledContent("IPv4 address") { valueCell(wlan.ipv4) }
+                        }
+                        if !wlan.netmask.isEmpty {
+                            LabeledContent("Netmask") { valueCell(wlan.netmask) }
+                        }
+                        if !wlan.gateway.isEmpty {
+                            LabeledContent("Gateway") { valueCell(wlan.gateway) }
+                        }
                     }
 
                     Section("LTE") {
                         LabeledContent("Enabled") { boolCell(config.netMLteEnable) }
                         LabeledContent("Narrowband-IoT") { boolCell(config.netMLteNbIotEnable) }
-                        LabeledContent("APN") { valueCell(config.netMLteApn) }
-                        LabeledContent("APN auth") { valueCell(config.netMLteApnAuth) }
-                        LabeledContent("APN IP type") { valueCell(config.netMLteApnIp) }
-                        LabeledContent("APN user") { valueCell(config.netMLteApnUser) }
-                        LabeledContent("APN password") { secretCell(config.netMLteApnPass, id: "lteApnPass") }
-                        LabeledContent("SIM PIN") { secretCell(config.netMLteSimPin, id: "lteSimPin") }
+                        if !config.netMLteApn.isEmpty {
+                            LabeledContent("APN") { valueCell(config.netMLteApn) }
+                        }
+                        if !config.netMLteApnAuth.isEmpty {
+                            LabeledContent("APN auth") { valueCell(config.netMLteApnAuth) }
+                        }
+                        if !config.netMLteApnIp.isEmpty {
+                            LabeledContent("APN IP type") { valueCell(config.netMLteApnIp) }
+                        }
+                        if !config.netMLteApnUser.isEmpty {
+                            LabeledContent("APN user") { valueCell(config.netMLteApnUser) }
+                        }
+                        if !config.netMLteApnPass.isEmpty {
+                            LabeledContent("APN password") { secretCell(config.netMLteApnPass, id: "lteApnPass") }
+                        }
+                        if !config.netMLteSimPin.isEmpty {
+                            LabeledContent("SIM PIN") { secretCell(config.netMLteSimPin, id: "lteSimPin") }
+                        }
                         let lte = addressTriple(
                             interface: .lte,
                             ipv4: "",
                             netmask: "",
                             gateway: ""
                         )
-                        LabeledContent("IPv4 address") { valueCell(lte.ipv4) }
-                        LabeledContent("Netmask") { valueCell(lte.netmask) }
-                        LabeledContent("Gateway") { valueCell(lte.gateway) }
+                        if !lte.ipv4.isEmpty {
+                            LabeledContent("IPv4 address") { valueCell(lte.ipv4) }
+                        }
+                        if !lte.netmask.isEmpty {
+                            LabeledContent("Netmask") { valueCell(lte.netmask) }
+                        }
+                        if !lte.gateway.isEmpty {
+                            LabeledContent("Gateway") { valueCell(lte.gateway) }
+                        }
                     }
 
-                    Section("NTP") {
-                        LabeledContent("Server 1") { valueCell(config.ntpServer1) }
-                        LabeledContent("Server 2") { valueCell(config.ntpServer2) }
+                    if !config.ntpServer1.isEmpty || !config.ntpServer2.isEmpty {
+                        Section("NTP") {
+                            if !config.ntpServer1.isEmpty {
+                                LabeledContent("Server 1") { valueCell(config.ntpServer1) }
+                            }
+                            if !config.ntpServer2.isEmpty {
+                                LabeledContent("Server 2") { valueCell(config.ntpServer2) }
+                            }
+                        }
                     }
 
-                    Section("OCPP") {
-                        LabeledContent("Basic auth password") { secretCell(config.ocppBasicAuthPassword, id: "ocppBasicAuth") }
+                    if !config.ocppBasicAuthPassword.isEmpty {
+                        Section("OCPP") {
+                            LabeledContent("Basic auth password") { secretCell(config.ocppBasicAuthPassword, id: "ocppBasicAuth") }
+                        }
                     }
                 }
             } else if isLoading {
