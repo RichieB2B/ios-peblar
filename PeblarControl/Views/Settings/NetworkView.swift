@@ -7,6 +7,8 @@ struct NetworkView: View {
     @State private var config: PeblarNetworkConfiguration?
     @State private var liveByInterface: [String: NetworkStatusEventData] = [:]
     @State private var revealedSecretIds: Set<String> = []
+    @State private var copyPopoverId: String?
+    @State private var copyCandidate: String?
     @State private var isLoading = false
     @State private var errorMessage: String?
 
@@ -24,14 +26,14 @@ struct NetworkView: View {
                     Section("DNS") {
                         LabeledContent("DNS automatic") { boolCell(config.netMDnsAuto) }
                         if !config.netMDnsAuto {
-                            LabeledContent("Preferred DNS") { valueCell(config.netMPreferredDnsServerAddr) }
-                            LabeledContent("Alternative DNS") { valueCell(config.netMAlternativeDnsServerAddr) }
+                            LabeledContent("Preferred DNS") { valueCell(config.netMPreferredDnsServerAddr, id: "dnsPreferred") }
+                            LabeledContent("Alternative DNS") { valueCell(config.netMAlternativeDnsServerAddr, id: "dnsAlternative") }
                         } else {
                             if !config.netMPreferredDnsServerAddr.isEmpty {
-                                LabeledContent("Preferred DNS") { valueCell(config.netMPreferredDnsServerAddr) }
+                                LabeledContent("Preferred DNS") { valueCell(config.netMPreferredDnsServerAddr, id: "dnsPreferred") }
                             }
                             if !config.netMAlternativeDnsServerAddr.isEmpty {
-                                LabeledContent("Alternative DNS") { valueCell(config.netMAlternativeDnsServerAddr) }
+                                LabeledContent("Alternative DNS") { valueCell(config.netMAlternativeDnsServerAddr, id: "dnsAlternative") }
                             }
                         }
                     }
@@ -45,13 +47,13 @@ struct NetworkView: View {
                             gateway: ""
                         )
                         if !ap.ipv4.isEmpty {
-                            LabeledContent("IPv4 address") { valueCell(ap.ipv4) }
+                            LabeledContent("IPv4 address") { valueCell(ap.ipv4, id: "apIpv4") }
                         }
                         if !ap.netmask.isEmpty {
-                            LabeledContent("Netmask") { valueCell(ap.netmask) }
+                            LabeledContent("Netmask") { valueCell(ap.netmask, id: "apNetmask") }
                         }
                         if !ap.gateway.isEmpty {
-                            LabeledContent("Gateway") { valueCell(ap.gateway) }
+                            LabeledContent("Gateway") { valueCell(ap.gateway, id: "apGateway") }
                         }
                     }
 
@@ -65,13 +67,13 @@ struct NetworkView: View {
                             gateway: config.netMEthGatewayAddr
                         )
                         if !eth.ipv4.isEmpty {
-                            LabeledContent("IPv4 address") { valueCell(eth.ipv4) }
+                            LabeledContent("IPv4 address") { valueCell(eth.ipv4, id: "ethIpv4") }
                         }
                         if !eth.netmask.isEmpty {
-                            LabeledContent("Netmask") { valueCell(eth.netmask) }
+                            LabeledContent("Netmask") { valueCell(eth.netmask, id: "ethNetmask") }
                         }
                         if !eth.gateway.isEmpty {
-                            LabeledContent("Gateway") { valueCell(eth.gateway) }
+                            LabeledContent("Gateway") { valueCell(eth.gateway, id: "ethGateway") }
                         }
                     }
 
@@ -79,7 +81,7 @@ struct NetworkView: View {
                         LabeledContent("Enabled") { boolCell(config.netMWlanEnable) }
                         LabeledContent("DHCP") { boolCell(config.netMWlanDhcpEnable) }
                         if !config.netMSsid.isEmpty {
-                            LabeledContent("SSID") { valueCell(config.netMSsid) }
+                            LabeledContent("SSID") { valueCell(config.netMSsid, id: "wlanSsid") }
                         }
                         let wlan = addressTriple(
                             interface: .wlanSta,
@@ -88,13 +90,13 @@ struct NetworkView: View {
                             gateway: ""
                         )
                         if !wlan.ipv4.isEmpty {
-                            LabeledContent("IPv4 address") { valueCell(wlan.ipv4) }
+                            LabeledContent("IPv4 address") { valueCell(wlan.ipv4, id: "wlanIpv4") }
                         }
                         if !wlan.netmask.isEmpty {
-                            LabeledContent("Netmask") { valueCell(wlan.netmask) }
+                            LabeledContent("Netmask") { valueCell(wlan.netmask, id: "wlanNetmask") }
                         }
                         if !wlan.gateway.isEmpty {
-                            LabeledContent("Gateway") { valueCell(wlan.gateway) }
+                            LabeledContent("Gateway") { valueCell(wlan.gateway, id: "wlanGateway") }
                         }
                     }
 
@@ -102,16 +104,16 @@ struct NetworkView: View {
                         LabeledContent("Enabled") { boolCell(config.netMLteEnable) }
                         LabeledContent("Narrowband-IoT") { boolCell(config.netMLteNbIotEnable) }
                         if !config.netMLteApn.isEmpty {
-                            LabeledContent("APN") { valueCell(config.netMLteApn) }
+                            LabeledContent("APN") { valueCell(config.netMLteApn, id: "lteApn") }
                         }
                         if !config.netMLteApnAuth.isEmpty {
-                            LabeledContent("APN auth") { valueCell(config.netMLteApnAuth) }
+                            LabeledContent("APN auth") { valueCell(config.netMLteApnAuth, id: "lteApnAuth") }
                         }
                         if !config.netMLteApnIp.isEmpty {
-                            LabeledContent("APN IP type") { valueCell(config.netMLteApnIp) }
+                            LabeledContent("APN IP type") { valueCell(config.netMLteApnIp, id: "lteApnIp") }
                         }
                         if !config.netMLteApnUser.isEmpty {
-                            LabeledContent("APN user") { valueCell(config.netMLteApnUser) }
+                            LabeledContent("APN user") { valueCell(config.netMLteApnUser, id: "lteApnUser") }
                         }
                         if !config.netMLteApnPass.isEmpty {
                             LabeledContent("APN password") { secretCell(config.netMLteApnPass, id: "lteApnPass") }
@@ -126,23 +128,23 @@ struct NetworkView: View {
                             gateway: ""
                         )
                         if !lte.ipv4.isEmpty {
-                            LabeledContent("IPv4 address") { valueCell(lte.ipv4) }
+                            LabeledContent("IPv4 address") { valueCell(lte.ipv4, id: "lteIpv4") }
                         }
                         if !lte.netmask.isEmpty {
-                            LabeledContent("Netmask") { valueCell(lte.netmask) }
+                            LabeledContent("Netmask") { valueCell(lte.netmask, id: "lteNetmask") }
                         }
                         if !lte.gateway.isEmpty {
-                            LabeledContent("Gateway") { valueCell(lte.gateway) }
+                            LabeledContent("Gateway") { valueCell(lte.gateway, id: "lteGateway") }
                         }
                     }
 
                     if !config.ntpServer1.isEmpty || !config.ntpServer2.isEmpty {
                         Section("NTP") {
                             if !config.ntpServer1.isEmpty {
-                                LabeledContent("Server 1") { valueCell(config.ntpServer1) }
+                                LabeledContent("Server 1") { valueCell(config.ntpServer1, id: "ntp1") }
                             }
                             if !config.ntpServer2.isEmpty {
-                                LabeledContent("Server 2") { valueCell(config.ntpServer2) }
+                                LabeledContent("Server 2") { valueCell(config.ntpServer2, id: "ntp2") }
                             }
                         }
                     }
@@ -198,19 +200,30 @@ struct NetworkView: View {
     }
 
     @ViewBuilder
-    private func valueCell(_ raw: String) -> some View {
+    private func valueCell(_ raw: String, id: String) -> some View {
         Text(raw.isEmpty ? "—" : raw)
             .foregroundStyle(raw.isEmpty ? .secondary : .primary)
             .multilineTextAlignment(.trailing)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .contentShape(Rectangle())
-            .contextMenu {
+            .onLongPressGesture {
+                presentCopyPopover(value: raw, id: id)
+            }
+            .popover(
+                isPresented: copyPopoverBinding(for: id),
+                attachmentAnchor: .rect(.bounds),
+                arrowEdge: .trailing
+            ) {
                 Button {
-                    UIPasteboard.general.string = raw
+                    UIPasteboard.general.string = copyCandidate
+                    copyPopoverId = nil
                 } label: {
                     Label("Copy", systemImage: "doc.on.doc")
+                        .padding(.horizontal, 4)
                 }
-                .disabled(raw.isEmpty)
+                .buttonStyle(.plain)
+                .padding(10)
+                .presentationCompactAdaptation(.popover)
             }
     }
 
@@ -226,32 +239,61 @@ struct NetworkView: View {
             Text("—").foregroundStyle(.secondary)
         } else {
             let revealed = revealedSecretIds.contains(id)
-            Button {
-                revealedSecretIds.formSymmetricDifference([id])
-            } label: {
-                Group {
-                    if revealed {
-                        Text(raw)
-                            .font(.body.monospaced())
-                            .foregroundStyle(.primary)
-                            .multilineTextAlignment(.trailing)
-                            .textSelection(.enabled)
-                    } else {
-                        Text("••••••")
-                            .foregroundStyle(.secondary)
-                    }
+            Group {
+                if revealed {
+                    Text(raw)
+                        .font(.body.monospaced())
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.trailing)
+                        .textSelection(.enabled)
+                } else {
+                    Text("••••••")
+                        .foregroundStyle(.secondary)
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .buttonStyle(.plain)
-            .contextMenu {
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                revealedSecretIds.formSymmetricDifference([id])
+            }
+            .onLongPressGesture {
+                presentCopyPopover(value: raw, id: id)
+            }
+            .popover(
+                isPresented: copyPopoverBinding(for: id),
+                attachmentAnchor: .rect(.bounds),
+                arrowEdge: .trailing
+            ) {
                 Button {
-                    UIPasteboard.general.string = raw
+                    UIPasteboard.general.string = copyCandidate
+                    copyPopoverId = nil
                 } label: {
                     Label("Copy", systemImage: "doc.on.doc")
+                        .padding(.horizontal, 4)
                 }
+                .buttonStyle(.plain)
+                .padding(10)
+                .presentationCompactAdaptation(.popover)
             }
         }
+    }
+
+    private func copyPopoverBinding(for id: String) -> Binding<Bool> {
+        Binding(
+            get: { copyPopoverId == id },
+            set: { isPresented in
+                if !isPresented, copyPopoverId == id {
+                    copyPopoverId = nil
+                }
+            }
+        )
+    }
+
+    private func presentCopyPopover(value: String, id: String) {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        copyCandidate = value
+        copyPopoverId = id
     }
 
     private func load() async {
