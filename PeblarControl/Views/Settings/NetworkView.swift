@@ -1,10 +1,12 @@
 import SwiftUI
+import UIKit
 
 struct NetworkView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
     @State private var config: PeblarNetworkConfiguration?
     @State private var liveByInterface: [String: NetworkStatusEventData] = [:]
+    @State private var revealedSecretIds: Set<String> = []
     @State private var isLoading = false
     @State private var errorMessage: String?
 
@@ -69,13 +71,13 @@ struct NetworkView: View {
 
                     Section("LTE") {
                         LabeledContent("Enabled") { boolCell(config.netMLteEnable) }
-                        LabeledContent("NB-IoT") { boolCell(config.netMLteNbIotEnable) }
+                        LabeledContent("Narrowband-IoT") { boolCell(config.netMLteNbIotEnable) }
                         LabeledContent("APN") { valueCell(config.netMLteApn) }
                         LabeledContent("APN auth") { valueCell(config.netMLteApnAuth) }
                         LabeledContent("APN IP type") { valueCell(config.netMLteApnIp) }
                         LabeledContent("APN user") { valueCell(config.netMLteApnUser) }
-                        LabeledContent("APN password") { secretCell(config.netMLteApnPass) }
-                        LabeledContent("SIM PIN") { secretCell(config.netMLteSimPin) }
+                        LabeledContent("APN password") { secretCell(config.netMLteApnPass, id: "lteApnPass") }
+                        LabeledContent("SIM PIN") { secretCell(config.netMLteSimPin, id: "lteSimPin") }
                         let lte = addressTriple(
                             interface: .lte,
                             ipv4: "",
@@ -93,7 +95,7 @@ struct NetworkView: View {
                     }
 
                     Section("OCPP") {
-                        LabeledContent("Basic auth password") { secretCell(config.ocppBasicAuthPassword) }
+                        LabeledContent("Basic auth password") { secretCell(config.ocppBasicAuthPassword, id: "ocppBasicAuth") }
                     }
                 }
             } else if isLoading {
@@ -145,6 +147,16 @@ struct NetworkView: View {
         Text(raw.isEmpty ? "—" : raw)
             .foregroundStyle(raw.isEmpty ? .secondary : .primary)
             .multilineTextAlignment(.trailing)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .contentShape(Rectangle())
+            .contextMenu {
+                Button {
+                    UIPasteboard.general.string = raw
+                } label: {
+                    Label("Copy", systemImage: "doc.on.doc")
+                }
+                .disabled(raw.isEmpty)
+            }
     }
 
     @ViewBuilder
@@ -154,12 +166,36 @@ struct NetworkView: View {
     }
 
     @ViewBuilder
-    private func secretCell(_ raw: String) -> some View {
+    private func secretCell(_ raw: String, id: String) -> some View {
         if raw.isEmpty {
             Text("—").foregroundStyle(.secondary)
         } else {
-            Text("••••••")
-                .foregroundStyle(.secondary)
+            let revealed = revealedSecretIds.contains(id)
+            Button {
+                revealedSecretIds.formSymmetricDifference([id])
+            } label: {
+                Group {
+                    if revealed {
+                        Text(raw)
+                            .font(.body.monospaced())
+                            .foregroundStyle(.primary)
+                            .multilineTextAlignment(.trailing)
+                            .textSelection(.enabled)
+                    } else {
+                        Text("••••••")
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .buttonStyle(.plain)
+            .contextMenu {
+                Button {
+                    UIPasteboard.general.string = raw
+                } label: {
+                    Label("Copy", systemImage: "doc.on.doc")
+                }
+            }
         }
     }
 
@@ -171,6 +207,7 @@ struct NetworkView: View {
         do {
             config = try await session.networkConfiguration()
             liveByInterface = [:]
+            revealedSecretIds = []
             errorMessage = nil
         } catch {
             errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
