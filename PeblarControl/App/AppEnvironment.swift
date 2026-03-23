@@ -102,7 +102,7 @@ final class AppEnvironment {
 
         guard let session else { return }
 
-        guard evInterface?.cpState == .charging else {
+        guard evInterface?.cpState != .noEVConnected else {
             activeSessionAuthToken = nil
             activeSessionAuthDescription = nil
             activeSessionStartTime = nil
