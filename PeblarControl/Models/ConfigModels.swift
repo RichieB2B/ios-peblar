@@ -304,6 +304,40 @@ struct PeblarNetworkConfiguration: Codable {
     }
 }
 
+// MARK: - Network status (WebSocket /api/v1/ws, topic /network/status)
+
+struct NetworkStatusEvent: Codable {
+    let topic: String
+    let type: String
+    let data: NetworkStatusEventData
+}
+
+struct NetworkStatusEventData: Codable {
+    let interface: String
+    let netDns: NetworkStatusNetDns?
+    let netProperties: NetworkStatusNetProperties?
+    let signalStrength: Int
+    let status: String
+}
+
+struct NetworkStatusNetDns: Codable {
+    let alternativeDnsServer: String
+    let preferredDnsServer: String
+}
+
+struct NetworkStatusNetProperties: Codable {
+    let gateway: String
+    let ipv4Addr: String
+    let ipv4Netmask: String
+}
+
+enum PeblarNetworkStatusInterface: String {
+    case ethernet = "EEthernet"
+    case wlanSta = "EWlanSta"
+    case wlanAp = "EWlanAp"
+    case lte = "ELte"
+}
+
 // MARK: - API Token
 
 struct PeblarApiToken: Codable {

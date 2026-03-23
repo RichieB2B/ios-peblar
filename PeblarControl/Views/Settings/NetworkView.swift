@@ -4,6 +4,7 @@ struct NetworkView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
     @State private var config: PeblarNetworkConfiguration?
+    @State private var liveByInterface: [String: NetworkStatusEventData] = [:]
     @State private var isLoading = false
     @State private var errorMessage: String?
 
@@ -26,22 +27,44 @@ struct NetworkView: View {
 
                     Section("Access point") {
                         LabeledContent("AP enabled") { boolCell(config.netMApEnable) }
+                        let ap = addressTriple(
+                            interface: .wlanAp,
+                            ipv4: "",
+                            netmask: "",
+                            gateway: ""
+                        )
+                        LabeledContent("IPv4 address") { valueCell(ap.ipv4) }
+                        LabeledContent("Netmask") { valueCell(ap.netmask) }
+                        LabeledContent("Gateway") { valueCell(ap.gateway) }
                     }
 
                     Section("Ethernet") {
                         LabeledContent("Enabled") { boolCell(config.netMEthEnable) }
                         LabeledContent("DHCP") { boolCell(config.netMEthDhcpEnable) }
-                        LabeledContent("IPv4 address") { valueCell(config.netMEthIpv4Addr) }
-                        LabeledContent("Netmask") { valueCell(config.netMEthIpv4Netmask) }
-                        LabeledContent("Gateway") { valueCell(config.netMEthGatewayAddr) }
+                        let eth = addressTriple(
+                            interface: .ethernet,
+                            ipv4: config.netMEthIpv4Addr,
+                            netmask: config.netMEthIpv4Netmask,
+                            gateway: config.netMEthGatewayAddr
+                        )
+                        LabeledContent("IPv4 address") { valueCell(eth.ipv4) }
+                        LabeledContent("Netmask") { valueCell(eth.netmask) }
+                        LabeledContent("Gateway") { valueCell(eth.gateway) }
                     }
 
                     Section("WLAN") {
                         LabeledContent("Enabled") { boolCell(config.netMWlanEnable) }
                         LabeledContent("DHCP") { boolCell(config.netMWlanDhcpEnable) }
                         LabeledContent("SSID") { valueCell(config.netMSsid) }
-                        LabeledContent("IPv4 address") { valueCell(config.netMWlanIpv4Addr) }
-                        LabeledContent("Netmask") { valueCell(config.netMWlanIpv4Netmask) }
+                        let wlan = addressTriple(
+                            interface: .wlanSta,
+                            ipv4: config.netMWlanIpv4Addr,
+                            netmask: config.netMWlanIpv4Netmask,
+                            gateway: ""
+                        )
+                        LabeledContent("IPv4 address") { valueCell(wlan.ipv4) }
+                        LabeledContent("Netmask") { valueCell(wlan.netmask) }
+                        LabeledContent("Gateway") { valueCell(wlan.gateway) }
                     }
 
                     Section("LTE") {
@@ -53,6 +76,15 @@ struct NetworkView: View {
                         LabeledContent("APN user") { valueCell(config.netMLteApnUser) }
                         LabeledContent("APN password") { secretCell(config.netMLteApnPass) }
                         LabeledContent("SIM PIN") { secretCell(config.netMLteSimPin) }
+                        let lte = addressTriple(
+                            interface: .lte,
+                            ipv4: "",
+                            netmask: "",
+                            gateway: ""
+                        )
+                        LabeledContent("IPv4 address") { valueCell(lte.ipv4) }
+                        LabeledContent("Netmask") { valueCell(lte.netmask) }
+                        LabeledContent("Gateway") { valueCell(lte.gateway) }
                     }
 
                     Section("NTP") {
@@ -83,6 +115,29 @@ struct NetworkView: View {
             }
         }
         .task { await load() }
+        .task(id: "\(appEnv.currentHost)_\(config != nil ? "1" : "0")") {
+            guard config != nil else { return }
+            let host = appEnv.currentHost
+            for await event in PeblarNetworkStatusWebSocket.events(host: host) {
+                guard event.type == "event" else { continue }
+                await MainActor.run {
+                    liveByInterface[event.data.interface] = event.data
+                }
+            }
+        }
+    }
+
+    /// When the WebSocket has `netProperties` for this interface, use it; otherwise use REST `config` strings.
+    private func addressTriple(
+        interface: PeblarNetworkStatusInterface,
+        ipv4: String,
+        netmask: String,
+        gateway: String
+    ) -> (ipv4: String, netmask: String, gateway: String) {
+        guard let live = liveByInterface[interface.rawValue], let p = live.netProperties else {
+            return (ipv4, netmask, gateway)
+        }
+        return (p.ipv4Addr, p.ipv4Netmask, p.gateway)
     }
 
     @ViewBuilder
@@ -115,6 +170,7 @@ struct NetworkView: View {
         defer { isLoading = false }
         do {
             config = try await session.networkConfiguration()
+            liveByInterface = [:]
             errorMessage = nil
         } catch {
             errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
