@@ -246,6 +246,64 @@ struct PeblarModbusAccessRequest: Encodable {
     }
 }
 
+// MARK: - Network Configuration (GET /api/v1/config/network)
+
+struct PeblarNetworkConfiguration: Codable {
+    let netMAlternativeDnsServerAddr: String
+    let netMApEnable: Bool
+    let netMDnsAuto: Bool
+    let netMEthDhcpEnable: Bool
+    let netMEthEnable: Bool
+    let netMEthGatewayAddr: String
+    let netMEthIpv4Addr: String
+    let netMEthIpv4Netmask: String
+    let netMLteApn: String
+    let netMLteApnAuth: String
+    let netMLteApnIp: String
+    let netMLteApnPass: String
+    let netMLteApnUser: String
+    let netMLteEnable: Bool
+    let netMLteNbIotEnable: Bool
+    let netMLteSimPin: String
+    let netMPreferredDnsServerAddr: String
+    let netMSsid: String
+    let netMWlanDhcpEnable: Bool
+    let netMWlanEnable: Bool
+    let netMWlanIpv4Addr: String
+    let netMWlanIpv4Netmask: String
+    let ntpServer1: String
+    let ntpServer2: String
+    let ocppBasicAuthPassword: String
+
+    enum CodingKeys: String, CodingKey {
+        case netMAlternativeDnsServerAddr = "NetMAlternativeDnsServerAddr"
+        case netMApEnable = "NetMApEnable"
+        case netMDnsAuto = "NetMDnsAuto"
+        case netMEthDhcpEnable = "NetMEthDhcpEnable"
+        case netMEthEnable = "NetMEthEnable"
+        case netMEthGatewayAddr = "NetMEthGatewayAddr"
+        case netMEthIpv4Addr = "NetMEthIpv4Addr"
+        case netMEthIpv4Netmask = "NetMEthIpv4Netmask"
+        case netMLteApn = "NetMLteApn"
+        case netMLteApnAuth = "NetMLteApnAuth"
+        case netMLteApnIp = "NetMLteApnIp"
+        case netMLteApnPass = "NetMLteApnPass"
+        case netMLteApnUser = "NetMLteApnUser"
+        case netMLteEnable = "NetMLteEnable"
+        case netMLteNbIotEnable = "NetMLteNbIotEnable"
+        case netMLteSimPin = "NetMLteSimPin"
+        case netMPreferredDnsServerAddr = "NetMPreferredDnsServerAddr"
+        case netMSsid = "NetMSsid"
+        case netMWlanDhcpEnable = "NetMWlanDhcpEnable"
+        case netMWlanEnable = "NetMWlanEnable"
+        case netMWlanIpv4Addr = "NetMWlanIpv4Addr"
+        case netMWlanIpv4Netmask = "NetMWlanIpv4Netmask"
+        case ntpServer1 = "NtpServer1"
+        case ntpServer2 = "NtpServer2"
+        case ocppBasicAuthPassword = "OcppBasicAuthPassword"
+    }
+}
+
 // MARK: - API Token
 
 struct PeblarApiToken: Codable {

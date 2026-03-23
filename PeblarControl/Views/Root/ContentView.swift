@@ -88,6 +88,9 @@ struct SettingsView: View {
                 NavigationLink { SystemInfoView() } label: {
                     Label("System Info", systemImage: "info.circle.fill")
                 }
+                NavigationLink { NetworkView() } label: {
+                    Label("Network", systemImage: "wifi.circle.fill")
+                }
                 NavigationLink { VersionsView() } label: {
                     Label("Versions & Updates", systemImage: "arrow.triangle.2.circlepath")
                 }

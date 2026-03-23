@@ -59,6 +59,10 @@ final class PeblarSession: ObservableObject {
         try await get(path: "config/user")
     }
 
+    func networkConfiguration() async throws -> PeblarNetworkConfiguration {
+        try await get(path: "config/network")
+    }
+
     @discardableResult
     func patchUserConfiguration<T: Encodable>(_ body: T) async throws -> PeblarUserConfiguration {
         try await patch(path: "config/user", body: body)

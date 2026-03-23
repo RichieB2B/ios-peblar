@@ -28,6 +28,7 @@
 		9AA31478687F4E1991EAD248 /* ChargingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6FBC1F6B524252B36421D7 /* ChargingModels.swift */; };
 		A05B4AD1C5C348A3B1B5FA96 /* ChargerDiscovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = E82762B8C77049878CC9B66A /* ChargerDiscovery.swift */; };
 		AA2F95ED2A9D4AD7A9BDB4C7 /* ModbusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91076088E8894ECA94BC61FD /* ModbusView.swift */; };
+		B7C6D5E4F3A29180716253A2 /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C6D5E4F3A29180716253A1 /* NetworkView.swift */; };
 		B507844B5D8C4CCB82FAFDCC /* SystemStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 296D54A2332A4E57A2E82DDB /* SystemStatusView.swift */; };
 		B73B858D5E05463B95F1828A /* SmartChargingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6A19D8B308746929E8CF369 /* SmartChargingView.swift */; };
 		C35856833D9B40D2A41B516D /* ChargerCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D33B77026A94565B4F9BD52 /* ChargerCredentials.swift */; };
@@ -66,6 +67,7 @@
 		7E59B57CC74D4D779E2EA182 /* UpdateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateView.swift; sourceTree = "<group>"; };
 		89910DF48F364D9BA62293DD /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		91076088E8894ECA94BC61FD /* ModbusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModbusView.swift; sourceTree = "<group>"; };
+		B7C6D5E4F3A29180716253A1 /* NetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkView.swift; sourceTree = "<group>"; };
 		9DDCBE2937B842B2A24326C2 /* SystemModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemModels.swift; sourceTree = "<group>"; };
 		9EEA68A7F9D74648B5227303 /* SystemInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemInfoView.swift; sourceTree = "<group>"; };
 		A790E589CB434D9DA0326838 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
@@ -258,6 +260,7 @@
 				D03D1C134C8A4E84AECDA337 /* UserConfigView.swift */,
 				EDDD22F7525D43BEA67470BE /* RESTAPIView.swift */,
 				91076088E8894ECA94BC61FD /* ModbusView.swift */,
+				B7C6D5E4F3A29180716253A1 /* NetworkView.swift */,
 				0B7658E86EDB4BB0976AE11B /* RFIDTokensView.swift */,
 			);
 			path = Settings;
@@ -446,6 +449,7 @@
 				7EA693FF5A9740E8BEF9B0B3 /* UserConfigView.swift in Sources */,
 				5C12FDBFE5F747658D5B09DE /* RESTAPIView.swift in Sources */,
 				AA2F95ED2A9D4AD7A9BDB4C7 /* ModbusView.swift in Sources */,
+				B7C6D5E4F3A29180716253A2 /* NetworkView.swift in Sources */,
 				2569438400504B218921D894 /* RFIDTokensView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

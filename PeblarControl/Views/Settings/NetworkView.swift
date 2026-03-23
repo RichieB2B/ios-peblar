@@ -1,0 +1,123 @@
+import SwiftUI
+
+struct NetworkView: View {
+
+    @Environment(AppEnvironment.self) private var appEnv
+    @State private var config: PeblarNetworkConfiguration?
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        Group {
+            if let config {
+                List {
+                    if let errorMessage {
+                        Section {
+                            Text(errorMessage)
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
+                    }
+                    Section("DNS") {
+                        LabeledContent("Preferred DNS") { valueCell(config.netMPreferredDnsServerAddr) }
+                        LabeledContent("Alternative DNS") { valueCell(config.netMAlternativeDnsServerAddr) }
+                        LabeledContent("DNS automatic") { boolCell(config.netMDnsAuto) }
+                    }
+
+                    Section("Access point") {
+                        LabeledContent("AP enabled") { boolCell(config.netMApEnable) }
+                    }
+
+                    Section("Ethernet") {
+                        LabeledContent("Enabled") { boolCell(config.netMEthEnable) }
+                        LabeledContent("DHCP") { boolCell(config.netMEthDhcpEnable) }
+                        LabeledContent("IPv4 address") { valueCell(config.netMEthIpv4Addr) }
+                        LabeledContent("Netmask") { valueCell(config.netMEthIpv4Netmask) }
+                        LabeledContent("Gateway") { valueCell(config.netMEthGatewayAddr) }
+                    }
+
+                    Section("WLAN") {
+                        LabeledContent("Enabled") { boolCell(config.netMWlanEnable) }
+                        LabeledContent("DHCP") { boolCell(config.netMWlanDhcpEnable) }
+                        LabeledContent("SSID") { valueCell(config.netMSsid) }
+                        LabeledContent("IPv4 address") { valueCell(config.netMWlanIpv4Addr) }
+                        LabeledContent("Netmask") { valueCell(config.netMWlanIpv4Netmask) }
+                    }
+
+                    Section("LTE") {
+                        LabeledContent("Enabled") { boolCell(config.netMLteEnable) }
+                        LabeledContent("NB-IoT") { boolCell(config.netMLteNbIotEnable) }
+                        LabeledContent("APN") { valueCell(config.netMLteApn) }
+                        LabeledContent("APN auth") { valueCell(config.netMLteApnAuth) }
+                        LabeledContent("APN IP type") { valueCell(config.netMLteApnIp) }
+                        LabeledContent("APN user") { valueCell(config.netMLteApnUser) }
+                        LabeledContent("APN password") { secretCell(config.netMLteApnPass) }
+                        LabeledContent("SIM PIN") { secretCell(config.netMLteSimPin) }
+                    }
+
+                    Section("NTP") {
+                        LabeledContent("Server 1") { valueCell(config.ntpServer1) }
+                        LabeledContent("Server 2") { valueCell(config.ntpServer2) }
+                    }
+
+                    Section("OCPP") {
+                        LabeledContent("Basic auth password") { secretCell(config.ocppBasicAuthPassword) }
+                    }
+                }
+            } else if isLoading {
+                ProgressView("Loading network configuration…")
+            } else {
+                ContentUnavailableView(
+                    "No Data",
+                    systemImage: "network",
+                    description: Text(errorMessage ?? "Pull to refresh or tap the refresh button.")
+                )
+            }
+        }
+        .navigationTitle("Network")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { Task { await load() } } label: {
+                    Image(systemName: "arrow.clockwise")
+                }
+            }
+        }
+        .task { await load() }
+    }
+
+    @ViewBuilder
+    private func valueCell(_ raw: String) -> some View {
+        Text(raw.isEmpty ? "—" : raw)
+            .foregroundStyle(raw.isEmpty ? .secondary : .primary)
+            .multilineTextAlignment(.trailing)
+    }
+
+    @ViewBuilder
+    private func boolCell(_ value: Bool) -> some View {
+        Text(value ? "Yes" : "No")
+            .foregroundStyle(value ? .primary : .secondary)
+    }
+
+    @ViewBuilder
+    private func secretCell(_ raw: String) -> some View {
+        if raw.isEmpty {
+            Text("—").foregroundStyle(.secondary)
+        } else {
+            Text("••••••")
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func load() async {
+        guard let session = appEnv.session else { return }
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+        do {
+            config = try await session.networkConfiguration()
+            errorMessage = nil
+        } catch {
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+    }
+}
