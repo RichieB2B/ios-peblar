@@ -7,6 +7,7 @@ struct DashboardView: View {
     @State private var isRefreshing = false
     @State private var lastRefresh: Date?
     @State private var showWebInterface = false
+    @State private var networkStatusLive: [String: NetworkStatusEventData] = [:]
 
     var body: some View {
         ScrollView {
@@ -35,7 +36,10 @@ struct DashboardView: View {
                 // Signal & Uptime Card
                 if let system = appEnv.system {
                     NavigationLink { SystemStatusView() } label: {
-                        SystemSummaryCard(system: system)
+                        SystemSummaryCard(
+                            system: system,
+                            ethernetWebsocketConnected: ethernetWebsocketConnected
+                        )
                     }
                     .buttonStyle(.plain)
                 }
@@ -90,9 +94,26 @@ struct DashboardView: View {
             await refresh()
             startAutoRefresh()
         }
+        .task(id: appEnv.currentHost) {
+            networkStatusLive = [:]
+            guard appEnv.isConnected, !appEnv.currentHost.isEmpty else { return }
+            let host = appEnv.currentHost
+            for await event in PeblarNetworkStatusWebSocket.events(host: host) {
+                guard event.type == "event" else { continue }
+                await MainActor.run {
+                    networkStatusLive[event.data.interface] = event.data
+                }
+            }
+        }
         .onDisappear {
             stopAutoRefresh()
         }
+    }
+
+    /// Mirrors `NetworkView` / WebSocket: `true` when latest `/network/status` for Ethernet is `EConnected`.
+    private var ethernetWebsocketConnected: Bool? {
+        guard let live = networkStatusLive[PeblarNetworkStatusInterface.ethernet.rawValue] else { return nil }
+        return live.status == "EConnected"
     }
 
     private func refresh() async {
@@ -314,6 +335,8 @@ private struct AlertsCard: View {
 
 private struct SystemSummaryCard: View {
     let system: PeblarSystem
+    /// From WebSocket `/network/status`; `nil` until an Ethernet payload arrives.
+    var ethernetWebsocketConnected: Bool?
 
     private var uptimeString: String {
         let s = system.uptime
@@ -349,6 +372,11 @@ private struct SystemSummaryCard: View {
                     if let cell = system.cellularSignalStrength {
                         Label("\(cell) dBm", systemImage: "antenna.radiowaves.left.and.right")
                             .font(.caption)
+                    }
+                    if ethernetWebsocketConnected == true {
+                        Label("Connected", systemImage: "cable.connector")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }

@@ -37,6 +37,7 @@ struct NetworkView: View {
 
                     Section("Access point") {
                         LabeledContent("AP enabled") { boolCell(config.netMApEnable) }
+                        connectedRow(for: .wlanAp)
                         let ap = addressTriple(
                             interface: .wlanAp,
                             ipv4: "",
@@ -56,6 +57,7 @@ struct NetworkView: View {
 
                     Section("Ethernet") {
                         LabeledContent("Enabled") { boolCell(config.netMEthEnable) }
+                        connectedRow(for: .ethernet)
                         LabeledContent("DHCP") { boolCell(config.netMEthDhcpEnable) }
                         let eth = addressTriple(
                             interface: .ethernet,
@@ -76,6 +78,7 @@ struct NetworkView: View {
 
                     Section("WLAN") {
                         LabeledContent("Enabled") { boolCell(config.netMWlanEnable) }
+                        connectedRow(for: .wlanSta)
                         LabeledContent("DHCP") { boolCell(config.netMWlanDhcpEnable) }
                         if !config.netMSsid.isEmpty {
                             LabeledContent("SSID") { valueCell(config.netMSsid) }
@@ -99,6 +102,7 @@ struct NetworkView: View {
 
                     Section("LTE") {
                         LabeledContent("Enabled") { boolCell(config.netMLteEnable) }
+                        connectedRow(for: .lte)
                         LabeledContent("Narrowband-IoT") { boolCell(config.netMLteNbIotEnable) }
                         if !config.netMLteApn.isEmpty {
                             LabeledContent("APN") { valueCell(config.netMLteApn) }
@@ -193,6 +197,25 @@ struct NetworkView: View {
             return (ipv4, netmask, gateway)
         }
         return (p.ipv4Addr, p.ipv4Netmask, p.gateway)
+    }
+
+    /// `true` when the latest WebSocket payload for this interface has `status == "EConnected"`.
+    private func isWebsocketConnected(_ interface: PeblarNetworkStatusInterface) -> Bool? {
+        guard let live = liveByInterface[interface.rawValue] else { return nil }
+        return live.status == "EConnected"
+    }
+
+    @ViewBuilder
+    private func connectedRow(for interface: PeblarNetworkStatusInterface) -> some View {
+        LabeledContent("Connected") {
+            if let connected = isWebsocketConnected(interface) {
+                boolCell(connected)
+            } else {
+                Text("—")
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
     }
 
     @ViewBuilder
