@@ -1,0 +1,9 @@
+{
+  "data": {
+    "action": "subscribe",
+    "message": "Subscribed to topic",
+    "status": "ok"
+  },
+  "topic": "/network/status",
+  "type": "result"
+}

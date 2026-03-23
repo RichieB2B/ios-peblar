@@ -1,0 +1,4 @@
+{
+  "action": "unsubscribe",
+  "topic": "/network/status"
+}

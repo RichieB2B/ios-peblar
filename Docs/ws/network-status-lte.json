@@ -1,0 +1,9 @@
+{
+  "data": {
+    "interface": "ELte",
+    "signalStrength": 0,
+    "status": "EUnavailable"
+  },
+  "topic": "/network/status",
+  "type": "event"
+}

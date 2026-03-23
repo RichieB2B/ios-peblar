@@ -1,0 +1,14 @@
+{
+  "data": {
+    "interface": "EWlanAp",
+    "netProperties": {
+      "gateway": "",
+      "ipv4Addr": "",
+      "ipv4Netmask": ""
+    },
+    "signalStrength": 0,
+    "status": "ENotConnected"
+  },
+  "topic": "/network/status",
+  "type": "event"
+}
