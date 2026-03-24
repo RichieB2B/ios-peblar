@@ -1,0 +1,33 @@
+{
+	"Corrupted" : false,
+	"CorruptedSession" : [
+		false,
+		false
+	],
+	"MetaData" : {
+		"MeterHash" : "REDACTED",
+		"MeterVersion" : "1.5",
+		"MidCertified" : true,
+		"ProductPn" : "REDACTED",
+		"ProductSn" : "REDACTED",
+		"TimeZone" : "Example/Region"
+	},
+	"Session" : [
+		{
+			"AuthToken" : "REDACTED",
+			"Checksum" : 0,
+			"SessionEndEnergymWh" : 2000000000,
+			"SessionEndTime" : 1700000100,
+			"SessionNumber" : 1,
+			"SessionStartEnergymWh" : 1990000000,
+			"SessionStartTime" : 1700000000
+		},
+		{
+			"AuthToken" : "REDACTED",
+			"Checksum" : 0,
+			"SessionNumber" : 2,
+			"SessionStartEnergymWh" : 2000000000,
+			"SessionStartTime" : 1700000200
+		}
+	]
+}
