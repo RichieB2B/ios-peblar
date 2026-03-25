@@ -11,6 +11,8 @@ enum KeychainService {
     private static let passwordKey = "charger_password"
     /// Shared between the main app and widget extension via App Groups.
     private static let accessGroup = "group.com.peblarcontrol.app"
+    /// Readable after first unlock even when the device is locked again — required for widget timeline reloads.
+    private static let accessibility: CFString = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
 
     // MARK: - Save
 
@@ -27,14 +29,35 @@ enum KeychainService {
             kSecAttrAccount as String: key,
             kSecAttrAccessGroup as String: accessGroup,
         ]
-        let attributes: [String: Any] = [kSecValueData as String: data]
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: accessibility,
+        ]
 
         let status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
         if status == errSecItemNotFound {
             var addQuery = query
             addQuery[kSecValueData as String] = data
+            addQuery[kSecAttrAccessible as String] = accessibility
             SecItemAdd(addQuery as CFDictionary, nil)
         }
+    }
+
+    /// Updates items saved before keychain accessibility was set (widget could not read them in the background).
+    static func upgradeStoredCredentialsAccessibility() {
+        upgradeAccessibility(for: hostKey)
+        upgradeAccessibility(for: passwordKey)
+    }
+
+    private static func upgradeAccessibility(for key: String) {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service,
+            kSecAttrAccount as String: key,
+            kSecAttrAccessGroup as String: accessGroup,
+        ]
+        let attrs: [String: Any] = [kSecAttrAccessible as String: accessibility]
+        SecItemUpdate(query as CFDictionary, attrs as CFDictionary)
     }
 
     // MARK: - Load

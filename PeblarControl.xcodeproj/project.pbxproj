@@ -41,6 +41,7 @@
 		E2A282E554414404B8B59BD5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4CB30D27648404E9FDEDB70 /* ContentView.swift */; };
 		F0B68B57E76B491D8C09E1CF /* UpdateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E59B57CC74D4D779E2EA182 /* UpdateView.swift */; };
 		F5310C36ABE04C6BADC170D6 /* PeblarControlApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5574FD1F460A4A1495E07163 /* PeblarControlApp.swift */; };
+		A8F1E2D374564738B9CA0EB2 /* WidgetBackgroundRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8F1E2D374564738B9CA0EB1 /* WidgetBackgroundRefresh.swift */; };
 		FDC8EA780D5944799FA118E2 /* AppEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE12B81001C044889E1CBB4D /* AppEnvironment.swift */; };
 		509D334138DC41228DD60D54 /* PeblarWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335D41CEAC844533884FC723 /* PeblarWidgets.swift */; };
 		661B90DC5AA243AB8F50B14A /* PeblarWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D1B8BEB5FFC44DA8BE96ACFA /* PeblarWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -63,6 +64,7 @@
 		296D54A2332A4E57A2E82DDB /* SystemStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemStatusView.swift; sourceTree = "<group>"; };
 		408A85A7E9F1477EB9E8296E /* HealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthView.swift; sourceTree = "<group>"; };
 		5574FD1F460A4A1495E07163 /* PeblarControlApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarControlApp.swift; sourceTree = "<group>"; };
+		A8F1E2D374564738B9CA0EB1 /* WidgetBackgroundRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBackgroundRefresh.swift; sourceTree = "<group>"; };
 		6E2747F0A5794F0EA6BE9ECB /* PeblarControl.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PeblarControl.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7D33B77026A94565B4F9BD52 /* ChargerCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargerCredentials.swift; sourceTree = "<group>"; };
 		7E59B57CC74D4D779E2EA182 /* UpdateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateView.swift; sourceTree = "<group>"; };
@@ -191,6 +193,7 @@
 			children = (
 				5574FD1F460A4A1495E07163 /* PeblarControlApp.swift */,
 				EE12B81001C044889E1CBB4D /* AppEnvironment.swift */,
+				A8F1E2D374564738B9CA0EB1 /* WidgetBackgroundRefresh.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -424,6 +427,7 @@
 			files = (
 				F5310C36ABE04C6BADC170D6 /* PeblarControlApp.swift in Sources */,
 				FDC8EA780D5944799FA118E2 /* AppEnvironment.swift in Sources */,
+				A8F1E2D374564738B9CA0EB2 /* WidgetBackgroundRefresh.swift in Sources */,
 				0C9140A23535428D98778DCE /* PeblarSession.swift in Sources */,
 				C1D2E3F405162738495A6B702 /* PeblarNetworkStatusWebSocket.swift in Sources */,
 				65AEA100F6F04C1AA0223877 /* PeblarAPIClient.swift in Sources */,

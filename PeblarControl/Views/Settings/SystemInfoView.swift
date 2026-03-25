@@ -6,10 +6,19 @@ struct SystemInfoView: View {
     @State private var info: PeblarSystemInformation?
     @State private var isLoading = false
 
+    private var peblarAppVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+    }
+
+    private var peblarAppBuild: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
+    }
+
     var body: some View {
         Group {
             if let info {
                 List {
+                    appSection
                     Section("Product") {
                         LabeledContent("Vendor", value: info.productVendorName)
                         LabeledContent("Model", value: info.productModelName)
@@ -63,13 +72,29 @@ struct SystemInfoView: View {
                     }
                 }
             } else if isLoading {
-                ProgressView("Loading system information…")
+                List {
+                    appSection
+                    Section {
+                        ProgressView("Loading system information…")
+                    }
+                }
             } else {
-                ContentUnavailableView(
-                    "No Data",
-                    systemImage: "info.circle",
-                    description: Text("Pull to refresh or tap the refresh button.")
-                )
+                List {
+                    appSection
+                    Section {
+                        ContentUnavailableView(
+                            "No Data",
+                            systemImage: "info.circle",
+                            description: Text(
+                                appEnv.session == nil
+                                    ? "Connect to a charger, then pull to refresh or use the refresh button."
+                                    : "Pull to refresh or tap the refresh button."
+                            )
+                        )
+                        .frame(maxWidth: .infinity)
+                        .listRowInsets(EdgeInsets())
+                    }
+                }
             }
         }
         .navigationTitle("System Info")
@@ -81,6 +106,14 @@ struct SystemInfoView: View {
             }
         }
         .task { await load() }
+    }
+
+    @ViewBuilder
+    private var appSection: some View {
+        Section("PeblarControl App") {
+            LabeledContent("Version", value: peblarAppVersion)
+            LabeledContent("Build", value: peblarAppBuild)
+        }
     }
 
     @ViewBuilder

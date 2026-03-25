@@ -61,6 +61,7 @@ final class AppEnvironment {
             KeychainService.saveCredentials(ChargerCredentials(host: trimmedHost, password: password))
             isConnected = true
             WidgetCenter.shared.reloadAllTimelines()
+            WidgetBackgroundRefresh.schedule()
         } catch {
             connectionError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }

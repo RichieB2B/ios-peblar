@@ -12,6 +12,7 @@ SOURCE_FILES = [
     # App
     ("PeblarControlApp.swift",   "App/PeblarControlApp.swift",   True),
     ("AppEnvironment.swift",     "App/AppEnvironment.swift",      True),
+    ("WidgetBackgroundRefresh.swift", "App/WidgetBackgroundRefresh.swift", True),
     # Networking
     ("PeblarSession.swift",      "Networking/PeblarSession.swift",  True),
     ("PeblarAPIClient.swift",    "Networking/PeblarAPIClient.swift", True),
@@ -194,6 +195,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tchildren = (
 \t\t\t\t{file_ids["PeblarControlApp.swift"][0]} /* PeblarControlApp.swift */,
 \t\t\t\t{file_ids["AppEnvironment.swift"][0]} /* AppEnvironment.swift */,
+\t\t\t\t{file_ids["WidgetBackgroundRefresh.swift"][0]} /* WidgetBackgroundRefresh.swift */,
 \t\t\t);
 \t\t\tpath = App;
 \t\t\tsourceTree = "<group>";
