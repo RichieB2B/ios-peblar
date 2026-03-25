@@ -1,0 +1,14 @@
+---
+description: Bump iOS build number when changing app code
+alwaysApply: true
+---
+
+# iOS build number (`CURRENT_PROJECT_VERSION`)
+
+Whenever you change **application code or iOS app configuration** for this project (e.g. Swift under `PeblarControl/`, app `Info.plist`, app or widget **entitlements**, `project.pbxproj` app settings, or assets that ship in the app), **increment `CURRENT_PROJECT_VERSION`** in `PeblarControl.xcodeproj/project.pbxproj` for **both** Debug and Release build configurations of the **PeblarControl** target (search for `CURRENT_PROJECT_VERSION` and keep values in sync).
+
+- Use an integer build number that **never decreases** for App Store / TestFlight uploads.
+- Do **not** bump for documentation-only or repo-only changes outside the app targets (e.g. `Docs/` with no binary impact), unless the user asks.
+- Bump **`MARKETING_VERSION`** only when shipping a new **user-facing version** (e.g. 1.0 → 1.1), not for every code change.
+
+The widget extension uses `PeblarControl/Widgets/PeblarWidgetsInfo.plist` for its own `CFBundleVersion` / `CFBundleShortVersionString`; align or bump those when you change widget-shipped content, if they must match store expectations.
