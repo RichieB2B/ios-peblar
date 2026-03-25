@@ -5,10 +5,10 @@ alwaysApply: true
 
 # iOS build number (`CURRENT_PROJECT_VERSION`)
 
-Whenever you change **application code or iOS app configuration** for this project (e.g. Swift under `PeblarControl/`, app `Info.plist`, app or widget **entitlements**, `project.pbxproj` app settings, or assets that ship in the app), **increment `CURRENT_PROJECT_VERSION`** in `PeblarControl.xcodeproj/project.pbxproj` for **both** Debug and Release build configurations of the **PeblarControl** target (search for `CURRENT_PROJECT_VERSION` and keep values in sync).
+Whenever you change **application code or iOS app configuration** for this project (e.g. Swift under `PeblarControl/`, app `Info.plist`, app or widget **entitlements**, `project.pbxproj` app settings, or assets that ship in the app), **increment `CURRENT_PROJECT_VERSION`** in `PeblarControl.xcodeproj/project.pbxproj` for **both** Debug and Release build configurations of the **PeblarControl** target **and** the **PeblarWidgets** extension target (search for `CURRENT_PROJECT_VERSION` and keep all four values in sync).
 
 - Use an integer build number that **never decreases** for App Store / TestFlight uploads.
 - Do **not** bump for documentation-only or repo-only changes outside the app targets (e.g. `Docs/` with no binary impact), unless the user asks.
-- Bump **`MARKETING_VERSION`** only when shipping a new **user-facing version** (e.g. 1.0 → 1.1), not for every code change.
+- Bump **`MARKETING_VERSION`** only when shipping a new **user-facing version** (e.g. 1.0 → 1.1), not for every code change — update it on **PeblarControl** and **PeblarWidgets** targets together.
 
-The widget extension uses `PeblarControl/Widgets/PeblarWidgetsInfo.plist` for its own `CFBundleVersion` / `CFBundleShortVersionString`; align or bump those when you change widget-shipped content, if they must match store expectations.
+The widget extension’s `PeblarControl/Widgets/PeblarWidgetsInfo.plist` uses `$(CURRENT_PROJECT_VERSION)` and `$(MARKETING_VERSION)`; the PeblarWidgets target must define the same values as the main app so App Store validation passes.

@@ -10,7 +10,7 @@ enum KeychainService {
     private static let hostKey = "charger_host"
     private static let passwordKey = "charger_password"
     /// Shared between the main app and widget extension via App Groups.
-    private static let accessGroup = "group.com.peblarcontrol.app"
+    private static let accessGroup = "group.com.peblarcontrol.shared"
     /// Readable after first unlock even when the device is locked again — required for widget timeline reloads.
     private static let accessibility: CFString = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
 
