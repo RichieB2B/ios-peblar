@@ -110,7 +110,7 @@ struct SystemInfoView: View {
 
     @ViewBuilder
     private var appSection: some View {
-        Section("PeblarControl App") {
+        Section("Peblar Control App") {
             LabeledContent("Version", value: peblarAppVersion)
             LabeledContent("Build", value: peblarAppBuild)
         }
