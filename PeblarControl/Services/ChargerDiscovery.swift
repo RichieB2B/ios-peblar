@@ -96,7 +96,11 @@ final class ChargerDiscovery: ObservableObject {
     private func handleResult(_ result: NWBrowser.Result) {
         guard case let .service(name, _, _, _) = result.endpoint else { return }
         guard name.uppercased().hasPrefix("PBLR-") else { return }
-        guard !discoveredChargers.contains(where: { $0.hostname == name }) else { return }
+
+        // The mDNS hostname for a Peblar charger is the service name + ".local"
+        // (must match `hostname` when deduplicating — `name` alone is not the same string).
+        let hostname = "\(name).local"
+        guard !discoveredChargers.contains(where: { $0.hostname == hostname }) else { return }
 
         // Extract TXT record fields.
         // NWTXTRecord.dictionary is [String: Substring?]; subscript returns
@@ -112,10 +116,6 @@ final class ChargerDiscovery: ObservableObject {
                 softwareVersion = ver
             }
         }
-
-        // The mDNS hostname for a Peblar charger is the service name + ".local"
-        // This can be used directly as the host address in HTTP requests
-        let hostname = "\(name).local"
 
         let charger = DiscoveredCharger(
             hostname: hostname,

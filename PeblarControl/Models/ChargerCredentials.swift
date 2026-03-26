@@ -6,7 +6,7 @@ struct ChargerCredentials {
 }
 
 struct DiscoveredCharger: Identifiable {
-    let id = UUID()
+    var id: String { hostname }
     let hostname: String
     let addresses: [String]
     let serialNumber: String

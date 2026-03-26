@@ -26,7 +26,7 @@ Tick items in ASC when you ship; this file is not a substitute for ASC validatio
 ### App record (shared)
 
 - [ ] **Name**, **Subtitle** (if used), **Primary language**
-- [ ] **Bundle ID** — must match `com.peblarcontrol.app` (see Xcode target)
+- [ ] **Bundle ID** — must match the main app target (`com.peblarcontrol`) and widget extension (`com.peblarcontrol.widgets`) in Xcode
 - [ ] **SKU** (internal, unique)
 - [ ] **Primary category** (e.g. Utilities or Lifestyle — pick what fits)
 - [ ] **Content rights** / **Age rating** wizard (complete honestly)
