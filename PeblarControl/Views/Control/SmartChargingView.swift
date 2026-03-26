@@ -22,6 +22,7 @@ private struct SmartChargingModeIcon: View {
 struct SmartChargingView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedMode: SmartChargingMode?
     @State private var isSaving = false
     @State private var errorMessage: String?
@@ -100,7 +101,23 @@ struct SmartChargingView: View {
             }
         }
         .navigationTitle("Smart Charging")
-        .task { await appEnv.refreshUserConfig() }
+        .task(id: appEnv.isConnected) {
+            await loadCurrentModeFromCharger()
+        }
+        .onAppear {
+            Task { await loadCurrentModeFromCharger() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task { await loadCurrentModeFromCharger() }
+        }
+    }
+
+    /// Loads `userConfig` from the charger. Not tied to a one-shot `.task` so restored navigation
+    /// and foregrounding the app still show the current mode.
+    private func loadCurrentModeFromCharger() async {
+        guard appEnv.isConnected else { return }
+        await appEnv.refreshUserConfig()
     }
 
     private func applyMode() async {
