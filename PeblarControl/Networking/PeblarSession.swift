@@ -1,17 +1,24 @@
 import Foundation
 import PeblarCore
+import PeblarModels
+
+/// Decouples networking from keychain storage details.
+/// Returns the charger password for a given host, or `nil` if unavailable.
+typealias PeblarPasswordProvider = @Sendable (_ host: String) -> String?
 
 /// Cookie-session client for the Peblar `/api/v1/` management API.
 /// Mirrors the Python `Peblar` class.
 @MainActor
-final class PeblarSession: ObservableObject {
+final class PeblarSession {
 
     private let host: String
+    private let passwordProvider: PeblarPasswordProvider
     private let session: URLSession
     private var baseURL: URL { URL(string: "http://\(host)/api/v1/")! }
 
-    init(host: String) {
+    init(host: String, passwordProvider: @escaping PeblarPasswordProvider = { _ in nil }) {
         self.host = host
+        self.passwordProvider = passwordProvider
         let config = URLSessionConfiguration.default
         config.httpCookieStorage = HTTPCookieStorage.shared
         config.httpCookieAcceptPolicy = .always
@@ -198,20 +205,16 @@ final class PeblarSession: ObservableObject {
         do {
             return try await execute(req)
         } catch PeblarError.authenticationFailed where allowRetry {
-            try await refreshSessionFromKeychain()
+            try await refreshSessionFromProvider()
             return try await request(path: path, method: method, body: body, allowRetry: false, queryItems: queryItems)
         }
     }
 
-    private func refreshSessionFromKeychain() async throws {
-        guard let creds = KeychainService.loadCredentials() else {
+    private func refreshSessionFromProvider() async throws {
+        guard let password = passwordProvider(host) else {
             throw PeblarError.authenticationFailed
         }
-        // Only refresh this session when stored credentials match this host.
-        guard creds.host.trimmingCharacters(in: .whitespaces) == host else {
-            throw PeblarError.authenticationFailed
-        }
-        try await login(password: creds.password)
+        try await login(password: password)
     }
 
     private func execute(_ request: URLRequest) async throws -> Data {

@@ -21,7 +21,16 @@ Keep that file in source control so all machines resolve the same versions.
 The repo also defines a local package in `Package.swift`:
 
 - product: `PeblarCore`
+- product: `PeblarModels`
+- product: `PeblarNetworking`
 - source path: `Sources/PeblarCore/`
 
-`PeblarCore` is linked to `PeblarControl`, `PeblarWidgets`, and `PeblarControlTests`.
-Current incremental migration: `PeblarError` lives in `PeblarCore`.
+`PeblarCore`, `PeblarModels`, and `PeblarNetworking` are linked to
+`PeblarControl`, `PeblarWidgets`, and `PeblarControlTests`.
+
+Current incremental migration:
+
+- `PeblarError` lives in `PeblarCore`
+- model files are grouped under `PeblarModels` target path (`PeblarControl/Models`)
+- networking files are grouped under `PeblarNetworking` target path (`PeblarControl/Networking`)
+- keychain remains in app target for now; networking uses injected password providers

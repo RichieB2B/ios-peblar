@@ -36,6 +36,14 @@ final class AppEnvironment {
         return formatter
     }()
 
+    private static let keychainPasswordProvider: PeblarPasswordProvider = { host in
+        guard let creds = KeychainService.loadCredentials(),
+              creds.host.trimmingCharacters(in: .whitespaces) == host else {
+            return nil
+        }
+        return creds.password
+    }
+
     // MARK: - Connection
 
     func connectWithSavedCredentials() async {
@@ -48,12 +56,16 @@ final class AppEnvironment {
         connectionError = nil
 
         let trimmedHost = host.trimmingCharacters(in: .whitespaces)
-        let newSession = PeblarSession(host: trimmedHost)
+        let newSession = PeblarSession(host: trimmedHost, passwordProvider: Self.keychainPasswordProvider)
 
         do {
             try await newSession.login(password: password)
             let token = try await newSession.apiToken()
-            let newApiClient = PeblarAPIClient(host: trimmedHost, token: token)
+            let newApiClient = PeblarAPIClient(
+                host: trimmedHost,
+                token: token,
+                passwordProvider: Self.keychainPasswordProvider
+            )
 
             self.session = newSession
             self.apiClient = newApiClient
@@ -83,7 +95,11 @@ final class AppEnvironment {
         }
         try await session.login(password: creds.password)
         let token = try await session.apiToken()
-        apiClient = PeblarAPIClient(host: currentHost, token: token)
+        apiClient = PeblarAPIClient(
+            host: currentHost,
+            token: token,
+            passwordProvider: Self.keychainPasswordProvider
+        )
     }
 
     func disconnect() {

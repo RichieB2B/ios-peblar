@@ -12,10 +12,27 @@ let package = Package(
             name: "PeblarCore",
             targets: ["PeblarCore"]
         ),
+        .library(
+            name: "PeblarModels",
+            targets: ["PeblarModels"]
+        ),
+        .library(
+            name: "PeblarNetworking",
+            targets: ["PeblarNetworking"]
+        ),
     ],
     targets: [
         .target(
             name: "PeblarCore"
+        ),
+        .target(
+            name: "PeblarModels",
+            path: "PeblarControl/Models"
+        ),
+        .target(
+            name: "PeblarNetworking",
+            dependencies: ["PeblarCore", "PeblarModels"],
+            path: "PeblarControl/Networking"
         ),
     ]
 )

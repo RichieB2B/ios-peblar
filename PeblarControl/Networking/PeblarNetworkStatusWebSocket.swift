@@ -1,4 +1,5 @@
 import Foundation
+import PeblarModels
 
 /// Subscribes to `GET ws://host/api/v1/ws` with topic `/network/status` (see `ws-network-status-subscribe.json`).
 enum PeblarNetworkStatusWebSocket {

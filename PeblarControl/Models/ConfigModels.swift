@@ -45,7 +45,7 @@ enum LedIntensityMode: String, Codable {
 
 // MARK: - User Configuration (GET /api/v1/config/user)
 
-struct PeblarUserConfiguration: Codable {
+public struct PeblarUserConfiguration: Codable {
     let bopFallbackCurrent: Int
     let bopHomeWizardAddress: String
     let bopSource: String
@@ -248,7 +248,7 @@ struct PeblarModbusAccessRequest: Encodable {
 
 // MARK: - Network Configuration (GET /api/v1/config/network)
 
-struct PeblarNetworkConfiguration: Codable {
+public struct PeblarNetworkConfiguration: Codable {
     let netMAlternativeDnsServerAddr: String
     let netMApEnable: Bool
     let netMDnsAuto: Bool
@@ -306,13 +306,13 @@ struct PeblarNetworkConfiguration: Codable {
 
 // MARK: - Network status (WebSocket /api/v1/ws, topic /network/status)
 
-struct NetworkStatusEvent: Codable {
+public struct NetworkStatusEvent: Codable {
     let topic: String
     let type: String
     let data: NetworkStatusEventData
 }
 
-struct NetworkStatusEventData: Codable {
+public struct NetworkStatusEventData: Codable {
     let interface: String
     let netDns: NetworkStatusNetDns?
     let netProperties: NetworkStatusNetProperties?
@@ -340,8 +340,8 @@ enum PeblarNetworkStatusInterface: String {
 
 // MARK: - API Token
 
-struct PeblarApiToken: Codable {
-    let apiToken: String
+public struct PeblarApiToken: Codable {
+    public let apiToken: String
 
     enum CodingKeys: String, CodingKey {
         case apiToken = "ApiToken"

@@ -63,7 +63,10 @@ struct SetSmartChargingModeIntent: AppIntent {
         guard let creds = KeychainService.loadCredentials() else {
             throw PeblarIntentError.noCredentials
         }
-        let session = PeblarSession(host: creds.host)
+        let session = PeblarSession(host: creds.host, passwordProvider: { host in
+            guard creds.host.trimmingCharacters(in: .whitespaces) == host else { return nil }
+            return creds.password
+        })
         try await session.login(password: creds.password)
         try await session.patchUserConfigurationVoid(PeblarSmartChargingRequest(mode: mode))
         return .result(dialog: "Charging mode set to \(mode.displayName).")

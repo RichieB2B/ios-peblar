@@ -17,6 +17,14 @@ struct PeblarEntry: TimelineEntry {
 
 struct PeblarWidgetProvider: TimelineProvider {
 
+    private static let keychainPasswordProvider: PeblarPasswordProvider = { host in
+        guard let creds = KeychainService.loadCredentials(),
+              creds.host.trimmingCharacters(in: .whitespaces) == host else {
+            return nil
+        }
+        return creds.password
+    }
+
     func placeholder(in context: Context) -> PeblarEntry { .placeholder }
 
     func getSnapshot(in context: Context, completion: @escaping (PeblarEntry) -> Void) {
@@ -38,10 +46,14 @@ struct PeblarWidgetProvider: TimelineProvider {
                                errorMessage: "Open app to connect")
         }
         do {
-            let session = PeblarSession(host: creds.host)
+            let session = PeblarSession(host: creds.host, passwordProvider: Self.keychainPasswordProvider)
             try await session.login(password: creds.password)
             let token = try await session.apiToken()
-            let api = PeblarAPIClient(host: creds.host, token: token)
+            let api = PeblarAPIClient(
+                host: creds.host,
+                token: token,
+                passwordProvider: Self.keychainPasswordProvider
+            )
             async let meter = api.meter()
             async let ev = api.evInterface()
             return PeblarEntry(date: Date(), meter: try await meter, evInterface: try await ev,

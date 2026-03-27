@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - Versions
 
-struct PeblarVersions: Codable {
+public struct PeblarVersions: Codable {
     let firmware: String?
     let customization: String?
 
@@ -14,7 +14,7 @@ struct PeblarVersions: Codable {
 
 // MARK: - System Information (GET /api/v1/system/info)
 
-struct PeblarSystemInformation: Codable {
+public struct PeblarSystemInformation: Codable {
     let canChangeChargingPhases: Bool
     let canChargeSinglePhase: Bool
     let canChargeThreePhases: Bool
@@ -90,7 +90,7 @@ struct PeblarSystemInformation: Codable {
 
 // MARK: - System Status (GET /api/wlac/v1/system)
 
-struct PeblarSystem: Codable {
+public struct PeblarSystem: Codable {
     let activeErrorCodes: [String]
     let activeWarningCodes: [String]
     let cellularSignalStrength: Int?

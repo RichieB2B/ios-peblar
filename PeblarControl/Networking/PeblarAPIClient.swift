@@ -1,5 +1,6 @@
 import Foundation
 import PeblarCore
+import PeblarModels
 
 /// Token-based client for the Peblar local REST API at `/api/wlac/v1/`.
 /// Mirrors the Python `PeblarApi` class.
@@ -7,12 +8,14 @@ import PeblarCore
 final class PeblarAPIClient {
 
     private let host: String
+    private let passwordProvider: PeblarPasswordProvider
     private var token: String
     private let session: URLSession
     private var baseURL: URL { URL(string: "http://\(host)/api/wlac/v1/")! }
 
-    init(host: String, token: String) {
+    init(host: String, token: String, passwordProvider: @escaping PeblarPasswordProvider = { _ in nil }) {
         self.host = host
+        self.passwordProvider = passwordProvider
         self.token = token
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 10
@@ -78,22 +81,17 @@ final class PeblarAPIClient {
         do {
             return try await execute(req)
         } catch PeblarError.authenticationFailed where allowRetry {
-            try await refreshTokenFromKeychain()
+            try await refreshTokenFromProvider()
             return try await request(path: path, method: method, body: body, allowRetry: false)
         }
     }
 
-    private func refreshTokenFromKeychain() async throws {
-        guard let creds = KeychainService.loadCredentials() else {
+    private func refreshTokenFromProvider() async throws {
+        guard let password = passwordProvider(host) else {
             throw PeblarError.authenticationFailed
         }
-        // Only refresh this API client when stored credentials match this host.
-        guard creds.host.trimmingCharacters(in: .whitespaces) == host else {
-            throw PeblarError.authenticationFailed
-        }
-
-        let session = PeblarSession(host: host)
-        try await session.login(password: creds.password)
+        let session = PeblarSession(host: host, passwordProvider: passwordProvider)
+        try await session.login(password: password)
         token = try await session.apiToken()
     }
 

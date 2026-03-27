@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - EV Interface (GET/PATCH /api/wlac/v1/evinterface)
 
-enum CPState: String, Codable {
+public enum CPState: String, Codable {
     case noEVConnected = "State A"
     case chargingSuspended = "State B"
     case charging = "State C"
@@ -46,7 +46,7 @@ enum ChargeLimiter: String, Codable {
     case solarCharging = "Solar charging"
 }
 
-struct PeblarEVInterface: Codable {
+public struct PeblarEVInterface: Codable {
     /// In mA — divide by 1000 for display in A
     let chargeCurrentLimit: Int
     /// In mA
@@ -64,7 +64,7 @@ struct PeblarEVInterface: Codable {
     }
 }
 
-struct PeblarEVInterfaceChange: Encodable {
+public struct PeblarEVInterfaceChange: Encodable {
     /// In mA
     let chargeCurrentLimit: Int?
     let forceSinglePhase: Bool?
@@ -74,10 +74,15 @@ struct PeblarEVInterfaceChange: Encodable {
         case forceSinglePhase = "Force1Phase"
     }
 
-    func encode(to encoder: Encoder) throws {
+    public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         if let chargeCurrentLimit { try container.encode(chargeCurrentLimit, forKey: .chargeCurrentLimit) }
         if let forceSinglePhase { try container.encode(forceSinglePhase, forKey: .forceSinglePhase) }
+    }
+
+    public init(chargeCurrentLimit: Int?, forceSinglePhase: Bool?) {
+        self.chargeCurrentLimit = chargeCurrentLimit
+        self.forceSinglePhase = forceSinglePhase
     }
 }
 
@@ -88,7 +93,7 @@ enum AccessMode: String, Codable {
     case readOnly = "ReadOnly"
 }
 
-struct PeblarHealth: Codable {
+public struct PeblarHealth: Codable {
     let accessMode: AccessMode
     let apiVersion: String
 
@@ -100,7 +105,7 @@ struct PeblarHealth: Codable {
 
 // MARK: - Meter (GET /api/wlac/v1/meter)
 
-struct PeblarMeter: Codable {
+public struct PeblarMeter: Codable {
     /// In mA
     let currentPhase1: Int
     let currentPhase2: Int
@@ -143,7 +148,7 @@ struct PeblarMeter: Codable {
 
 // MARK: - Meter History (GET /api/v1/statistics/meterhistory)
 
-struct PeblarMeterHistory: Codable {
+public struct PeblarMeterHistory: Codable {
     let sessions: [PeblarMeterSession]
     let corrupted: Bool?
     let corruptedSession: [Bool]?
@@ -153,9 +158,15 @@ struct PeblarMeterHistory: Codable {
         case corrupted = "Corrupted"
         case corruptedSession = "CorruptedSession"
     }
+
+    public init(sessions: [PeblarMeterSession], corrupted: Bool?, corruptedSession: [Bool]?) {
+        self.sessions = sessions
+        self.corrupted = corrupted
+        self.corruptedSession = corruptedSession
+    }
 }
 
-struct PeblarMeterSession: Codable, Identifiable {
+public struct PeblarMeterSession: Codable, Identifiable {
     /// Unix timestamp (seconds).
     let sessionStartTime: Int?
     /// Unix timestamp (seconds), missing for active session.
@@ -177,7 +188,7 @@ struct PeblarMeterSession: Codable, Identifiable {
         case sessionEndEnergymWh = "SessionEndEnergymWh"
     }
 
-    var id: String {
+    public var id: String {
         [
             sessionStartTime.map(String.init) ?? "",
             sessionEndTime.map(String.init) ?? "",
