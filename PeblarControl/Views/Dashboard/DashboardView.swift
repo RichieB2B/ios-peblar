@@ -14,11 +14,8 @@ struct DashboardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                // EV Connection Status Card
-                NavigationLink { EVInterfaceView() } label: {
-                    EVStatusCard()
-                }
-                .buttonStyle(.plain)
+                // EV Connection Status Card (detail link + charge toggle are inside the card)
+                EVStatusCard()
 
                 // Power / Meter Summary Card
                 NavigationLink { MeterView() } label: {
@@ -168,6 +165,10 @@ struct DashboardView: View {
 private struct EVStatusCard: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    /// Last configured limit in whole amps when the API reported a positive `ChargeCurrentLimit` (mA).
+    @State private var lastNonZeroLimitAmps: Int?
+    @State private var isUpdatingChargeToggle = false
+    @State private var chargeToggleError: String?
 
     private var sessionUptimeString: String? {
         guard let epoch = appEnv.activeSessionStartTime else { return nil }
@@ -182,56 +183,120 @@ private struct EVStatusCard: View {
         return String(format: "%02d:%02d:%02d", h, m, sec)
     }
 
+    /// `true` when the configured charge current limit is greater than zero (mA).
+    private var chargeLimitIsOn: Bool {
+        guard let ev = appEnv.evInterface else { return false }
+        return ev.chargeCurrentLimit > 0
+    }
+
+    private var chargeToggleBinding: Binding<Bool> {
+        Binding(
+            get: { chargeLimitIsOn },
+            set: { newValue in
+                Task { await setChargeEnabled(newValue) }
+            }
+        )
+    }
+
     var body: some View {
         CardContainer {
-            HStack {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label("EV Status", systemImage: "ev.plug.ac.type.1.fill")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-
-                    if let ev = appEnv.evInterface {
-                        Text(ev.cpState.displayName)
-                            .font(.title3.bold())
-                            .foregroundStyle(statusColor(for: ev.cpState))
-
-                        Text("Limit: \(String(format: "%.1f", Double(ev.chargeCurrentLimit) / 1000)) A  |  Actual: \(String(format: "%.1f", Double(ev.chargeCurrentLimitActual) / 1000)) A")
-                            .font(.caption)
+            HStack(alignment: .center, spacing: 12) {
+                NavigationLink {
+                    EVInterfaceView()
+                } label: {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("EV Status", systemImage: "ev.plug.ac.type.1.fill")
+                            .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
 
-                        Text("Source: \(ev.chargeCurrentLimitSource.rawValue)")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                        if let ev = appEnv.evInterface {
+                            Text(ev.cpState.displayName)
+                                .font(.title3.bold())
+                                .foregroundStyle(statusColor(for: ev.cpState))
 
-                        if let uptime = sessionUptimeString {
-                            Text("Session duration: \(uptime)")
-                                .font(.caption2)
+                            Text("Limit: \(String(format: "%.1f", Double(ev.chargeCurrentLimit) / 1000)) A  |  Actual: \(String(format: "%.1f", Double(ev.chargeCurrentLimitActual) / 1000)) A")
+                                .font(.caption)
                                 .foregroundStyle(.secondary)
-                        }
 
-                        if let authToken = appEnv.activeSessionAuthToken {
-                            Text("AuthToken: \(authToken)")
+                            Text("Source: \(ev.chargeCurrentLimitSource.rawValue)")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
 
-                            if let description = appEnv.activeSessionAuthDescription, !description.isEmpty {
-                                Text("RFID tag: \(description)")
+                            if let uptime = sessionUptimeString {
+                                Text("Session duration: \(uptime)")
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
+
+                            if let authToken = appEnv.activeSessionAuthToken {
+                                Text("AuthToken: \(authToken)")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+
+                                if let description = appEnv.activeSessionAuthDescription, !description.isEmpty {
+                                    Text("RFID tag: \(description)")
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        } else {
+                            Text("Loading…")
+                                .foregroundStyle(.secondary)
                         }
-                    } else {
-                        Text("Loading…")
-                            .foregroundStyle(.secondary)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
                 }
-                Spacer()
-                if let ev = appEnv.evInterface {
-                    Image(systemName: ev.cpState == .charging ? "bolt.circle.fill" : "bolt.circle")
-                        .font(.system(size: 48))
-                        .foregroundStyle(statusColor(for: ev.cpState))
+                .buttonStyle(.plain)
+
+                VStack(spacing: 4) {
+                    if let ev = appEnv.evInterface {
+                        Image(systemName: ev.cpState == .charging ? "bolt.circle.fill" : "bolt.circle")
+                            .font(.system(size: 48))
+                            .foregroundStyle(statusColor(for: ev.cpState))
+                    }
+                    Text("Charge")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                    Toggle("Charge", isOn: chargeToggleBinding)
+                        .labelsHidden()
+                        .disabled(isUpdatingChargeToggle || appEnv.apiClient == nil || appEnv.evInterface == nil)
                 }
+                .fixedSize()
             }
+        }
+        .onChange(of: appEnv.evInterface?.chargeCurrentLimit) { _, new in
+            if let new, new > 0 {
+                lastNonZeroLimitAmps = new / 1000
+            }
+        }
+        .alert("Could not update charging", isPresented: Binding(
+            get: { chargeToggleError != nil },
+            set: { if !$0 { chargeToggleError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(chargeToggleError ?? "")
+        }
+    }
+
+    private func setChargeEnabled(_ enabled: Bool) async {
+        guard let api = appEnv.apiClient else { return }
+        isUpdatingChargeToggle = true
+        defer { isUpdatingChargeToggle = false }
+
+        do {
+            if enabled {
+                let amps = lastNonZeroLimitAmps ?? 16
+                appEnv.evInterface = try await api.setEvInterface(chargeCurrentLimitAmps: amps)
+            } else {
+                if let ev = appEnv.evInterface, ev.chargeCurrentLimit > 0 {
+                    lastNonZeroLimitAmps = ev.chargeCurrentLimit / 1000
+                }
+                appEnv.evInterface = try await api.setEvInterface(chargeCurrentLimitAmps: 0)
+            }
+        } catch {
+            chargeToggleError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
     }
 
