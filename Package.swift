@@ -1,4 +1,5 @@
 // swift-tools-version: 5.10
+#if canImport(PackageDescription)
 import PackageDescription
 
 let package = Package(
@@ -18,3 +19,4 @@ let package = Package(
         ),
     ]
 )
+#endif
