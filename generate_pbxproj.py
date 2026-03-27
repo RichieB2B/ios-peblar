@@ -30,7 +30,6 @@ SOURCE_FILES = [
     # Networking
     ("PeblarSession.swift",      "Networking/PeblarSession.swift",  True),
     ("PeblarAPIClient.swift",    "Networking/PeblarAPIClient.swift", True),
-    ("PeblarError.swift",        "Networking/PeblarError.swift",    True),
     ("PeblarNetworkStatusWebSocket.swift", "Networking/PeblarNetworkStatusWebSocket.swift", True),
     # Models
     ("ChargerCredentials.swift", "Models/ChargerCredentials.swift", True),
@@ -236,7 +235,6 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tchildren = (
 \t\t\t\t{file_ids["PeblarSession.swift"][0]} /* PeblarSession.swift */,
 \t\t\t\t{file_ids["PeblarAPIClient.swift"][0]} /* PeblarAPIClient.swift */,
-\t\t\t\t{file_ids["PeblarError.swift"][0]} /* PeblarError.swift */,
 \t\t\t\t{file_ids["PeblarNetworkStatusWebSocket.swift"][0]} /* PeblarNetworkStatusWebSocket.swift */,
 \t\t\t);
 \t\t\tpath = Networking;
@@ -540,7 +538,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tbuildSettings = {{
 \t\t\t\tASSTETS_CATALOG_APP_ICON_SET_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 10;
+\t\t\t\tCURRENT_PROJECT_VERSION = 11;
 \t\t\t\tGENERATE_INFOPLIST_FILE = YES;
 \t\t\t\tINFOPLIST_KEY_NSBonjourServices = "_http._tcp";
 \t\t\t\tINFOPLIST_KEY_NSLocalNetworkUsageDescription = "Peblar Control needs local network access to discover and communicate with your Peblar EV charger.";
@@ -566,7 +564,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tbuildSettings = {{
 \t\t\t\tASSTETS_CATALOG_APP_ICON_SET_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 10;
+\t\t\t\tCURRENT_PROJECT_VERSION = 11;
 \t\t\t\tGENERATE_INFOPLIST_FILE = YES;
 \t\t\t\tINFOPLIST_KEY_NSLocalNetworkUsageDescription = "Peblar Control needs local network access to discover and communicate with your Peblar EV charger.";
 \t\t\t\tINFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

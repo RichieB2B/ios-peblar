@@ -1,6 +1,6 @@
 import Foundation
 
-enum PeblarError: LocalizedError {
+public enum PeblarError: LocalizedError {
     case authenticationFailed
     case connectionFailed(String)
     case timeout
@@ -10,7 +10,7 @@ enum PeblarError: LocalizedError {
     case restApiNotAllowed
     case invalidResponse
 
-    var errorDescription: String? {
+    public var errorDescription: String? {
         switch self {
         case .authenticationFailed:
             return "Authentication failed. Check the password and try again."

@@ -1,4 +1,5 @@
 import Foundation
+import PeblarCore
 
 /// Token-based client for the Peblar local REST API at `/api/wlac/v1/`.
 /// Mirrors the Python `PeblarApi` class.

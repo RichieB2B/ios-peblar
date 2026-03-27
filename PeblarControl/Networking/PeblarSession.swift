@@ -1,4 +1,5 @@
 import Foundation
+import PeblarCore
 
 /// Cookie-session client for the Peblar `/api/v1/` management API.
 /// Mirrors the Python `Peblar` class.

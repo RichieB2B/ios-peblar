@@ -1,4 +1,5 @@
 import Foundation
+import PeblarCore
 import SwiftUI
 import WidgetKit
 

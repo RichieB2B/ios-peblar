@@ -1,4 +1,5 @@
 import XCTest
+import PeblarCore
 @testable import PeblarControl
 
 final class PeblarErrorTests: XCTestCase {
