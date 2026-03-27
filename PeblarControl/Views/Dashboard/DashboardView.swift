@@ -7,6 +7,8 @@ struct DashboardView: View {
     @State private var isRefreshing = false
     @State private var lastRefresh: Date?
     @State private var showWebInterface = false
+    @State private var isPreparingWebInterface = false
+    @State private var webAuthAlertMessage: String?
     @State private var networkStatusLive: [String: NetworkStatusEventData] = [:]
 
     var body: some View {
@@ -54,19 +56,45 @@ struct DashboardView: View {
                 .controlSize(.large)
 
                 Button {
-                    showWebInterface = true
+                    Task {
+                        isPreparingWebInterface = true
+                        webAuthAlertMessage = nil
+                        do {
+                            try await appEnv.ensureAuthenticationValidForWebInterface()
+                            showWebInterface = true
+                        } catch {
+                            webAuthAlertMessage = (error as? LocalizedError)?.errorDescription
+                                ?? error.localizedDescription
+                        }
+                        isPreparingWebInterface = false
+                    }
                 } label: {
-                    Label("Peblar web interface", systemImage: "globe")
-                        .frame(maxWidth: .infinity)
+                    HStack {
+                        if isPreparingWebInterface {
+                            ProgressView()
+                                .scaleEffect(0.85)
+                        }
+                        Label("Peblar web interface", systemImage: "globe")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
+                .disabled(isPreparingWebInterface)
                 .padding(.top, 4)
             }
             .padding()
         }
         .sheet(isPresented: $showWebInterface) {
             PeblarWebSheet(host: appEnv.currentHost)
+        }
+        .alert("Cannot open web interface", isPresented: Binding(
+            get: { webAuthAlertMessage != nil },
+            set: { if !$0 { webAuthAlertMessage = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(webAuthAlertMessage ?? "")
         }
         .navigationTitle("Dashboard")
         .navigationBarTitleDisplayMode(.large)

@@ -69,6 +69,22 @@ final class AppEnvironment {
         isConnecting = false
     }
 
+    /// Re-authenticates with the charger so HTTP session cookies and the WLAC API token are current.
+    /// The Peblar web interface loads in `WKWebView` using cookies from this login; call this before
+    /// presenting that UI so the browser session is not stale after a long idle period.
+    func ensureAuthenticationValidForWebInterface() async throws {
+        guard isConnected, let session, !currentHost.isEmpty else {
+            throw PeblarError.authenticationFailed
+        }
+        guard let creds = KeychainService.loadCredentials(),
+              creds.host.trimmingCharacters(in: .whitespaces) == currentHost else {
+            throw PeblarError.authenticationFailed
+        }
+        try await session.login(password: creds.password)
+        let token = try await session.apiToken()
+        apiClient = PeblarAPIClient(host: currentHost, token: token)
+    }
+
     func disconnect() {
         session = nil
         apiClient = nil
