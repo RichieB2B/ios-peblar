@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Generates a minimal single-target PeblarControl.xcodeproj/project.pbxproj stub.
 
-This script does **not** emit PeblarWidgets, PeblarControlTests, or PeblarControlUITests.
+This script does **not** emit PeblarWidgets, PeblarControlTests, PeblarControlUITests,
+or Swift Package Manager metadata (`packageReferences`,
+`XCRemoteSwiftPackageReference`, `XCSwiftPackageProductDependency`).
 By default it **refuses to overwrite** an existing project.pbxproj that contains those
 targets (or the widget), so accidental regen does not wipe `xcodebuild test` / widgets.
+If you use SPM in the real project, preserve those entries in the checked-in
+`PeblarControl.xcodeproj/project.pbxproj`.
 
 To force overwrite anyway (you will lose hand-maintained targets), run:
   PEBLAR_ALLOW_PBX_REGEN=1 ./generate_pbxproj.py
@@ -536,7 +540,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tbuildSettings = {{
 \t\t\t\tASSTETS_CATALOG_APP_ICON_SET_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 9;
+\t\t\t\tCURRENT_PROJECT_VERSION = 10;
 \t\t\t\tGENERATE_INFOPLIST_FILE = YES;
 \t\t\t\tINFOPLIST_KEY_NSBonjourServices = "_http._tcp";
 \t\t\t\tINFOPLIST_KEY_NSLocalNetworkUsageDescription = "Peblar Control needs local network access to discover and communicate with your Peblar EV charger.";
@@ -562,7 +566,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tbuildSettings = {{
 \t\t\t\tASSTETS_CATALOG_APP_ICON_SET_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 9;
+\t\t\t\tCURRENT_PROJECT_VERSION = 10;
 \t\t\t\tGENERATE_INFOPLIST_FILE = YES;
 \t\t\t\tINFOPLIST_KEY_NSLocalNetworkUsageDescription = "Peblar Control needs local network access to discover and communicate with your Peblar EV charger.";
 \t\t\t\tINFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;

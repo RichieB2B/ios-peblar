@@ -4,6 +4,12 @@
 
 # Xcode
 *.xcworkspace/
+!PeblarControl.xcodeproj/project.xcworkspace/
+!PeblarControl.xcodeproj/project.xcworkspace/xcshareddata/
+!PeblarControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+!PeblarControl.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+PeblarControl.xcodeproj/project.xcworkspace/contents.xcworkspacedata
+PeblarControl.xcodeproj/project.xcworkspace/xcuserdata/
 xcuserdata/
 DerivedData/
 *.xccheckout
