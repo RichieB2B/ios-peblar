@@ -24,9 +24,9 @@ struct SessionHistoryView: View {
         return f
     }()
 
-    private var aggregates: [AuthTokenAggregateRow] {
+    private var aggregates: [MeterHistoryAuthAggregate] {
         guard let history else { return [] }
-        return Self.aggregatesByAuthToken(history)
+        return MeterHistoryAnalytics.aggregatesByAuthToken(history)
     }
 
     private var dateRangeInvalid: Bool {
@@ -83,9 +83,9 @@ struct SessionHistoryView: View {
 
             if let history, !history.sessions.isEmpty {
                 Section {
-                    let total = Self.totalEnergyMWh(history)
+                    let total = MeterHistoryAnalytics.totalEnergyMWh(history)
                     LabeledContent("Total energy (span)") {
-                        Text("\(Self.formatKWh(fromMWh: total)) kWh")
+                        Text("\(MeterHistoryAnalytics.formatKWh(fromMWh: total)) kWh")
                             .monospacedDigit()
                     }
                     LabeledContent("Sessions") {
@@ -108,14 +108,14 @@ struct SessionHistoryView: View {
                     Section {
                         ForEach(aggregates) { row in
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(Self.authLabel(token: row.authToken, descriptions: tokenDescriptions))
+                                Text(MeterHistoryAnalytics.authLabel(token: row.authToken, descriptions: tokenDescriptions))
                                     .font(.subheadline.weight(.medium))
                                 HStack {
                                     Text("\(row.sessionCount) session\(row.sessionCount == 1 ? "" : "s")")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                     Spacer()
-                                    Text("\(Self.formatKWh(fromMWh: row.totalEnergyMWh)) kWh")
+                                    Text("\(MeterHistoryAnalytics.formatKWh(fromMWh: row.totalEnergyMWh)) kWh")
                                         .font(.caption.monospacedDigit())
                                         .foregroundStyle(.secondary)
                                 }
@@ -151,8 +151,8 @@ struct SessionHistoryView: View {
                 Text(timeRangeLabel(session: session))
                     .font(.subheadline.weight(.medium))
                 Spacer()
-                if let mWh = Self.sessionEnergyMWh(session) {
-                    Text("\(Self.formatKWh(fromMWh: mWh)) kWh")
+                if let mWh = MeterHistoryAnalytics.sessionEnergyMWh(session) {
+                    Text("\(MeterHistoryAnalytics.formatKWh(fromMWh: mWh)) kWh")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 } else {
@@ -161,10 +161,10 @@ struct SessionHistoryView: View {
                         .foregroundStyle(.tertiary)
                 }
             }
-            Text(Self.authLabel(token: session.authToken, descriptions: tokenDescriptions))
+            Text(MeterHistoryAnalytics.authLabel(token: session.authToken, descriptions: tokenDescriptions))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            if Self.isCorruptedSession(at: index, history: history) {
+            if MeterHistoryAnalytics.isCorruptedSession(at: index, history: history) {
                 Label("Session validation failed", systemImage: "exclamationmark.triangle.fill")
                     .font(.caption2)
                     .foregroundStyle(.orange)
@@ -211,78 +211,9 @@ struct SessionHistoryView: View {
         }
     }
 
-    // MARK: - Static helpers (mirror python-peblar meterhistory)
-
-    private struct AuthTokenAggregateRow: Identifiable {
-        let authToken: String?
-        var id: String { authToken ?? "__none__" }
-        let sessionCount: Int
-        let totalEnergyMWh: Int
-    }
-
-    private static func aggregatesByAuthToken(_ history: PeblarMeterHistory) -> [AuthTokenAggregateRow] {
-        var counts: [String?: Int] = [:]
-        var energies: [String?: Int] = [:]
-        for s in history.sessions {
-            let key: String? = {
-                guard let t = s.authToken?.trimmingCharacters(in: .whitespacesAndNewlines), !t.isEmpty else {
-                    return nil
-                }
-                return t
-            }()
-            counts[key, default: 0] += 1
-            if let delta = sessionEnergyMWh(s) {
-                energies[key, default: 0] += delta
-            }
-        }
-        let keys = Set(counts.keys).union(energies.keys)
-        let rows = keys.map { k in
-            AuthTokenAggregateRow(authToken: k, sessionCount: counts[k, default: 0], totalEnergyMWh: energies[k, default: 0])
-        }
-        return rows.sorted { a, b in
-            if a.totalEnergyMWh != b.totalEnergyMWh {
-                return a.totalEnergyMWh > b.totalEnergyMWh
-            }
-            return (a.authToken ?? "") < (b.authToken ?? "")
-        }
-    }
-
-    private static func totalEnergyMWh(_ history: PeblarMeterHistory) -> Int {
-        let sessions = history.sessions
-        guard !sessions.isEmpty else { return 0 }
-        let ends = sessions.compactMap(\.sessionEndEnergymWh)
-        guard let maxEnd = ends.max() else { return 0 }
-        let minStart = sessions.compactMap(\.sessionStartEnergymWh).min() ?? 0
-        return max(0, maxEnd - minStart)
-    }
-
-    private static func sessionEnergyMWh(_ s: PeblarMeterSession) -> Int? {
-        guard let end = s.sessionEndEnergymWh, let start = s.sessionStartEnergymWh else { return nil }
-        return end - start
-    }
-
-    private static func formatKWh(fromMWh mWh: Int) -> String {
-        String(format: "%.3f", Double(mWh) / 1_000_000.0)
-    }
-
     private static func displayDate(fromUnix epoch: Int) -> String {
         let d = Date(timeIntervalSince1970: TimeInterval(epoch))
         return d.formatted(date: .abbreviated, time: .shortened)
     }
 
-    private static func authLabel(token: String?, descriptions: [String: String]) -> String {
-        guard let token, !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return "No authorisation token"
-        }
-        if let match = descriptions.first(where: { $0.key.caseInsensitiveCompare(token) == .orderedSame }),
-           !match.value.isEmpty {
-            return "\(match.value) (\(token))"
-        }
-        return token
-    }
-
-    private static func isCorruptedSession(at index: Int, history: PeblarMeterHistory) -> Bool {
-        guard let flags = history.corruptedSession, index < flags.count else { return false }
-        return flags[index]
-    }
 }

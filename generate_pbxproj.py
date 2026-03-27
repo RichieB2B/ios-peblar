@@ -1,6 +1,16 @@
 #!/usr/bin/env python3
-"""Generates PeblarControl.xcodeproj/project.pbxproj for the iOS Peblar Control app."""
+"""Generates a minimal single-target PeblarControl.xcodeproj/project.pbxproj stub.
 
+This script does **not** emit PeblarWidgets, PeblarControlTests, or PeblarControlUITests.
+By default it **refuses to overwrite** an existing project.pbxproj that contains those
+targets (or the widget), so accidental regen does not wipe `xcodebuild test` / widgets.
+
+To force overwrite anyway (you will lose hand-maintained targets), run:
+  PEBLAR_ALLOW_PBX_REGEN=1 ./generate_pbxproj.py
+"""
+
+import os
+import sys
 import uuid
 
 def new_id():
@@ -17,12 +27,14 @@ SOURCE_FILES = [
     ("PeblarSession.swift",      "Networking/PeblarSession.swift",  True),
     ("PeblarAPIClient.swift",    "Networking/PeblarAPIClient.swift", True),
     ("PeblarError.swift",        "Networking/PeblarError.swift",    True),
+    ("PeblarNetworkStatusWebSocket.swift", "Networking/PeblarNetworkStatusWebSocket.swift", True),
     # Models
     ("ChargerCredentials.swift", "Models/ChargerCredentials.swift", True),
     ("SystemModels.swift",       "Models/SystemModels.swift",       True),
     ("ChargingModels.swift",     "Models/ChargingModels.swift",     True),
     ("ConfigModels.swift",       "Models/ConfigModels.swift",       True),
     ("RFIDModels.swift",         "Models/RFIDModels.swift",         True),
+    ("MeterHistoryAnalytics.swift", "Models/MeterHistoryAnalytics.swift", True),
     # Services
     ("KeychainService.swift",    "Services/KeychainService.swift",  True),
     ("ChargerDiscovery.swift",   "Services/ChargerDiscovery.swift", True),
@@ -31,6 +43,8 @@ SOURCE_FILES = [
     ("ConnectView.swift",        "Views/Root/ConnectView.swift",    True),
     # Views/Dashboard
     ("DashboardView.swift",      "Views/Dashboard/DashboardView.swift", True),
+    ("SessionHistoryView.swift", "Views/Dashboard/SessionHistoryView.swift", True),
+    ("PeblarWebView.swift",      "Views/Dashboard/PeblarWebView.swift", True),
     # Views/Monitoring
     ("MeterView.swift",          "Views/Monitoring/MeterView.swift",         True),
     ("SystemStatusView.swift",   "Views/Monitoring/SystemStatusView.swift",  True),
@@ -40,6 +54,7 @@ SOURCE_FILES = [
     ("SmartChargingView.swift",  "Views/Control/SmartChargingView.swift",    True),
     ("EVControlView.swift",      "Views/Control/EVControlView.swift",        True),
     # Views/Settings
+    ("NetworkView.swift",        "Views/Settings/NetworkView.swift",       True),
     ("SystemInfoView.swift",     "Views/Settings/SystemInfoView.swift",      True),
     ("VersionsView.swift",       "Views/Settings/VersionsView.swift",        True),
     ("UpdateView.swift",         "Views/Settings/UpdateView.swift",          True),
@@ -47,6 +62,8 @@ SOURCE_FILES = [
     ("RESTAPIView.swift",        "Views/Settings/RESTAPIView.swift",         True),
     ("ModbusView.swift",         "Views/Settings/ModbusView.swift",          True),
     ("RFIDTokensView.swift",     "Views/Settings/RFIDTokensView.swift",      True),
+    # AppIntents
+    ("SmartChargingIntents.swift", "AppIntents/SmartChargingIntents.swift", True),
 ]
 
 RESOURCE_FILES = [
@@ -75,6 +92,7 @@ MAIN_GROUP_ID       = new_id()
 PEBLARCONTROL_GROUP = new_id()
 PRODUCTS_GROUP_ID   = new_id()
 APP_GROUP_ID        = new_id()
+APP_INTENTS_GROUP_ID = new_id()
 NETWORKING_GROUP_ID = new_id()
 MODELS_GROUP_ID     = new_id()
 SERVICES_GROUP_ID   = new_id()
@@ -180,6 +198,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tisa = PBXGroup;
 \t\t\tchildren = (
 \t\t\t\t{APP_GROUP_ID} /* App */,
+\t\t\t\t{APP_INTENTS_GROUP_ID} /* AppIntents */,
 \t\t\t\t{NETWORKING_GROUP_ID} /* Networking */,
 \t\t\t\t{MODELS_GROUP_ID} /* Models */,
 \t\t\t\t{SERVICES_GROUP_ID} /* Services */,
@@ -200,12 +219,21 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tpath = App;
 \t\t\tsourceTree = "<group>";
 \t\t}};
+\t\t{APP_INTENTS_GROUP_ID} /* AppIntents */ = {{
+\t\t\tisa = PBXGroup;
+\t\t\tchildren = (
+\t\t\t\t{file_ids["SmartChargingIntents.swift"][0]} /* SmartChargingIntents.swift */,
+\t\t\t);
+\t\t\tpath = AppIntents;
+\t\t\tsourceTree = "<group>";
+\t\t}};
 \t\t{NETWORKING_GROUP_ID} /* Networking */ = {{
 \t\t\tisa = PBXGroup;
 \t\t\tchildren = (
 \t\t\t\t{file_ids["PeblarSession.swift"][0]} /* PeblarSession.swift */,
 \t\t\t\t{file_ids["PeblarAPIClient.swift"][0]} /* PeblarAPIClient.swift */,
 \t\t\t\t{file_ids["PeblarError.swift"][0]} /* PeblarError.swift */,
+\t\t\t\t{file_ids["PeblarNetworkStatusWebSocket.swift"][0]} /* PeblarNetworkStatusWebSocket.swift */,
 \t\t\t);
 \t\t\tpath = Networking;
 \t\t\tsourceTree = "<group>";
@@ -218,6 +246,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\t\t{file_ids["ChargingModels.swift"][0]} /* ChargingModels.swift */,
 \t\t\t\t{file_ids["ConfigModels.swift"][0]} /* ConfigModels.swift */,
 \t\t\t\t{file_ids["RFIDModels.swift"][0]} /* RFIDModels.swift */,
+\t\t\t\t{file_ids["MeterHistoryAnalytics.swift"][0]} /* MeterHistoryAnalytics.swift */,
 \t\t\t);
 \t\t\tpath = Models;
 \t\t\tsourceTree = "<group>";
@@ -256,6 +285,8 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tisa = PBXGroup;
 \t\t\tchildren = (
 \t\t\t\t{file_ids["DashboardView.swift"][0]} /* DashboardView.swift */,
+\t\t\t\t{file_ids["SessionHistoryView.swift"][0]} /* SessionHistoryView.swift */,
+\t\t\t\t{file_ids["PeblarWebView.swift"][0]} /* PeblarWebView.swift */,
 \t\t\t);
 \t\t\tpath = Dashboard;
 \t\t\tsourceTree = "<group>";
@@ -283,6 +314,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t{SETTINGS_GROUP_ID} /* Settings */ = {{
 \t\t\tisa = PBXGroup;
 \t\t\tchildren = (
+\t\t\t\t{file_ids["NetworkView.swift"][0]} /* NetworkView.swift */,
 \t\t\t\t{file_ids["SystemInfoView.swift"][0]} /* SystemInfoView.swift */,
 \t\t\t\t{file_ids["VersionsView.swift"][0]} /* VersionsView.swift */,
 \t\t\t\t{file_ids["UpdateView.swift"][0]} /* UpdateView.swift */,
@@ -504,7 +536,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tbuildSettings = {{
 \t\t\t\tASSTETS_CATALOG_APP_ICON_SET_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 5;
+\t\t\t\tCURRENT_PROJECT_VERSION = 6;
 \t\t\t\tGENERATE_INFOPLIST_FILE = YES;
 \t\t\t\tINFOPLIST_KEY_NSBonjourServices = "_http._tcp";
 \t\t\t\tINFOPLIST_KEY_NSLocalNetworkUsageDescription = "Peblar Control needs local network access to discover and communicate with your Peblar EV charger.";
@@ -530,7 +562,7 @@ pbxproj = f"""// !$*UTF8*$!
 \t\t\tbuildSettings = {{
 \t\t\t\tASSTETS_CATALOG_APP_ICON_SET_NAME = AppIcon;
 \t\t\t\tCODE_SIGN_STYLE = Automatic;
-\t\t\t\tCURRENT_PROJECT_VERSION = 5;
+\t\t\t\tCURRENT_PROJECT_VERSION = 6;
 \t\t\t\tGENERATE_INFOPLIST_FILE = YES;
 \t\t\t\tINFOPLIST_KEY_NSLocalNetworkUsageDescription = "Peblar Control needs local network access to discover and communicate with your Peblar EV charger.";
 \t\t\t\tINFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -579,9 +611,32 @@ pbxproj = f"""// !$*UTF8*$!
 }}
 """
 
-import os
-os.makedirs("PeblarControl.xcodeproj", exist_ok=True)
-with open("PeblarControl.xcodeproj/project.pbxproj", "w") as f:
-    f.write(pbxproj)
+PBX_PATH = os.path.join("PeblarControl.xcodeproj", "project.pbxproj")
 
-print("project.pbxproj written successfully.")
+_MARKERS = ("PeblarControlTests", "PeblarControlUITests", "PeblarWidgets")
+
+
+def main() -> None:
+    if os.path.isfile(PBX_PATH):
+        with open(PBX_PATH, encoding="utf-8") as f:
+            existing = f.read()
+        if any(m in existing for m in _MARKERS) and os.environ.get(
+            "PEBLAR_ALLOW_PBX_REGEN"
+        ) != "1":
+            print(
+                "Refusing to overwrite PeblarControl.xcodeproj/project.pbxproj: "
+                "existing project contains targets this script does not emit "
+                f"({', '.join(_MARKERS)}).\n"
+                "To force overwrite, set PEBLAR_ALLOW_PBX_REGEN=1 (you will lose "
+                "those targets until you restore from git).",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+    os.makedirs("PeblarControl.xcodeproj", exist_ok=True)
+    with open(PBX_PATH, "w", encoding="utf-8") as f:
+        f.write(pbxproj)
+    print("project.pbxproj written successfully.")
+
+
+if __name__ == "__main__":
+    main()
