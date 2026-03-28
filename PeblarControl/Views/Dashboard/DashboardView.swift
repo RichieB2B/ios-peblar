@@ -53,17 +53,21 @@ struct DashboardView: View {
                 .controlSize(.large)
 
                 Button {
-                    Task {
-                        isPreparingWebInterface = true
-                        webAuthAlertMessage = nil
-                        do {
-                            try await appEnv.ensureAuthenticationValidForWebInterface()
-                            showWebInterface = true
-                        } catch {
-                            webAuthAlertMessage = (error as? LocalizedError)?.errorDescription
-                                ?? error.localizedDescription
+                    if appEnv.isDemoMode {
+                        webAuthAlertMessage = "The web interface is not available in demo mode."
+                    } else {
+                        Task {
+                            isPreparingWebInterface = true
+                            webAuthAlertMessage = nil
+                            do {
+                                try await appEnv.ensureAuthenticationValidForWebInterface()
+                                showWebInterface = true
+                            } catch {
+                                webAuthAlertMessage = (error as? LocalizedError)?.errorDescription
+                                    ?? error.localizedDescription
+                            }
+                            isPreparingWebInterface = false
                         }
-                        isPreparingWebInterface = false
                     }
                 } label: {
                     HStack {
@@ -121,7 +125,7 @@ struct DashboardView: View {
         }
         .task(id: appEnv.currentHost) {
             networkStatusLive = [:]
-            guard appEnv.isConnected, !appEnv.currentHost.isEmpty else { return }
+            guard appEnv.isConnected, !appEnv.isDemoMode, !appEnv.currentHost.isEmpty else { return }
             let host = appEnv.currentHost
             for await event in PeblarNetworkStatusWebSocket.events(host: host) {
                 guard event.type == "event" else { continue }
@@ -249,20 +253,37 @@ private struct EVStatusCard: View {
                 }
                 .buttonStyle(.plain)
 
-                VStack(spacing: 4) {
-                    if let ev = appEnv.evInterface {
-                        Image(systemName: ev.cpState == .charging ? "bolt.circle.fill" : "bolt.circle")
+                if appEnv.isDemoMode {
+                    VStack(spacing: 4) {
+                        Image(systemName: "play.circle.fill")
                             .font(.system(size: 48))
-                            .foregroundStyle(statusColor(for: ev.cpState))
-                    }
-                    Text("Charge")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                    Toggle("Charge", isOn: chargeToggleBinding)
+                            .foregroundStyle(.blue)
+                        Text("Demo")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Toggle("Demo", isOn: Binding(
+                            get: { true },
+                            set: { if !$0 { appEnv.exitDemoMode() } }
+                        ))
                         .labelsHidden()
-                        .disabled(isUpdatingChargeToggle || appEnv.apiClient == nil || appEnv.evInterface == nil)
+                    }
+                    .fixedSize()
+                } else {
+                    VStack(spacing: 4) {
+                        if let ev = appEnv.evInterface {
+                            Image(systemName: ev.cpState == .charging ? "bolt.circle.fill" : "bolt.circle")
+                                .font(.system(size: 48))
+                                .foregroundStyle(statusColor(for: ev.cpState))
+                        }
+                        Text("Charge")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Toggle("Charge", isOn: chargeToggleBinding)
+                            .labelsHidden()
+                            .disabled(isUpdatingChargeToggle || appEnv.apiClient == nil || appEnv.evInterface == nil)
+                    }
+                    .fixedSize()
                 }
-                .fixedSize()
             }
         }
         .onChange(of: appEnv.evInterface?.chargeCurrentLimit) { _, new in
@@ -281,6 +302,7 @@ private struct EVStatusCard: View {
     }
 
     private func setChargeEnabled(_ enabled: Bool) async {
+        if appEnv.isDemoMode { return }
         guard let api = appEnv.apiClient else { return }
         isUpdatingChargeToggle = true
         defer { isUpdatingChargeToggle = false }

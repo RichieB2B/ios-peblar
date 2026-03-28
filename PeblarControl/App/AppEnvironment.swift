@@ -12,6 +12,7 @@ final class AppEnvironment {
     var isConnected = false
     var isConnecting = false
     var connectionError: String?
+    var isDemoMode = false
 
     var session: PeblarSession?
     var apiClient: PeblarAPIClient?
@@ -107,6 +108,7 @@ final class AppEnvironment {
         apiClient = nil
         currentHost = ""
         isConnected = false
+        isDemoMode = false
         meter = nil
         system = nil
         evInterface = nil
@@ -120,9 +122,103 @@ final class AppEnvironment {
         WidgetCenter.shared.reloadAllTimelines()
     }
 
+    // MARK: - Demo Mode
+
+    func enterDemoMode() {
+        isDemoMode = true
+        isConnected = true
+        session = nil
+        apiClient = nil
+        currentHost = "demo.peblar.local"
+
+        meter = PeblarMeter(
+            currentPhase1: 15_800, currentPhase2: 15_600, currentPhase3: 15_700,
+            energySession: 12_450, energyTotal: 845_320,
+            powerPhase1: 3_630, powerPhase2: 3_588, powerPhase3: 3_611, powerTotal: 10_829,
+            voltagePhase1: 230, voltagePhase2: 231, voltagePhase3: 230
+        )
+
+        system = PeblarSystem(
+            activeErrorCodes: [], activeWarningCodes: [],
+            cellularSignalStrength: nil, firmwareVersion: "1.10.0",
+            forceSinglePhaseAllowed: true, phaseCount: 3,
+            productPartNumber: "DEMO-PN-001",
+            productSerialNumber: "PBLR-DEMO-123456",
+            uptime: 86_400, wlanSignalStrength: -42
+        )
+
+        evInterface = PeblarEVInterface(
+            chargeCurrentLimit: 16_000, chargeCurrentLimitActual: 15_800,
+            chargeCurrentLimitSource: .localRestApi,
+            cpState: .charging, forceSinglePhase: false
+        )
+
+        health = PeblarHealth(accessMode: .readWrite, apiVersion: "1.0")
+
+        userConfig = PeblarUserConfiguration(
+            bopFallbackCurrent: 6, bopHomeWizardAddress: "",
+            bopSource: "None", connectedPhases: 3,
+            currentControlBopEnabled: false, currentControlBopFuseRating: 25,
+            currentControlFixedChargeCurrentLimit: 16,
+            groundMonitoring: true,
+            groupLoadBalancingEnabled: false, groupLoadBalancingFallbackCurrent: 6,
+            groupLoadBalancingGroupId: 0, groupLoadBalancingInterface: "EEthernet",
+            groupLoadBalancingMaxCurrent: 32, groupLoadBalancingRole: "Primary",
+            buzzerVolume: 50,
+            ledIntensityManual: 80, ledIntensityMax: 100, ledIntensityMin: 10,
+            ledIntensityMode: .auto,
+            localRestApiAccessMode: .readWrite, localRestApiAllowed: true,
+            localRestApiEnabled: true, localSmartChargingAllowed: true,
+            modbusServerAccessMode: .readWrite, modbusServerAllowed: true,
+            modbusServerEnabled: false,
+            phaseRotation: "RST",
+            powerLimitInputDi1Inverse: false, powerLimitInputDi1Limit: 16,
+            powerLimitInputDi2Inverse: false, powerLimitInputDi2Limit: 16,
+            powerLimitInputEnabled: false,
+            predefinedCpoName: "",
+            scheduledChargingAllowed: true, scheduledChargingEnabled: false,
+            seccOcppActive: false, seccOcppUri: "",
+            sessionManagerChargeWithoutAuth: true,
+            solarChargingAllowed: true, solarChargingEnabled: false,
+            solarChargingMode: .optimizedSolar, solarChargingSource: "None",
+            timeZone: "Europe/Amsterdam",
+            userDefinedChargeLimitCurrent: 16,
+            userDefinedChargeLimitCurrentAllowed: true,
+            userDefinedHouseholdPowerLimit: 0,
+            userDefinedHouseholdPowerLimitAllowed: true,
+            userDefinedHouseholdPowerLimitEnabled: false,
+            userDefinedHouseholdPowerLimitSource: "None",
+            userKeepSocketLocked: false,
+            vdePhaseImbalanceEnabled: false, vdePhaseImbalanceLimit: 20,
+            webIfUpdateHelper: true
+        )
+
+        activeSessionAuthToken = "04A1B2C3D4E5F6"
+        activeSessionAuthDescription = "Demo RFID Tag"
+        activeSessionStartTime = Int(Date().addingTimeInterval(-3_600).timeIntervalSince1970)
+    }
+
+    func exitDemoMode() {
+        isDemoMode = false
+        isConnected = false
+        session = nil
+        apiClient = nil
+        currentHost = ""
+        meter = nil
+        system = nil
+        evInterface = nil
+        health = nil
+        userConfig = nil
+        activeSessionAuthToken = nil
+        activeSessionAuthDescription = nil
+        activeSessionStartTime = nil
+        cachedChargingRfidTokens = nil
+    }
+
     // MARK: - Data Refresh
 
     func refreshDashboard() async {
+        if isDemoMode { return }
         guard let api = apiClient else { return }
         async let meterData = try? api.meter()
         async let systemData = try? api.system()
@@ -183,6 +279,7 @@ final class AppEnvironment {
     }
 
     func refreshUserConfig() async {
+        if isDemoMode { return }
         guard let session else { return }
         userConfig = try? await session.userConfiguration()
     }

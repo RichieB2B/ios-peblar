@@ -74,6 +74,17 @@ struct ConnectView: View {
                         }
                         .disabled(host.isEmpty || password.isEmpty || appEnv.isConnecting)
                     }
+
+                    Section {
+                        Button {
+                            appEnv.enterDemoMode()
+                        } label: {
+                            Label("Try Demo Mode", systemImage: "play.circle.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                    } footer: {
+                        Text("Explore the app with simulated charger data — no real charger needed.")
+                    }
                 }
             }
             .navigationTitle("")
