@@ -59,6 +59,7 @@ struct UserConfigView: View {
                     Section("BOP (Balance of Power)") {
                         LabeledContent("Source", value: config.bopSource)
                         LabeledContent("HomeWizard address", value: config.bopHomeWizardAddress.isEmpty ? "–" : config.bopHomeWizardAddress)
+                        LabeledContent("Fixed charge current limit", value: "\(config.currentControlFixedChargeCurrentLimit) A")
                         LabeledContent("Fallback current", value: "\(config.bopFallbackCurrent) A")
                         LabeledContent("BOP enabled", value: config.currentControlBopEnabled ? "Yes" : "No")
                         LabeledContent("CT type", value: config.currentControlBopEnabled ? "Enabled" : "–")

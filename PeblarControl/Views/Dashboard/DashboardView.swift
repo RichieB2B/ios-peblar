@@ -287,7 +287,7 @@ private struct EVStatusCard: View {
 
         do {
             if enabled {
-                let amps = lastNonZeroLimitAmps ?? 16
+                let amps = lastNonZeroLimitAmps ?? appEnv.userConfig?.currentControlFixedChargeCurrentLimit ?? 16
                 appEnv.evInterface = try await api.setEvInterface(chargeCurrentLimitAmps: amps)
             } else {
                 if let ev = appEnv.evInterface, ev.chargeCurrentLimit > 0 {
