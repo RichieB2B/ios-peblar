@@ -18,21 +18,7 @@ struct ConnectView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // Header
-                VStack(spacing: 12) {
-                    Image(systemName: "ev.charger.fill")
-                        .font(.system(size: 64))
-                        .foregroundStyle(.green)
-                        .padding(.top, 40)
-
-                    Text("Peblar Control")
-                        .font(.largeTitle.bold())
-
-                    Text("Connect to your Peblar EV charger")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                .padding(.bottom, 40)
+                PeblarConnectHeaderView()
 
                 // Form
                 Form {
