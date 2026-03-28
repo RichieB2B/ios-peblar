@@ -4,10 +4,16 @@ import UIKit
 struct ConnectView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @FocusState private var focusedField: Field?
     @State private var host = ""
     @State private var password = ""
     @State private var showScanSheet = false
     @StateObject private var discovery = ChargerDiscovery()
+
+    private enum Field {
+        case host
+        case password
+    }
 
     var body: some View {
         NavigationStack {
@@ -36,7 +42,9 @@ struct ConnectView: View {
                                 .keyboardType(.URL)
                                 .autocapitalization(.none)
                                 .autocorrectionDisabled()
+                                .focused($focusedField, equals: .host)
                             Button {
+                                focusedField = nil
                                 showScanSheet = true
                             } label: {
                                 Image(systemName: "magnifyingglass")
@@ -47,6 +55,7 @@ struct ConnectView: View {
 
                     Section("Authentication") {
                         SecureField("Password", text: $password)
+                            .focused($focusedField, equals: .password)
                     }
 
                     if let error = appEnv.connectionError {
@@ -59,6 +68,7 @@ struct ConnectView: View {
 
                     Section {
                         Button {
+                            focusedField = nil
                             Task { await appEnv.connect(host: host, password: password) }
                         } label: {
                             HStack {
@@ -77,6 +87,7 @@ struct ConnectView: View {
 
                     Section {
                         Button {
+                            focusedField = nil
                             appEnv.enterDemoMode()
                         } label: {
                             Label("Try Demo Mode", systemImage: "play.circle.fill")
@@ -106,6 +117,7 @@ struct ScanView: View {
     @ObservedObject var discovery: ChargerDiscovery
     let onSelect: (DiscoveredCharger) -> Void
     @Environment(\.dismiss) private var dismiss
+    @FocusState private var isManualHostFocused: Bool
 
     @State private var manualHost = ""
 
@@ -187,6 +199,7 @@ struct ScanView: View {
                         .keyboardType(.URL)
                         .autocapitalization(.none)
                         .autocorrectionDisabled()
+                        .focused($isManualHostFocused)
 
                     Button {
                         let trimmed = manualHost.trimmingCharacters(in: .whitespaces)
@@ -197,6 +210,7 @@ struct ScanView: View {
                             serialNumber: "–",
                             softwareVersion: "–"
                         )
+                        isManualHostFocused = false
                         onSelect(manual)
                     } label: {
                         Label("Use this address", systemImage: "arrow.right.circle.fill")
@@ -212,7 +226,10 @@ struct ScanView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        isManualHostFocused = false
+                        dismiss()
+                    }
                 }
                 ToolbarItem(placement: .primaryAction) {
                     if discovery.isScanning {
@@ -220,6 +237,13 @@ struct ScanView: View {
                     } else {
                         Button("Scan Again") { discovery.startScan() }
                     }
+                }
+            }
+            .onChange(of: isManualHostFocused) { _, isFocused in
+                if isFocused {
+                    discovery.stopScan()
+                } else if !discovery.isScanning {
+                    discovery.startScan()
                 }
             }
             .onAppear { discovery.startScan() }
