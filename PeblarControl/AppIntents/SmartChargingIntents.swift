@@ -83,6 +83,7 @@ struct PeblarShortcutsProvider: AppShortcutsProvider {
                 "Set \(.applicationName) charging mode",
                 "Set \(.applicationName) to \(\.$mode)",
                 "Change \(.applicationName) charging to \(\.$mode)",
+                "Change \(.applicationName) to \(\.$mode)",
             ],
             shortTitle: "Set Charging Mode",
             systemImageName: "bolt.fill"
