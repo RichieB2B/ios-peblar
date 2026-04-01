@@ -18,6 +18,21 @@ final class AppEnvironment {
     var apiClient: PeblarAPIClient?
     var currentHost: String = ""
 
+    // MARK: - Dashboard refresh coordination
+
+    /// Incremented while a screen that polls overlapping data (e.g. `MeterView`) is visible so the dashboard timer skips refresh.
+    private(set) var dashboardAutoRefreshPauseCount = 0
+
+    var isDashboardAutoRefreshPaused: Bool { dashboardAutoRefreshPauseCount > 0 }
+
+    func beginDashboardAutoRefreshPause() {
+        dashboardAutoRefreshPauseCount += 1
+    }
+
+    func endDashboardAutoRefreshPause() {
+        dashboardAutoRefreshPauseCount = max(0, dashboardAutoRefreshPauseCount - 1)
+    }
+
     // MARK: - Cached Data (refreshed on dashboard)
 
     var meter: PeblarMeter?
@@ -107,6 +122,7 @@ final class AppEnvironment {
         session = nil
         apiClient = nil
         currentHost = ""
+        dashboardAutoRefreshPauseCount = 0
         isConnected = false
         isDemoMode = false
         meter = nil

@@ -56,11 +56,17 @@ struct MeterView: View {
                 }
             }
         }
+        .onAppear {
+            appEnv.beginDashboardAutoRefreshPause()
+        }
         .task {
             await load()
             startAutoRefresh()
         }
-        .onDisappear { stopAutoRefresh() }
+        .onDisappear {
+            stopAutoRefresh()
+            appEnv.endDashboardAutoRefreshPause()
+        }
     }
 
     private func load() async {

@@ -154,7 +154,10 @@ struct DashboardView: View {
 
     private func startAutoRefresh() {
         refreshTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
-            Task { @MainActor in await refresh() }
+            Task { @MainActor in
+                guard !appEnv.isDashboardAutoRefreshPaused else { return }
+                await refresh()
+            }
         }
     }
 
