@@ -18,6 +18,11 @@ enum PeblarErrorPresentation {
     }
 }
 
+/// Interval for dashboard and meter auto-refresh (`Timer.publish` on `RunLoop.Mode.common`).
+enum PeblarPollingInterval {
+    static let seconds: TimeInterval = 5
+}
+
 // MARK: - Retry UI
 
 struct LoadErrorCallout: View {

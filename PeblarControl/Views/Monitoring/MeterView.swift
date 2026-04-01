@@ -1,9 +1,9 @@
+import Combine
 import SwiftUI
 
 struct MeterView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
-    @State private var refreshTimer: Timer?
     @State private var lastRefresh: Date?
     @State private var loadError: String?
 
@@ -73,10 +73,11 @@ struct MeterView: View {
         }
         .task {
             await load()
-            startAutoRefresh()
+        }
+        .onReceive(Timer.publish(every: PeblarPollingInterval.seconds, tolerance: 0.5, on: .main, in: .common).autoconnect()) { _ in
+            Task { await load() }
         }
         .onDisappear {
-            stopAutoRefresh()
             appEnv.endDashboardAutoRefreshPause()
         }
     }
@@ -93,14 +94,4 @@ struct MeterView: View {
         }
     }
 
-    private func startAutoRefresh() {
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
-            Task { @MainActor in await load() }
-        }
-    }
-
-    private func stopAutoRefresh() {
-        refreshTimer?.invalidate()
-        refreshTimer = nil
-    }
 }

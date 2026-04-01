@@ -1,9 +1,9 @@
+import Combine
 import SwiftUI
 
 struct DashboardView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
-    @State private var refreshTimer: Timer?
     @State private var isRefreshing = false
     @State private var lastRefresh: Date?
     @State private var showWebInterface = false
@@ -136,7 +136,12 @@ struct DashboardView: View {
         }
         .task {
             await refresh()
-            startAutoRefresh()
+        }
+        .onReceive(Timer.publish(every: PeblarPollingInterval.seconds, tolerance: 0.5, on: .main, in: .common).autoconnect()) { _ in
+            Task {
+                guard !appEnv.isDashboardAutoRefreshPaused else { return }
+                await refresh()
+            }
         }
         .task(id: appEnv.currentHost) {
             networkStatusLive = [:]
@@ -148,9 +153,6 @@ struct DashboardView: View {
                     networkStatusLive[event.data.interface] = event.data
                 }
             }
-        }
-        .onDisappear {
-            stopAutoRefresh()
         }
     }
 
@@ -167,19 +169,6 @@ struct DashboardView: View {
         isRefreshing = false
     }
 
-    private func startAutoRefresh() {
-        refreshTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { _ in
-            Task { @MainActor in
-                guard !appEnv.isDashboardAutoRefreshPaused else { return }
-                await refresh()
-            }
-        }
-    }
-
-    private func stopAutoRefresh() {
-        refreshTimer?.invalidate()
-        refreshTimer = nil
-    }
 }
 
 // MARK: - EV Status Card
