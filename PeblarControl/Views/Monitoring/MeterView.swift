@@ -5,11 +5,17 @@ struct MeterView: View {
     @Environment(AppEnvironment.self) private var appEnv
     @State private var refreshTimer: Timer?
     @State private var lastRefresh: Date?
+    @State private var loadError: String?
 
     var body: some View {
         Group {
             if let meter = appEnv.meter {
                 List {
+                    if let err = loadError {
+                        LoadErrorCallout(message: err) {
+                            Task { await load() }
+                        }
+                    }
                     Section("Energy") {
                         LabeledContent("Session energy", value: String(format: "%.3f kWh", meter.energySessionKWh))
                         LabeledContent("Total energy", value: String(format: "%.3f kWh", meter.energyTotalKWh))
@@ -33,6 +39,12 @@ struct MeterView: View {
                         LabeledContent("Phase 1", value: "\(meter.voltagePhase1 ?? 0) V")
                         LabeledContent("Phase 2", value: "\(meter.voltagePhase2 ?? 0) V")
                         LabeledContent("Phase 3", value: "\(meter.voltagePhase3 ?? 0) V")
+                    }
+                }
+            } else if let err = loadError {
+                List {
+                    LoadErrorCallout(message: err) {
+                        Task { await load() }
                     }
                 }
             } else {
@@ -71,8 +83,14 @@ struct MeterView: View {
 
     private func load() async {
         guard let api = appEnv.apiClient else { return }
-        appEnv.meter = try? await api.meter()
-        lastRefresh = Date()
+        do {
+            appEnv.meter = try await api.meter()
+            loadError = nil
+            lastRefresh = Date()
+        } catch {
+            PeblarErrorPresentation.log(error, context: "MeterView.load")
+            loadError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
     }
 
     private func startAutoRefresh() {

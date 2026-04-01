@@ -8,9 +8,15 @@ struct ModbusView: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
+    @State private var loadError: String?
 
     var body: some View {
         List {
+            if let err = loadError {
+                LoadErrorCallout(message: err) {
+                    Task { await load() }
+                }
+            }
             if let config {
                 Section("Status") {
                     LabeledContent("Modbus API allowed", value: config.modbusServerAllowed ? "Yes" : "No")
@@ -85,7 +91,13 @@ struct ModbusView: View {
     private func load() async {
         guard let session = appEnv.session else { return }
         isLoading = true
-        config = try? await session.userConfiguration()
+        loadError = nil
+        do {
+            config = try await session.userConfiguration()
+        } catch {
+            PeblarErrorPresentation.log(error, context: "ModbusView.load")
+            loadError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
         isLoading = false
     }
 
@@ -100,7 +112,8 @@ struct ModbusView: View {
             await load()
             successMessage = "Modbus API \(enabled ? "enabled" : "disabled")."
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            PeblarErrorPresentation.log(error, context: "ModbusView.setEnabled")
+            errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
         isSaving = false
     }
@@ -116,7 +129,8 @@ struct ModbusView: View {
             await load()
             successMessage = "Access mode set to \(mode == .readWrite ? "Read/Write" : "Read-only")."
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            PeblarErrorPresentation.log(error, context: "ModbusView.setAccessMode")
+            errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
         isSaving = false
     }

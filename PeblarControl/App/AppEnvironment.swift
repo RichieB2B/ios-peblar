@@ -33,6 +33,12 @@ final class AppEnvironment {
         dashboardAutoRefreshPauseCount = max(0, dashboardAutoRefreshPauseCount - 1)
     }
 
+    /// Set when the last dashboard refresh had at least one failed API call (companion data may still be stale).
+    var dashboardRefreshError: String?
+
+    /// Set when loading user configuration from the charger fails.
+    var userConfigRefreshError: String?
+
     // MARK: - Cached Data (refreshed on dashboard)
 
     var meter: PeblarMeter?
@@ -92,7 +98,8 @@ final class AppEnvironment {
             WidgetCenter.shared.reloadAllTimelines()
             WidgetBackgroundRefresh.schedule()
         } catch {
-            connectionError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            PeblarErrorPresentation.log(error, context: "connect")
+            connectionError = PeblarErrorPresentation.userFacingMessage(for: error)
         }
 
         isConnecting = false
@@ -123,6 +130,8 @@ final class AppEnvironment {
         apiClient = nil
         currentHost = ""
         dashboardAutoRefreshPauseCount = 0
+        dashboardRefreshError = nil
+        userConfigRefreshError = nil
         isConnected = false
         isDemoMode = false
         meter = nil
@@ -146,6 +155,8 @@ final class AppEnvironment {
         session = nil
         apiClient = nil
         currentHost = "demo.peblar.local"
+        dashboardRefreshError = nil
+        userConfigRefreshError = nil
 
         meter = PeblarMeter(
             currentPhase1: 15_800, currentPhase2: 15_600, currentPhase3: 15_700,
@@ -220,6 +231,8 @@ final class AppEnvironment {
         session = nil
         apiClient = nil
         currentHost = ""
+        dashboardRefreshError = nil
+        userConfigRefreshError = nil
         meter = nil
         system = nil
         evInterface = nil
@@ -236,15 +249,22 @@ final class AppEnvironment {
     func refreshDashboard() async {
         if isDemoMode { return }
         guard let api = apiClient else { return }
-        async let meterData = try? api.meter()
-        async let systemData = try? api.system()
-        async let evData = try? api.evInterface()
-        async let healthData = try? api.health()
+        dashboardRefreshError = nil
+        var firstFailureMessage: String?
 
-        meter = await meterData
-        system = await systemData
-        evInterface = await evData
-        health = await healthData
+        func record(_ name: String, _ error: Error) {
+            PeblarErrorPresentation.log(error, context: "refreshDashboard.\(name)")
+            if firstFailureMessage == nil {
+                firstFailureMessage = PeblarErrorPresentation.userFacingMessage(for: error)
+            }
+        }
+
+        do { meter = try await api.meter() } catch { record("meter", error) }
+        do { system = try await api.system() } catch { record("system", error) }
+        do { evInterface = try await api.evInterface() } catch { record("evInterface", error) }
+        do { health = try await api.health() } catch { record("health", error) }
+
+        dashboardRefreshError = firstFailureMessage
 
         guard let session else { return }
 
@@ -257,7 +277,11 @@ final class AppEnvironment {
         }
 
         if cachedChargingRfidTokens == nil {
-            cachedChargingRfidTokens = try? await session.rfidTokens()
+            do {
+                cachedChargingRfidTokens = try await session.rfidTokens()
+            } catch {
+                PeblarErrorPresentation.log(error, context: "refreshDashboard.rfidTokens")
+            }
         }
 
         if let authToken = activeSessionAuthToken,
@@ -278,7 +302,13 @@ final class AppEnvironment {
         let start = Self.meterHistoryTimestampFormatter.string(from: startDate)
         let stop = Self.meterHistoryTimestampFormatter.string(from: now)
 
-        let meterHistory = try? await session.meterHistory(start: start, stop: stop)
+        let meterHistory: PeblarMeterHistory?
+        do {
+            meterHistory = try await session.meterHistory(start: start, stop: stop)
+        } catch {
+            PeblarErrorPresentation.log(error, context: "refreshDashboard.meterHistory")
+            meterHistory = nil
+        }
 
         guard let sessions = meterHistory?.sessions else { return }
         guard let activeSession = sessions.last(where: {
@@ -297,6 +327,12 @@ final class AppEnvironment {
     func refreshUserConfig() async {
         if isDemoMode { return }
         guard let session else { return }
-        userConfig = try? await session.userConfiguration()
+        do {
+            userConfig = try await session.userConfiguration()
+            userConfigRefreshError = nil
+        } catch {
+            PeblarErrorPresentation.log(error, context: "refreshUserConfig")
+            userConfigRefreshError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
     }
 }

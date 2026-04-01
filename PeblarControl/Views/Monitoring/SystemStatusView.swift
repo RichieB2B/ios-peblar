@@ -3,6 +3,7 @@ import SwiftUI
 struct SystemStatusView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @State private var loadError: String?
 
     private var uptimeString: String {
         guard let uptime = appEnv.system?.uptime else { return "–" }
@@ -14,6 +15,11 @@ struct SystemStatusView: View {
         Group {
             if let system = appEnv.system {
                 List {
+                    if let err = loadError {
+                        LoadErrorCallout(message: err) {
+                            Task { await load() }
+                        }
+                    }
                     Section("Status") {
                         if system.activeErrorCodes.isEmpty {
                             LabeledContent("Errors", value: "None")
@@ -50,6 +56,12 @@ struct SystemStatusView: View {
                         LabeledContent("Cellular", value: system.cellularSignalStrength.map { "\($0) dBm" } ?? "Not connected")
                     }
                 }
+            } else if let err = loadError {
+                List {
+                    LoadErrorCallout(message: err) {
+                        Task { await load() }
+                    }
+                }
             } else {
                 ProgressView("Loading system status…")
             }
@@ -69,6 +81,12 @@ struct SystemStatusView: View {
 
     private func load() async {
         guard let api = appEnv.apiClient else { return }
-        appEnv.system = try? await api.system()
+        do {
+            appEnv.system = try await api.system()
+            loadError = nil
+        } catch {
+            PeblarErrorPresentation.log(error, context: "SystemStatusView.load")
+            loadError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
     }
 }

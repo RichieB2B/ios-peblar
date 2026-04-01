@@ -12,6 +12,11 @@ struct UserConfigView: View {
         Group {
             if let config = appEnv.userConfig {
                 List {
+                    if let err = appEnv.userConfigRefreshError {
+                        LoadErrorCallout(message: err) {
+                            Task { await appEnv.refreshUserConfig() }
+                        }
+                    }
                     Section {
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
@@ -138,6 +143,12 @@ struct UserConfigView: View {
                         LabeledContent("Time zone", value: config.timeZone)
                     }
                 }
+            } else if let err = appEnv.userConfigRefreshError {
+                List {
+                    LoadErrorCallout(message: err) {
+                        Task { await appEnv.refreshUserConfig() }
+                    }
+                }
             } else {
                 ProgressView("Loading configuration…")
             }
@@ -168,7 +179,8 @@ struct UserConfigView: View {
             await appEnv.refreshUserConfig()
             successMessage = "Charge limit set to \(chargeLimitAmps) A."
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            PeblarErrorPresentation.log(error, context: "UserConfigView.saveChargeLimit")
+            errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
         isSaving = false
     }

@@ -8,12 +8,18 @@ struct EVControlView: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
+    @State private var loadError: String?
 
     private let minAmps = 6
     private let maxAmps = 32
 
     var body: some View {
         List {
+            if let err = loadError {
+                LoadErrorCallout(message: err) {
+                    Task { await load() }
+                }
+            }
             // Current EV Status
             if let ev = appEnv.evInterface {
                 Section("Current EV Status") {
@@ -103,10 +109,15 @@ struct EVControlView: View {
 
     private func load() async {
         guard let api = appEnv.apiClient else { return }
-        if let ev = try? await api.evInterface() {
+        do {
+            let ev = try await api.evInterface()
             appEnv.evInterface = ev
             chargeLimitAmps = max(minAmps, min(maxAmps, ev.chargeCurrentLimit / 1000))
             forceSinglePhase = ev.forceSinglePhase
+            loadError = nil
+        } catch {
+            PeblarErrorPresentation.log(error, context: "EVControlView.load")
+            loadError = PeblarErrorPresentation.userFacingMessage(for: error)
         }
     }
 
@@ -123,7 +134,8 @@ struct EVControlView: View {
             )
             successMessage = "EV interface updated successfully."
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            PeblarErrorPresentation.log(error, context: "EVControlView.apply")
+            errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
 
         isSaving = false

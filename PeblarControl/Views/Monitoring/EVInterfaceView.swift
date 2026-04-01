@@ -3,9 +3,15 @@ import SwiftUI
 struct EVInterfaceView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @State private var loadError: String?
 
     var body: some View {
         List {
+            if let err = loadError {
+                LoadErrorCallout(message: err) {
+                    Task { await load() }
+                }
+            }
             if let ev = appEnv.evInterface {
                 Section("Connection State") {
                     LabeledContent("CP state", value: ev.cpState.displayName)
@@ -20,7 +26,7 @@ struct EVInterfaceView: View {
                 Section("Phase Control") {
                     LabeledContent("Force single phase", value: ev.forceSinglePhase ? "Enabled" : "Disabled")
                 }
-            } else {
+            } else if loadError == nil {
                 Section {
                     ProgressView("Loading EV interface…")
                         .frame(maxWidth: .infinity)
@@ -50,6 +56,12 @@ struct EVInterfaceView: View {
 
     private func load() async {
         guard let api = appEnv.apiClient else { return }
-        appEnv.evInterface = try? await api.evInterface()
+        do {
+            appEnv.evInterface = try await api.evInterface()
+            loadError = nil
+        } catch {
+            PeblarErrorPresentation.log(error, context: "EVInterfaceView.load")
+            loadError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
     }
 }

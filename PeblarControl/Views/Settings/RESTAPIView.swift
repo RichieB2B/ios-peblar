@@ -11,9 +11,15 @@ struct RESTAPIView: View {
     @State private var successMessage: String?
     @State private var showTokenCopied = false
     @State private var showRegenerateConfirm = false
+    @State private var loadError: String?
 
     var body: some View {
         List {
+            if let err = loadError {
+                LoadErrorCallout(message: err) {
+                    Task { await load() }
+                }
+            }
             if let config {
                 Section("Status") {
                     LabeledContent("REST API allowed", value: config.localRestApiAllowed ? "Yes" : "No")
@@ -132,10 +138,21 @@ struct RESTAPIView: View {
     private func load() async {
         guard let session = appEnv.session else { return }
         isLoading = true
-        async let c = try? session.userConfiguration()
-        async let t = try? session.apiToken()
-        config = await c
-        token = await t
+        loadError = nil
+        do {
+            config = try await session.userConfiguration()
+        } catch {
+            PeblarErrorPresentation.log(error, context: "RESTAPIView.load.config")
+            loadError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
+        do {
+            token = try await session.apiToken()
+        } catch {
+            PeblarErrorPresentation.log(error, context: "RESTAPIView.load.token")
+            if loadError == nil {
+                loadError = PeblarErrorPresentation.userFacingMessage(for: error)
+            }
+        }
         isLoading = false
     }
 
@@ -150,7 +167,8 @@ struct RESTAPIView: View {
             await load()
             successMessage = "REST API \(enabled ? "enabled" : "disabled")."
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            PeblarErrorPresentation.log(error, context: "RESTAPIView.setEnabled")
+            errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
         isSaving = false
     }
@@ -166,7 +184,8 @@ struct RESTAPIView: View {
             await load()
             successMessage = "Access mode set to \(mode == .readWrite ? "Read/Write" : "Read-only")."
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            PeblarErrorPresentation.log(error, context: "RESTAPIView.setAccessMode")
+            errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
         isSaving = false
     }
@@ -180,7 +199,8 @@ struct RESTAPIView: View {
             token = try await session.generateNewApiToken()
             successMessage = "New API token generated."
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            PeblarErrorPresentation.log(error, context: "RESTAPIView.regenerateToken")
+            errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
         isSaving = false
     }

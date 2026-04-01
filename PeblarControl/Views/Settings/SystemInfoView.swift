@@ -5,6 +5,7 @@ struct SystemInfoView: View {
     @Environment(AppEnvironment.self) private var appEnv
     @State private var info: PeblarSystemInformation?
     @State private var isLoading = false
+    @State private var loadError: String?
 
     private var peblarAppVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
@@ -18,6 +19,11 @@ struct SystemInfoView: View {
         Group {
             if let info {
                 List {
+                    if let err = loadError {
+                        LoadErrorCallout(message: err) {
+                            Task { await load() }
+                        }
+                    }
                     appSection
                     Section("Product") {
                         LabeledContent("Vendor", value: info.productVendorName)
@@ -78,6 +84,13 @@ struct SystemInfoView: View {
                         ProgressView("Loading system information…")
                     }
                 }
+            } else if let err = loadError {
+                List {
+                    appSection
+                    LoadErrorCallout(message: err) {
+                        Task { await load() }
+                    }
+                }
             } else {
                 List {
                     appSection
@@ -129,7 +142,13 @@ struct SystemInfoView: View {
     private func load() async {
         guard let session = appEnv.session else { return }
         isLoading = true
-        info = try? await session.systemInformation()
+        loadError = nil
+        do {
+            info = try await session.systemInformation()
+        } catch {
+            PeblarErrorPresentation.log(error, context: "SystemInfoView.load")
+            loadError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
         isLoading = false
     }
 }

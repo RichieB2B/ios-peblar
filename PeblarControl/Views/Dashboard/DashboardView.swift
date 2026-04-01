@@ -14,6 +14,21 @@ struct DashboardView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                if let err = appEnv.dashboardRefreshError {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label(err, systemImage: "exclamationmark.triangle.fill")
+                            .font(.caption)
+                            .foregroundStyle(.red)
+                        Button("Retry") {
+                            Task { await refresh() }
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(Color.red.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
+                }
+
                 // EV Connection Status Card (detail link + charge toggle are inside the card)
                 EVStatusCard()
 
@@ -63,8 +78,8 @@ struct DashboardView: View {
                                 try await appEnv.ensureAuthenticationValidForWebInterface()
                                 showWebInterface = true
                             } catch {
-                                webAuthAlertMessage = (error as? LocalizedError)?.errorDescription
-                                    ?? error.localizedDescription
+                                PeblarErrorPresentation.log(error, context: "webInterface.ensureAuth")
+                                webAuthAlertMessage = PeblarErrorPresentation.userFacingMessage(for: error)
                             }
                             isPreparingWebInterface = false
                         }
@@ -321,7 +336,8 @@ private struct EVStatusCard: View {
                 appEnv.evInterface = try await api.setEvInterface(chargeCurrentLimitAmps: 0)
             }
         } catch {
-            chargeToggleError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            PeblarErrorPresentation.log(error, context: "EVStatusCard.setChargeEnabled")
+            chargeToggleError = PeblarErrorPresentation.userFacingMessage(for: error)
         }
     }
 

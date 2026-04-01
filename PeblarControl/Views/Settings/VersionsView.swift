@@ -6,10 +6,16 @@ struct VersionsView: View {
     @State private var current: PeblarVersions?
     @State private var available: PeblarVersions?
     @State private var isLoading = false
+    @State private var loadError: String?
     @State private var showUpdateView = false
 
     var body: some View {
         List {
+            if let err = loadError {
+                LoadErrorCallout(message: err) {
+                    Task { await load() }
+                }
+            }
             if let current, let available {
                 Section("Firmware") {
                     versionRow(
@@ -86,10 +92,21 @@ struct VersionsView: View {
     private func load() async {
         guard let session = appEnv.session else { return }
         isLoading = true
-        async let c = try? session.currentVersions()
-        async let a = try? session.availableVersions()
-        current = await c
-        available = await a
+        loadError = nil
+        do {
+            current = try await session.currentVersions()
+        } catch {
+            PeblarErrorPresentation.log(error, context: "VersionsView.load.current")
+            loadError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
+        do {
+            available = try await session.availableVersions()
+        } catch {
+            PeblarErrorPresentation.log(error, context: "VersionsView.load.available")
+            if loadError == nil {
+                loadError = PeblarErrorPresentation.userFacingMessage(for: error)
+            }
+        }
         isLoading = false
     }
 }
