@@ -51,6 +51,8 @@ final class AppEnvironment {
     /// Unix epoch seconds at which the active charging session started.
     var activeSessionStartTime: Int?
     private var cachedChargingRfidTokens: [PeblarRfidToken]?
+    /// Last `PeblarMeter.energySession` (Wh) from a successful meter read; used to detect a new session when the value drops.
+    private var lastMeterEnergySessionWh: Int?
 
     private static let meterHistoryTimestampFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
@@ -143,6 +145,7 @@ final class AppEnvironment {
         activeSessionAuthDescription = nil
         activeSessionStartTime = nil
         cachedChargingRfidTokens = nil
+        lastMeterEnergySessionWh = nil
         KeychainService.deleteCredentials()
         WidgetCenter.shared.reloadAllTimelines()
     }
@@ -223,6 +226,7 @@ final class AppEnvironment {
         activeSessionAuthToken = "04A1B2C3D4E5F6"
         activeSessionAuthDescription = "Demo RFID Tag"
         activeSessionStartTime = Int(Date().addingTimeInterval(-3_600).timeIntervalSince1970)
+        lastMeterEnergySessionWh = meter?.energySession
     }
 
     func exitDemoMode() {
@@ -242,6 +246,7 @@ final class AppEnvironment {
         activeSessionAuthDescription = nil
         activeSessionStartTime = nil
         cachedChargingRfidTokens = nil
+        lastMeterEnergySessionWh = nil
     }
 
     // MARK: - Data Refresh
@@ -259,7 +264,20 @@ final class AppEnvironment {
             }
         }
 
-        do { meter = try await api.meter() } catch { record("meter", error) }
+        let previousEnergySessionWh = lastMeterEnergySessionWh
+        do {
+            let newMeter = try await api.meter()
+            meter = newMeter
+            if let prev = previousEnergySessionWh, newMeter.energySession < prev {
+                activeSessionAuthToken = nil
+                activeSessionAuthDescription = nil
+                activeSessionStartTime = nil
+                cachedChargingRfidTokens = nil
+            }
+            lastMeterEnergySessionWh = newMeter.energySession
+        } catch {
+            record("meter", error)
+        }
         do { system = try await api.system() } catch { record("system", error) }
         do { evInterface = try await api.evInterface() } catch { record("evInterface", error) }
         do { health = try await api.health() } catch { record("health", error) }
@@ -273,6 +291,7 @@ final class AppEnvironment {
             activeSessionAuthDescription = nil
             activeSessionStartTime = nil
             cachedChargingRfidTokens = nil
+            lastMeterEnergySessionWh = nil
             return
         }
 
