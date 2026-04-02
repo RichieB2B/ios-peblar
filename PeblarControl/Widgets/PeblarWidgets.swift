@@ -147,7 +147,7 @@ private struct MediumWidgetView: View {
     var body: some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 6) {
-                Label("EV Status", systemImage: "ev.plug.ac.type.1.fill")
+                Label("EV Status", systemImage: "ev.plug.ac.type.2.fill")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
 

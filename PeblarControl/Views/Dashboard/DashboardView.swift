@@ -216,7 +216,7 @@ private struct EVStatusCard: View {
                     EVInterfaceView()
                 } label: {
                     VStack(alignment: .leading, spacing: 6) {
-                        Label("EV Status", systemImage: "ev.plug.ac.type.1.fill")
+                        Label("EV Status", systemImage: "ev.plug.ac.type.2.fill")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
 

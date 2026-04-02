@@ -53,7 +53,7 @@ struct ControlView: View {
                     Label("Smart Charging", systemImage: "sun.and.horizon.fill")
                 }
                 NavigationLink { EVControlView() } label: {
-                    Label("EV Interface Control", systemImage: "ev.plug.ac.type.1.fill")
+                    Label("EV Interface Control", systemImage: "ev.plug.ac.type.2.fill")
                 }
             }
             Section("Live Monitoring") {
