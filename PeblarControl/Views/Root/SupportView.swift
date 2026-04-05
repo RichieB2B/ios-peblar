@@ -7,9 +7,13 @@ private let supportEmailSubject = "Application logs"
 
 struct SupportView: View {
 
+    /// Invoked from the leading toolbar (e.g. switch to Dashboard tab, or dismiss a sheet).
+    let onBack: () -> Void
+
     @State private var userMessage = ""
     @State private var showMailComposer = false
     @State private var showMailUnavailableAlert = false
+    @FocusState private var isMessageFieldFocused: Bool
 
     var body: some View {
         Form {
@@ -22,6 +26,7 @@ struct SupportView: View {
             Section(String(localized: "Your message")) {
                 TextField(String(localized: "Optional details for support…"), text: $userMessage, axis: .vertical)
                     .lineLimit(4...12)
+                    .focused($isMessageFieldFocused)
             }
 
             Section {
@@ -37,6 +42,18 @@ struct SupportView: View {
             }
         }
         .navigationTitle(String(localized: "Support"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    isMessageFieldFocused = false
+                    onBack()
+                } label: {
+                    Image(systemName: "chevron.backward")
+                }
+                .accessibilityLabel(String(localized: "Back"))
+            }
+        }
         .sheet(isPresented: $showMailComposer) {
             MailComposeView(
                 recipients: [supportEmailAddress],
@@ -54,25 +71,10 @@ struct SupportView: View {
     private func composedEmailBody() -> String {
         let trimmed = userMessage.trimmingCharacters(in: .whitespacesAndNewlines)
         let logs = ApplicationLogStore.exportText()
-        let versionBlock = appVersionBlock()
         let separator = String(localized: "--- Application logs ---")
-        let middle = "\(versionBlock)\n\n\(separator)\n\n\(logs)"
         if trimmed.isEmpty {
-            return middle
+            return "\(separator)\n\n\(logs)"
         }
-        return "\(trimmed)\n\n\(middle)"
-    }
-
-    private func appVersionBlock() -> String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
-        return String(
-            format: String(
-                localized: "App version: %@ (build %@)",
-                comment: "Support email body between user message and logs; arguments are marketing version and build number"
-            ),
-            version,
-            build
-        )
+        return "\(trimmed)\n\n\(separator)\n\n\(logs)"
     }
 }

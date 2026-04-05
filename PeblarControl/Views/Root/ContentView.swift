@@ -13,18 +13,27 @@ struct ContentView: View {
     }
 }
 
+private enum MainTab: Hashable {
+    case dashboard
+    case control
+    case settings
+    case support
+}
+
 struct MainTabView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @State private var selectedTab: MainTab = .dashboard
 
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             NavigationStack {
                 DashboardView()
             }
             .tabItem {
                 Label("Dashboard", systemImage: "gauge.with.dots.needle.bottom.50percent")
             }
+            .tag(MainTab.dashboard)
 
             NavigationStack {
                 ControlView()
@@ -32,6 +41,7 @@ struct MainTabView: View {
             .tabItem {
                 Label("Control", systemImage: "bolt.fill")
             }
+            .tag(MainTab.control)
 
             NavigationStack {
                 SettingsView()
@@ -39,13 +49,15 @@ struct MainTabView: View {
             .tabItem {
                 Label("Settings", systemImage: "gearshape.fill")
             }
+            .tag(MainTab.settings)
 
             NavigationStack {
-                SupportView()
+                SupportView(onBack: { selectedTab = .dashboard })
             }
             .tabItem {
                 Label("Support", systemImage: "envelope.open.fill")
             }
+            .tag(MainTab.support)
         }
     }
 }

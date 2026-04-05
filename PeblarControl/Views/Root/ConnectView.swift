@@ -107,7 +107,7 @@ struct ConnectView: View {
             }
             .sheet(isPresented: $showSupportSheet) {
                 NavigationStack {
-                    SupportView()
+                    SupportView(onBack: { showSupportSheet = false })
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
                                 Button(String(localized: "Done")) {
