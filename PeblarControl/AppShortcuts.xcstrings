@@ -1,0 +1,67 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Set ${applicationName} charging mode" : {
+      "comment" : "Siri shortcut phrases for SetSmartChargingModeIntent",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} Lademodus einstellen",
+              "${applicationName} auf ${mode} einstellen",
+              "${applicationName} Laden auf ${mode} ändern",
+              "${applicationName} auf ${mode} ändern"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Set ${applicationName} charging mode",
+              "Set ${applicationName} to ${mode}",
+              "Change ${applicationName} charging to ${mode}",
+              "Change ${applicationName} to ${mode}"
+            ]
+          }
+        },
+        "es" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Establecer modo de carga de ${applicationName}",
+              "Poner ${applicationName} en modo ${mode}",
+              "Cambiar la carga de ${applicationName} a ${mode}",
+              "Cambiar ${applicationName} a ${mode}"
+            ]
+          }
+        },
+        "fr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Définir le mode de charge ${applicationName}",
+              "Définir ${applicationName} sur ${mode}",
+              "Changer la charge ${applicationName} en ${mode}",
+              "Changer ${applicationName} en ${mode}"
+            ]
+          }
+        },
+        "nl" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Stel ${applicationName} laadmodus in",
+              "Stel ${applicationName} in op ${mode}",
+              "Wijzig ${applicationName} opladen naar ${mode}",
+              "Wijzig ${applicationName} naar ${mode}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
