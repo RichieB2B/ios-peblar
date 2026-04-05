@@ -102,7 +102,15 @@ final class PeblarAPIClient {
             switch http.statusCode {
             case 200...299: return data
             case 401: throw PeblarError.authenticationFailed
-            default: throw PeblarError.httpError(http.statusCode)
+            default:
+                PeblarFeedbackReporter.reportHTTPError(
+                    method: request.httpMethod ?? "?",
+                    endpoint: request.url?.path ?? "?",
+                    statusCode: http.statusCode,
+                    requestBody: request.httpBody,
+                    responseBody: data
+                )
+                throw PeblarError.httpError(http.statusCode)
             }
         } catch let err as PeblarError {
             throw err
