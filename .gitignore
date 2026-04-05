@@ -12,6 +12,7 @@ PeblarControl.xcodeproj/project.xcworkspace/contents.xcworkspacedata
 PeblarControl.xcodeproj/project.xcworkspace/xcuserdata/
 xcuserdata/
 DerivedData/
+.derivedData/
 *.xccheckout
 *.moved-aside
 *.pbxuser
