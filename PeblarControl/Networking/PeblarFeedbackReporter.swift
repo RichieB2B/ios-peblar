@@ -1,5 +1,6 @@
 import MetricKit
 import OSLog
+import PeblarCore
 
 /// Logs API failures to MetricKit diagnostic handles so they are automatically
 /// included in the payload delivered to App Store Connect when a TestFlight user
@@ -18,6 +19,8 @@ enum PeblarFeedbackReporter {
         let snippet = String(data: rawData, encoding: .utf8)
             .map { String($0.prefix(500)) }
             ?? "<non-UTF8 data, \(rawData.count) bytes>"
+        let message =
+            "Decoding failed at \(endpoint): \(error.localizedDescription)\nRaw response: \(snippet)"
         os_log(
             .error,
             log: decodingLog,
@@ -26,6 +29,7 @@ enum PeblarFeedbackReporter {
             error.localizedDescription,
             snippet
         )
+        ApplicationLogStore.append(category: "decoding", message)
     }
 
     /// Call this whenever the charger returns a non-2xx HTTP status (excluding 401, which is
@@ -50,6 +54,8 @@ enum PeblarFeedbackReporter {
         let resSnippet = String(data: responseBody, encoding: .utf8)
             .map { String($0.prefix(500)) }
             ?? "<non-UTF8, \(responseBody.count) bytes>"
+        let message =
+            "HTTP \(method) \(endpoint) → \(statusCode)\nRequest: \(reqSnippet)\nResponse: \(resSnippet)"
         os_log(
             .error,
             log: httpLog,
@@ -60,5 +66,6 @@ enum PeblarFeedbackReporter {
             reqSnippet,
             resSnippet
         )
+        ApplicationLogStore.append(category: "http", message)
     }
 }

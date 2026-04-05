@@ -39,6 +39,13 @@ struct MainTabView: View {
             .tabItem {
                 Label("Settings", systemImage: "gearshape.fill")
             }
+
+            NavigationStack {
+                SupportView()
+            }
+            .tabItem {
+                Label("Support", systemImage: "envelope.open.fill")
+            }
         }
     }
 }

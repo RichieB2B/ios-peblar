@@ -8,6 +8,7 @@ struct ConnectView: View {
     @State private var host = ""
     @State private var password = ""
     @State private var showScanSheet = false
+    @State private var showSupportSheet = false
     @StateObject private var discovery = ChargerDiscovery()
 
     private enum Field {
@@ -82,6 +83,18 @@ struct ConnectView: View {
                     } footer: {
                         Text("Explore the app with simulated charger data — no real charger needed.")
                     }
+
+                    Section {
+                        Button {
+                            focusedField = nil
+                            showSupportSheet = true
+                        } label: {
+                            Label("Support", systemImage: "envelope.open.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                    } footer: {
+                        Text("Email application logs and an optional message to the developer.")
+                    }
                 }
             }
             .navigationTitle("")
@@ -90,6 +103,18 @@ struct ConnectView: View {
                 ScanView(discovery: discovery) { charger in
                     host = charger.primaryAddress
                     showScanSheet = false
+                }
+            }
+            .sheet(isPresented: $showSupportSheet) {
+                NavigationStack {
+                    SupportView()
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(String(localized: "Done")) {
+                                    showSupportSheet = false
+                                }
+                            }
+                        }
                 }
             }
         }

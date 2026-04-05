@@ -1,3 +1,4 @@
+import PeblarCore
 import SwiftUI
 import UIKit
 
@@ -9,6 +10,7 @@ struct PeblarControlApp: App {
 
     init() {
         WidgetBackgroundRefresh.register()
+        ApplicationLogStore.recordSessionStart()
     }
 
     var body: some Scene {

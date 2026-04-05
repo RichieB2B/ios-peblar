@@ -1,4 +1,5 @@
 import Foundation
+import PeblarCore
 import SwiftUI
 
 /// User-visible strings and debug logging for charger/API errors.
@@ -12,8 +13,10 @@ enum PeblarErrorPresentation {
     }
 
     static func log(_ error: Error, context: String) {
+        let line = "\(context): \(String(reflecting: error))"
+        ApplicationLogStore.append(category: "ui", line)
         #if DEBUG
-        print("[PeblarControl] \(context): \(String(reflecting: error))")
+        print("[PeblarControl] \(line)")
         #endif
     }
 }
