@@ -59,7 +59,7 @@ final class PeblarAPIClient {
 
     private func get<T: Decodable>(path: String) async throws -> T {
         let data = try await request(path: path, method: "GET", body: nil as Data?)
-        return try decode(data)
+        return try decode(data, path: path)
     }
 
     @discardableResult
@@ -113,10 +113,11 @@ final class PeblarAPIClient {
         }
     }
 
-    private func decode<T: Decodable>(_ data: Data) throws -> T {
+    private func decode<T: Decodable>(_ data: Data, path: String) throws -> T {
         do {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
+            PeblarFeedbackReporter.reportDecodingFailure(endpoint: path, rawData: data, error: error)
             throw PeblarError.decodingFailed(error.localizedDescription)
         }
     }

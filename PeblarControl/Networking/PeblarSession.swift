@@ -134,14 +134,14 @@ final class PeblarSession {
            noSessions {
             return PeblarMeterHistory(sessions: [], corrupted: nil, corruptedSession: nil)
         }
-        return try decode(data)
+        return try decode(data, path: "statistics/meterhistory")
     }
 
     // MARK: - Request Primitives
 
     private func get<T: Decodable>(path: String) async throws -> T {
         let data = try await request(path: path, method: "GET", body: nil as Data?)
-        return try decode(data)
+        return try decode(data, path: path)
     }
 
     @discardableResult
@@ -168,7 +168,7 @@ final class PeblarSession {
     private func patch<T: Decodable, B: Encodable>(path: String, body: B) async throws -> T {
         let data = try JSONEncoder().encode(body)
         let responseData = try await request(path: path, method: "PATCH", body: data)
-        return try decode(responseData)
+        return try decode(responseData, path: path)
     }
 
     @discardableResult
@@ -235,10 +235,11 @@ final class PeblarSession {
         }
     }
 
-    private func decode<T: Decodable>(_ data: Data) throws -> T {
+    private func decode<T: Decodable>(_ data: Data, path: String) throws -> T {
         do {
             return try JSONDecoder().decode(T.self, from: data)
         } catch {
+            PeblarFeedbackReporter.reportDecodingFailure(endpoint: path, rawData: data, error: error)
             throw PeblarError.decodingFailed(error.localizedDescription)
         }
     }
