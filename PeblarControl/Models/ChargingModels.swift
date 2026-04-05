@@ -36,6 +36,7 @@ enum ChargeLimiter: String, Codable {
     case highTemperature = "High temperature"
     case householdPowerLimit = "Household power limit"
     case installationLimit = "Installation limit"
+    case internalPowerLimit = "Internal power limit"
     case localModbusApi = "Local Modbus API"
     case localRestApi = "Local REST API"
     case localScheduledCharging = "Local scheduled charging"
