@@ -15,6 +15,7 @@
 		D8E9F0A1B2C34D5E6F708192 /* PeblarConnectHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E9F0A1B2C34D5E6F708193 /* PeblarConnectHeaderView.swift */; };
 		B1C2D3E4F5A6478990ABCDEF0 /* PeblarErrorPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A6478990ABCDEF1 /* PeblarErrorPresentation.swift */; };
 		F7E8D9C0B1A243658190ABCD0 /* PeblarFeedbackReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E8D9C0B1A243658190ABCD1 /* PeblarFeedbackReporter.swift */; };
+		F7E8D9C0B1A243658190ABCD2 /* PeblarFeedbackReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E8D9C0B1A243658190ABCD1 /* PeblarFeedbackReporter.swift */; };
 		22D8A9FE68274BD1B6A74DD0 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A790E589CB434D9DA0326838 /* KeychainService.swift */; };
 		2569438400504B218921D894 /* RFIDTokensView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7658E86EDB4BB0976AE11B /* RFIDTokensView.swift */; };
 		27F1845C2ACE4BA7B336EB64 /* EVInterfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F619040D9C04922935096D9 /* EVInterfaceView.swift */; };
@@ -644,6 +645,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				509D334138DC41228DD60D54 /* PeblarWidgets.swift in Sources */,
+				F7E8D9C0B1A243658190ABCD2 /* PeblarFeedbackReporter.swift in Sources */,
 				DD7E98DA347741068169BD2F /* ChargerCredentials.swift in Sources */,
 				C7CC78180F834A76AC6CBEE8 /* ChargingModels.swift in Sources */,
 				2C6283D9AAEF49688C9585BC /* SystemModels.swift in Sources */,
