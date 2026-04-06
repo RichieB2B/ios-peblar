@@ -56,33 +56,21 @@ struct RESTAPIView: View {
 
                 if config.localRestApiAllowed {
                     Section("Control") {
-                        Button {
-                            Task { await setEnabled(true) }
-                        } label: {
-                            Label("Enable REST API", systemImage: "checkmark.circle.fill")
+                        Toggle(isOn: Binding(
+                            get: { config.localRestApiEnabled },
+                            set: { newValue in Task { await setEnabled(newValue) } }
+                        )) {
+                            Text("Enabled")
                         }
-                        .disabled(!config.localRestApiAllowed || config.localRestApiEnabled || isSaving)
+                        .disabled(isSaving)
 
-                        Button(role: .destructive) {
-                            Task { await setEnabled(false) }
-                        } label: {
-                            Label("Disable REST API", systemImage: "xmark.circle.fill")
+                        Toggle(isOn: Binding(
+                            get: { config.localRestApiAccessMode == .readWrite },
+                            set: { readWrite in Task { await setAccessMode(readWrite ? .readWrite : .readOnly) } }
+                        )) {
+                            Text("Read/Write access")
                         }
-                        .disabled(!config.localRestApiEnabled || isSaving)
-
-                        Button {
-                            Task { await setAccessMode(.readOnly) }
-                        } label: {
-                            Label("Set Read-only", systemImage: "lock.fill")
-                        }
-                        .disabled(config.localRestApiAccessMode == .readOnly || isSaving)
-
-                        Button {
-                            Task { await setAccessMode(.readWrite) }
-                        } label: {
-                            Label("Set Read/Write", systemImage: "lock.open.fill")
-                        }
-                        .disabled(config.localRestApiAccessMode == .readWrite || isSaving)
+                        .disabled(isSaving)
                     }
                 }
             } else if isLoading {

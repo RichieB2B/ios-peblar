@@ -26,33 +26,21 @@ struct ModbusView: View {
 
                 if config.modbusServerAllowed {
                     Section("Control") {
-                        Button {
-                            Task { await setEnabled(true) }
-                        } label: {
-                            Label("Enable Modbus API", systemImage: "checkmark.circle.fill")
+                        Toggle(isOn: Binding(
+                            get: { config.modbusServerEnabled },
+                            set: { newValue in Task { await setEnabled(newValue) } }
+                        )) {
+                            Text("Enabled")
                         }
-                        .disabled(config.modbusServerEnabled || isSaving)
+                        .disabled(isSaving)
 
-                        Button(role: .destructive) {
-                            Task { await setEnabled(false) }
-                        } label: {
-                            Label("Disable Modbus API", systemImage: "xmark.circle.fill")
+                        Toggle(isOn: Binding(
+                            get: { config.modbusServerAccessMode == .readWrite },
+                            set: { readWrite in Task { await setAccessMode(readWrite ? .readWrite : .readOnly) } }
+                        )) {
+                            Text("Read/Write access")
                         }
-                        .disabled(!config.modbusServerEnabled || isSaving)
-
-                        Button {
-                            Task { await setAccessMode(.readOnly) }
-                        } label: {
-                            Label("Set Read-only", systemImage: "lock.fill")
-                        }
-                        .disabled(config.modbusServerAccessMode == .readOnly || isSaving)
-
-                        Button {
-                            Task { await setAccessMode(.readWrite) }
-                        } label: {
-                            Label("Set Read/Write", systemImage: "lock.open.fill")
-                        }
-                        .disabled(config.modbusServerAccessMode == .readWrite || isSaving)
+                        .disabled(isSaving)
                     }
                 } else {
                     Section {
