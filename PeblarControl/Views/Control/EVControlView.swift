@@ -24,8 +24,8 @@ struct EVControlView: View {
             if let ev = appEnv.evInterface {
                 Section("Current EV Status") {
                     LabeledContent("CP State", value: ev.cpState.displayName)
-                    LabeledContent("Current limit", value: String(format: "%.1f A", Double(ev.chargeCurrentLimit) / 1000))
-                    LabeledContent("Actual limit", value: String(format: "%.1f A", Double(ev.chargeCurrentLimitActual) / 1000))
+                    LabeledContent("Current limit", value: "\(PeblarMeterNumberFormat.ampsString1(Double(ev.chargeCurrentLimit) / 1000)) A")
+                    LabeledContent("Actual limit", value: "\(PeblarMeterNumberFormat.ampsString1(Double(ev.chargeCurrentLimitActual) / 1000)) A")
                     LabeledContent("Limited by", value: ev.chargeCurrentLimitSource.rawValue)
                     LabeledContent("Single phase", value: ev.forceSinglePhase ? "Forced" : "Auto")
                 }
@@ -37,7 +37,7 @@ struct EVControlView: View {
                     HStack {
                         Text("Charge current limit")
                         Spacer()
-                        Text("\(chargeLimitAmps) A")
+                        Text("\(PeblarMeterNumberFormat.ampsString1(Double(chargeLimitAmps))) A")
                             .bold()
                             .foregroundStyle(.blue)
                             .monospacedDigit()
@@ -52,9 +52,9 @@ struct EVControlView: View {
                     ) {
                         Text("Charge limit")
                     } minimumValueLabel: {
-                        Text("\(minAmps)A").font(.caption2)
+                        Text("\(PeblarMeterNumberFormat.integerString(minAmps))A").font(.caption2)
                     } maximumValueLabel: {
-                        Text("\(maxAmps)A").font(.caption2)
+                        Text("\(PeblarMeterNumberFormat.integerString(maxAmps))A").font(.caption2)
                     }
                 }
                 .padding(.vertical, 4)

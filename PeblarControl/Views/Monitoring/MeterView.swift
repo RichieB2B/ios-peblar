@@ -17,28 +17,28 @@ struct MeterView: View {
                         }
                     }
                     Section("Energy") {
-                        LabeledContent("Session energy", value: String(format: "%.3f kWh", meter.energySessionKWh))
-                        LabeledContent("Total energy", value: String(format: "%.3f kWh", meter.energyTotalKWh))
+                        LabeledContent("Session energy", value: formatEnergyKWh(meter.energySessionKWh))
+                        LabeledContent("Total energy", value: formatEnergyKWh(meter.energyTotalKWh))
                     }
 
                     Section("Power") {
-                        LabeledContent("Total power", value: "\(meter.powerTotal) W")
-                        LabeledContent("Phase 1", value: "\(meter.powerPhase1) W")
-                        LabeledContent("Phase 2", value: "\(meter.powerPhase2) W")
-                        LabeledContent("Phase 3", value: "\(meter.powerPhase3) W")
+                        LabeledContent("Total power", value: formatWatts(meter.powerTotal))
+                        LabeledContent("Phase 1", value: formatWatts(meter.powerPhase1))
+                        LabeledContent("Phase 2", value: formatWatts(meter.powerPhase2))
+                        LabeledContent("Phase 3", value: formatWatts(meter.powerPhase3))
                     }
 
                     Section("Current") {
-                        LabeledContent("Total current", value: String(format: "%.3f A", meter.totalCurrentAmps))
-                        LabeledContent("Phase 1", value: String(format: "%.3f A", Double(meter.currentPhase1) / 1000))
-                        LabeledContent("Phase 2", value: String(format: "%.3f A", Double(meter.currentPhase2) / 1000))
-                        LabeledContent("Phase 3", value: String(format: "%.3f A", Double(meter.currentPhase3) / 1000))
+                        LabeledContent("Total current", value: formatAmps(meter.totalCurrentAmps))
+                        LabeledContent("Phase 1", value: formatAmps(Double(meter.currentPhase1) / 1000))
+                        LabeledContent("Phase 2", value: formatAmps(Double(meter.currentPhase2) / 1000))
+                        LabeledContent("Phase 3", value: formatAmps(Double(meter.currentPhase3) / 1000))
                     }
 
                     Section("Voltage") {
-                        LabeledContent("Phase 1", value: "\(meter.voltagePhase1 ?? 0) V")
-                        LabeledContent("Phase 2", value: "\(meter.voltagePhase2 ?? 0) V")
-                        LabeledContent("Phase 3", value: "\(meter.voltagePhase3 ?? 0) V")
+                        LabeledContent("Phase 1", value: formatVolts(meter.voltagePhase1 ?? 0))
+                        LabeledContent("Phase 2", value: formatVolts(meter.voltagePhase2 ?? 0))
+                        LabeledContent("Phase 3", value: formatVolts(meter.voltagePhase3 ?? 0))
                     }
                 }
             } else if let err = loadError {
@@ -80,6 +80,22 @@ struct MeterView: View {
         .onDisappear {
             appEnv.endDashboardAutoRefreshPause()
         }
+    }
+
+    private func formatEnergyKWh(_ kWh: Double) -> String {
+        "\(PeblarMeterNumberFormat.kWhString3(kWh)) kWh"
+    }
+
+    private func formatWatts(_ watts: Int) -> String {
+        "\(PeblarMeterNumberFormat.wattsString(watts)) W"
+    }
+
+    private func formatAmps(_ amps: Double) -> String {
+        "\(PeblarMeterNumberFormat.ampsString3(amps)) A"
+    }
+
+    private func formatVolts(_ volts: Int) -> String {
+        "\(PeblarMeterNumberFormat.voltsString(volts)) V"
     }
 
     private func load() async {

@@ -53,7 +53,7 @@ enum MeterHistoryAnalytics {
     }
 
     static func formatKWh(fromMWh mWh: Int) -> String {
-        String(format: "%.3f", Double(mWh) / 1_000_000.0)
+        PeblarModelsKWhFormat.kWhString3(Double(mWh) / 1_000_000.0)
     }
 
     static func authLabel(token: String?, descriptions: [String: String]) -> String {

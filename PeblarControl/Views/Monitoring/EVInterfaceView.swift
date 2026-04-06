@@ -18,8 +18,8 @@ struct EVInterfaceView: View {
                 }
 
                 Section("Charge Current") {
-                    LabeledContent("Limit (configured)", value: String(format: "%.3f A", Double(ev.chargeCurrentLimit) / 1000))
-                    LabeledContent("Limit (actual)", value: String(format: "%.3f A", Double(ev.chargeCurrentLimitActual) / 1000))
+                    LabeledContent("Limit (configured)", value: "\(PeblarMeterNumberFormat.ampsString3(Double(ev.chargeCurrentLimit) / 1000)) A")
+                    LabeledContent("Limit (actual)", value: "\(PeblarMeterNumberFormat.ampsString3(Double(ev.chargeCurrentLimitActual) / 1000)) A")
                     LabeledContent("Limited by", value: ev.chargeCurrentLimitSource.rawValue)
                 }
 

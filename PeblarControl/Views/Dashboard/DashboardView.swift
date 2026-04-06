@@ -232,7 +232,9 @@ private struct EVStatusCard: View {
                                 .font(.title3.bold())
                                 .foregroundStyle(statusColor(for: ev.cpState))
 
-                            Text("Limit: \(String(format: "%.1f", Double(ev.chargeCurrentLimit) / 1000)) A  |  Actual: \(String(format: "%.1f", Double(ev.chargeCurrentLimitActual) / 1000)) A")
+                            Text(
+                                "Limit: \(PeblarMeterNumberFormat.ampsString1(Double(ev.chargeCurrentLimit) / 1000)) A  |  Actual: \(PeblarMeterNumberFormat.ampsString1(Double(ev.chargeCurrentLimitActual) / 1000)) A"
+                            )
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
 
@@ -364,19 +366,19 @@ private struct MeterSummaryCard: View {
                 if let meter = appEnv.meter {
                     HStack(spacing: 0) {
                         MetricItem(
-                            value: "\(meter.powerTotal)",
+                            value: PeblarMeterNumberFormat.wattsString(meter.powerTotal),
                             unit: "W",
                             label: "Total Power"
                         )
                         Divider().frame(height: 44)
                         MetricItem(
-                            value: String(format: "%.2f", meter.energySessionKWh),
+                            value: PeblarMeterNumberFormat.kWhString2(meter.energySessionKWh),
                             unit: "kWh",
                             label: "Session"
                         )
                         Divider().frame(height: 44)
                         MetricItem(
-                            value: String(format: "%.2f", meter.totalCurrentAmps),
+                            value: PeblarMeterNumberFormat.ampsString2(meter.totalCurrentAmps),
                             unit: "A",
                             label: "Current"
                         )
@@ -426,8 +428,10 @@ private struct PhaseLabel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(phase).font(.caption.bold()).foregroundStyle(.secondary)
-            Text("\(power) W").font(.caption.monospacedDigit())
-            Text(String(format: "%.1f A", Double(current) / 1000)).font(.caption2).foregroundStyle(.secondary)
+            Text("\(PeblarMeterNumberFormat.wattsString(power)) W").font(.caption.monospacedDigit())
+            Text("\(PeblarMeterNumberFormat.ampsString1(Double(current) / 1000)) A")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
         }
     }
 }

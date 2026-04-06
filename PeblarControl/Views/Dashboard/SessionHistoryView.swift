@@ -85,11 +85,11 @@ struct SessionHistoryView: View {
                 Section {
                     let total = MeterHistoryAnalytics.totalEnergyMWh(history)
                     LabeledContent("Total energy (span)") {
-                        Text("\(MeterHistoryAnalytics.formatKWh(fromMWh: total)) kWh")
+                        Text("\(PeblarMeterNumberFormat.kWhString3(Double(total) / 1_000_000.0)) kWh")
                             .monospacedDigit()
                     }
                     LabeledContent("Sessions") {
-                        Text("\(history.sessions.count)")
+                        Text(PeblarMeterNumberFormat.integerString(history.sessions.count))
                             .monospacedDigit()
                     }
                 } header: {
@@ -111,11 +111,11 @@ struct SessionHistoryView: View {
                                 Text(MeterHistoryAnalytics.authLabel(token: row.authToken, descriptions: tokenDescriptions))
                                     .font(.subheadline.weight(.medium))
                                 HStack {
-                                    Text("\(row.sessionCount) session\(row.sessionCount == 1 ? "" : "s")")
+                                    Text("\(PeblarMeterNumberFormat.integerString(row.sessionCount)) session\(row.sessionCount == 1 ? "" : "s")")
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                     Spacer()
-                                    Text("\(MeterHistoryAnalytics.formatKWh(fromMWh: row.totalEnergyMWh)) kWh")
+                                    Text("\(PeblarMeterNumberFormat.kWhString3(Double(row.totalEnergyMWh) / 1_000_000.0)) kWh")
                                         .font(.caption.monospacedDigit())
                                         .foregroundStyle(.secondary)
                                 }
@@ -152,7 +152,7 @@ struct SessionHistoryView: View {
                     .font(.subheadline.weight(.medium))
                 Spacer()
                 if let mWh = MeterHistoryAnalytics.sessionEnergyMWh(session) {
-                    Text("\(MeterHistoryAnalytics.formatKWh(fromMWh: mWh)) kWh")
+                    Text("\(PeblarMeterNumberFormat.kWhString3(Double(mWh) / 1_000_000.0)) kWh")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 } else {

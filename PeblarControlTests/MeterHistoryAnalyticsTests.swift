@@ -81,8 +81,14 @@ final class MeterHistoryAnalyticsTests: XCTestCase {
     }
 
     func testFormatKWh() {
-        XCTAssertEqual(MeterHistoryAnalytics.formatKWh(fromMWh: 1_000_000), "1.000")
-        XCTAssertEqual(MeterHistoryAnalytics.formatKWh(fromMWh: 500_000), "0.500")
+        XCTAssertEqual(
+            MeterHistoryAnalytics.formatKWh(fromMWh: 1_000_000),
+            PeblarModelsKWhFormat.kWhString3(1.0)
+        )
+        XCTAssertEqual(
+            MeterHistoryAnalytics.formatKWh(fromMWh: 500_000),
+            PeblarModelsKWhFormat.kWhString3(0.5)
+        )
     }
 
     func testIsCorruptedSession() {
