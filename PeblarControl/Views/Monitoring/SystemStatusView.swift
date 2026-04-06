@@ -7,8 +7,15 @@ struct SystemStatusView: View {
 
     private var uptimeString: String {
         guard let uptime = appEnv.system?.uptime else { return "–" }
-        let h = uptime / 3600, m = (uptime % 3600) / 60, s = uptime % 60
-        return String(format: "%02d:%02d:%02d", h, m, s)
+        let d = uptime / 86_400
+        let h = (uptime % 86_400) / 3600
+        let m = (uptime % 3600) / 60
+        let s = uptime % 60
+        let hms = String(format: "%02d:%02d:%02d", h, m, s)
+        if d > 0 {
+            return "\(d)d \(hms)"
+        }
+        return hms
     }
 
     var body: some View {
