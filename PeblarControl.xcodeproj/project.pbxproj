@@ -726,7 +726,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 37;
+				CURRENT_PROJECT_VERSION = 38;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				EXTENSION_SAFE_API_ONLY = YES;
 				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;
@@ -811,7 +811,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 37;
+				CURRENT_PROJECT_VERSION = 38;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				INFOPLIST_FILE = PeblarControl/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -834,7 +834,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControlDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 37;
+				CURRENT_PROJECT_VERSION = 38;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				INFOPLIST_FILE = PeblarControl/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -857,7 +857,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 37;
+				CURRENT_PROJECT_VERSION = 38;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				EXTENSION_SAFE_API_ONLY = YES;
 				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;

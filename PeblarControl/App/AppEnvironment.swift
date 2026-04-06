@@ -186,7 +186,7 @@ final class AppEnvironment {
         health = PeblarHealth(accessMode: .readWrite, apiVersion: "1.0")
 
         userConfig = PeblarUserConfiguration(
-            bopFallbackCurrent: 6, bopHomeWizardAddress: "",
+            bopFallbackCurrent: 6000, bopHomeWizardAddress: "",
             bopSource: "None", connectedPhases: 3,
             currentControlBopEnabled: false, currentControlBopFuseRating: 25,
             currentControlFixedChargeCurrentLimit: 16,

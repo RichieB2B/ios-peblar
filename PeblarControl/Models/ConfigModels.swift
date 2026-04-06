@@ -46,6 +46,7 @@ enum LedIntensityMode: String, Codable {
 // MARK: - User Configuration (GET /api/v1/config/user)
 
 public struct PeblarUserConfiguration: Codable {
+    /// Milliamperes from `BopFallbackCurrent`.
     let bopFallbackCurrent: Int
     let bopHomeWizardAddress: String
     let bopSource: String
