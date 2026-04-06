@@ -154,6 +154,13 @@ struct DashboardView: View {
                 }
             }
         }
+        .task(id: appEnv.currentHost + "-connector") {
+            guard appEnv.isConnected, !appEnv.isDemoMode, !appEnv.currentHost.isEmpty else { return }
+            let host = appEnv.currentHost
+            for await event in PeblarConnectorWebSocket.events(host: host) {
+                await MainActor.run { appEnv.applyConnectorEvent(event) }
+            }
+        }
     }
 
     /// Mirrors `NetworkView` / WebSocket: `true` when latest `/network/status` for Ethernet is `EConnected`.

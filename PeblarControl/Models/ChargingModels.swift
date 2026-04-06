@@ -147,6 +147,41 @@ public struct PeblarMeter: Codable {
     var energyTotalKWh: Double { Double(energyTotal) / 1000.0 }
 }
 
+// MARK: - Connector status (WebSocket /api/v1/ws, topic /session/status/connector/1)
+
+/// Top-level WebSocket message for the `/session/status/connector/1` topic.
+public struct ConnectorStatusEvent: Decodable {
+    public let topic: String
+    public let type: String
+    public let data: ConnectorStatusEventData
+}
+
+public struct ConnectorStatusEventData: Decodable {
+    public let meterData: ConnectorStatusMeterData?
+    public let state: String
+
+    enum CodingKeys: String, CodingKey {
+        case meterData
+        case state
+    }
+}
+
+/// Real-time meter readings from the connector WebSocket event.
+public struct ConnectorStatusMeterData: Decodable {
+    /// Per-phase instantaneous power in W; index 0 = L1, 1 = L2, 2 = L3.
+    public let instantaneousPower: [Int]
+    /// Session energy in Wh.
+    public let sessionEnergy: Int
+    /// Lifetime total energy in Wh.
+    public let totalEnergy: Int
+
+    enum CodingKeys: String, CodingKey {
+        case instantaneousPower
+        case sessionEnergy
+        case totalEnergy
+    }
+}
+
 // MARK: - Meter History (GET /api/v1/statistics/meterhistory)
 
 public struct PeblarMeterHistory: Codable {

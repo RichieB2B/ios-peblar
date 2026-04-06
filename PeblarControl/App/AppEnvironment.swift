@@ -343,6 +343,34 @@ final class AppEnvironment {
         }
     }
 
+    /// Merges real-time power/energy from the connector WebSocket event into `meter`,
+    /// preserving current and voltage values from the last polled response.
+    func applyConnectorEvent(_ event: ConnectorStatusEvent) {
+        guard event.type == "event", let md = event.data.meterData else { return }
+        let p1 = md.instantaneousPower.count > 0 ? md.instantaneousPower[0] : 0
+        let p2 = md.instantaneousPower.count > 1 ? md.instantaneousPower[1] : 0
+        let p3 = md.instantaneousPower.count > 2 ? md.instantaneousPower[2] : 0
+        let existing = meter
+        meter = PeblarMeter(
+            currentPhase1: existing?.currentPhase1 ?? 0,
+            currentPhase2: existing?.currentPhase2 ?? 0,
+            currentPhase3: existing?.currentPhase3 ?? 0,
+            energySession: md.sessionEnergy,
+            energyTotal: md.totalEnergy,
+            powerPhase1: p1,
+            powerPhase2: p2,
+            powerPhase3: p3,
+            powerTotal: p1 + p2 + p3,
+            voltagePhase1: existing?.voltagePhase1,
+            voltagePhase2: existing?.voltagePhase2,
+            voltagePhase3: existing?.voltagePhase3
+        )
+        ApplicationLogStore.append(
+            category: "connector-ws",
+            "power \(p1+p2+p3) W  session \(md.sessionEnergy) Wh  state \(event.data.state)"
+        )
+    }
+
     func refreshUserConfig() async {
         if isDemoMode { return }
         guard let session else { return }

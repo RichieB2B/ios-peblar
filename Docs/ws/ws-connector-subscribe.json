@@ -1,0 +1,4 @@
+{
+  "action": "subscribe",
+  "topic": "/session/status/connector/1"
+}

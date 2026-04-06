@@ -1,0 +1,19 @@
+{
+	"data" : 
+	{
+		"meterData" : 
+		{
+			"instantaneousPower" : 
+			[
+				3688,
+				3647,
+				3704
+			],
+			"sessionEnergy" : 19098,
+			"totalEnergy" : 2661923
+		},
+		"state" : "charging"
+	},
+	"topic" : "/session/status/connector/1",
+	"type" : "event"
+}
