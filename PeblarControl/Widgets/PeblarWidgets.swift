@@ -117,9 +117,9 @@ private struct SmallWidgetView: View {
                 Spacer()
 
                 if let m = entry.meter {
-                    Text("\(m.powerTotal) W")
+                    Text("\(PeblarMeterNumberFormat.wattsString(m.powerTotal)) W")
                         .font(.title2.monospacedDigit().bold())
-                    Text(String(format: "%.2f kWh", m.energySessionKWh))
+                    Text("\(PeblarMeterNumberFormat.kWhString2(m.energySessionKWh)) kWh")
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -163,7 +163,7 @@ private struct MediumWidgetView: View {
                         .lineLimit(1)
 
                     if let ev = entry.evInterface {
-                        Text(String(format: "Limit %.0f A", Double(ev.chargeCurrentLimit) / 1000))
+                        Text("Limit \(PeblarMeterNumberFormat.ampsString1(Double(ev.chargeCurrentLimit) / 1000)) A")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -188,9 +188,9 @@ private struct MediumWidgetView: View {
 
             if let m = entry.meter {
                 VStack(alignment: .leading, spacing: 10) {
-                    MiniMetric(label: "Power",   value: "\(m.powerTotal) W")
-                    MiniMetric(label: "Session", value: String(format: "%.2f kWh", m.energySessionKWh))
-                    MiniMetric(label: "Current", value: String(format: "%.1f A", m.totalCurrentAmps))
+                    MiniMetric(label: "Power", value: "\(PeblarMeterNumberFormat.wattsString(m.powerTotal)) W")
+                    MiniMetric(label: "Session", value: "\(PeblarMeterNumberFormat.kWhString2(m.energySessionKWh)) kWh")
+                    MiniMetric(label: "Current", value: "\(PeblarMeterNumberFormat.ampsString1(m.totalCurrentAmps)) A")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else if entry.errorMessage == nil {
@@ -240,7 +240,7 @@ private struct LargeWidgetView: View {
                             .font(.title2.bold())
                             .foregroundStyle(stateColor)
                         if let ev = entry.evInterface {
-                            Text("Limit \(String(format: "%.0f", Double(ev.chargeCurrentLimit) / 1000)) A  ·  \(ev.chargeCurrentLimitSource.rawValue)")
+                            Text("Limit \(PeblarMeterNumberFormat.ampsString1(Double(ev.chargeCurrentLimit) / 1000)) A  ·  \(ev.chargeCurrentLimitSource.rawValue)")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -255,9 +255,9 @@ private struct LargeWidgetView: View {
 
                 if let m = entry.meter {
                     HStack(spacing: 0) {
-                        WideMetric(value: "\(m.powerTotal)", unit: "W", label: "Power")
-                        WideMetric(value: String(format: "%.2f", m.energySessionKWh), unit: "kWh", label: "Session")
-                        WideMetric(value: String(format: "%.1f", m.totalCurrentAmps), unit: "A", label: "Current")
+                        WideMetric(value: PeblarMeterNumberFormat.wattsString(m.powerTotal), unit: "W", label: "Power")
+                        WideMetric(value: PeblarMeterNumberFormat.kWhString2(m.energySessionKWh), unit: "kWh", label: "Session")
+                        WideMetric(value: PeblarMeterNumberFormat.ampsString1(m.totalCurrentAmps), unit: "A", label: "Current")
                     }
 
                     Divider()
@@ -322,8 +322,8 @@ private struct PhaseCol: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(phase).font(.caption2.bold()).foregroundStyle(.secondary)
-            Text("\(power) W").font(.caption.monospacedDigit())
-            Text(String(format: "%.1f A", Double(current) / 1000)).font(.caption2).foregroundStyle(.secondary)
+            Text("\(PeblarMeterNumberFormat.wattsString(power)) W").font(.caption.monospacedDigit())
+            Text("\(PeblarMeterNumberFormat.ampsString1(Double(current) / 1000)) A").font(.caption2).foregroundStyle(.secondary)
         }
     }
 }
