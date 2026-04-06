@@ -4,6 +4,7 @@ struct SystemStatusView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
     @State private var loadError: String?
+    @State private var networkStatusLive: [String: NetworkStatusEventData] = [:]
 
     private var uptimeString: String {
         guard let uptime = appEnv.system?.uptime else { return "–" }
@@ -16,6 +17,14 @@ struct SystemStatusView: View {
             return "\(d)d \(hms)"
         }
         return hms
+    }
+
+    /// From WebSocket `/network/status`; `nil` until an Ethernet payload arrives.
+    private var ethernetConnectivityString: String {
+        guard let live = networkStatusLive[PeblarNetworkStatusInterface.ethernet.rawValue] else {
+            return "—"
+        }
+        return live.status == "EConnected" ? "Connected" : "Not connected"
     }
 
     var body: some View {
@@ -59,6 +68,7 @@ struct SystemStatusView: View {
 
                     Section("Connectivity") {
                         LabeledContent("Uptime", value: uptimeString)
+                        LabeledContent("Ethernet", value: ethernetConnectivityString)
                         LabeledContent("WLAN", value: system.wlanSignalStrength.map { "\($0) dBm" } ?? "Not connected")
                         LabeledContent("Cellular", value: system.cellularSignalStrength.map { "\($0) dBm" } ?? "Not connected")
                     }
@@ -84,6 +94,17 @@ struct SystemStatusView: View {
             }
         }
         .task { await load() }
+        .task(id: appEnv.currentHost) {
+            networkStatusLive = [:]
+            guard appEnv.isConnected, !appEnv.isDemoMode, !appEnv.currentHost.isEmpty else { return }
+            let host = appEnv.currentHost
+            for await event in PeblarNetworkStatusWebSocket.events(host: host) {
+                guard event.type == "event" else { continue }
+                await MainActor.run {
+                    networkStatusLive[event.data.interface] = event.data
+                }
+            }
+        }
     }
 
     private func load() async {
