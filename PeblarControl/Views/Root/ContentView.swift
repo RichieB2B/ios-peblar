@@ -129,7 +129,7 @@ struct SettingsView: View {
 
             Section("Access Control") {
                 NavigationLink { RFIDTokensView() } label: {
-                    Label("RFID Tokens", systemImage: "person.badge.key.fill")
+                    Label("RFID Tags", systemImage: "person.badge.key.fill")
                 }
             }
 

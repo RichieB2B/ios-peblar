@@ -18,7 +18,7 @@ struct RFIDTokensView: View {
                         Image(systemName: "info.circle.fill")
                             .foregroundStyle(.blue)
                             .font(.body)
-                        Text("Access control is handled by OCPP. RFID tokens added here are only used to enrich session information.")
+                        Text("Access control is handled by OCPP. RFID tags added here are only used to enrich session information.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -28,9 +28,9 @@ struct RFIDTokensView: View {
 
             if tokens.isEmpty && !isLoading {
                 ContentUnavailableView(
-                    "No RFID Tokens",
+                    "No RFID Tags",
                     systemImage: "person.badge.key",
-                    description: Text("No tokens in the standalone authentication list.")
+                    description: Text("No tags in the standalone authentication list.")
                 )
                 .listRowBackground(Color.clear)
             } else {
@@ -61,7 +61,7 @@ struct RFIDTokensView: View {
                 }
             }
         }
-        .navigationTitle("RFID Tokens")
+        .navigationTitle("RFID Tags")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 HStack {
@@ -75,11 +75,11 @@ struct RFIDTokensView: View {
                 }
             }
         }
-        .alert("Delete RFID Token?", isPresented: $showDeleteConfirm, presenting: tokenToDelete) { token in
+        .alert("Delete RFID Tag?", isPresented: $showDeleteConfirm, presenting: tokenToDelete) { token in
             Button("Delete", role: .destructive) { Task { await delete(token: token) } }
             Button("Cancel", role: .cancel) {}
         } message: { token in
-            Text("Remove token \"\(token.rfidTokenDescription.isEmpty ? token.rfidTokenUid : token.rfidTokenDescription)\" from the standalone authentication list?")
+            Text("Remove tag \"\(token.rfidTokenDescription.isEmpty ? token.rfidTokenUid : token.rfidTokenDescription)\" from the standalone authentication list?")
         }
         .sheet(isPresented: $showAddSheet) {
             AddRFIDTokenView { uid, description in
@@ -140,11 +140,22 @@ struct AddRFIDTokenView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("RFID Token UID (e.g. 04:AB:CD:12:34)", text: $uid)
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .foregroundStyle(.orange)
+                            .font(.body)
+                        Text("RFID tags are written to NVRAM that has a limited number of write cycles. Adding many RFID tags might wear out the NVRAM and stop your charger from working. Use with caution.")
+                            .font(.subheadline)
+                    }
+                    .padding(.vertical, 2)
+                }
+
+                Section {
+                    TextField("RFID Tag UID (e.g. 04:AB:CD:12:34)", text: $uid)
                         .autocapitalization(.allCharacters)
                         .autocorrectionDisabled()
                 } header: {
-                    Text("Token UID")
+                    Text("Tag UID")
                 } footer: {
                     Text("The unique identifier printed on or transmitted by the RFID card/fob.")
                 }
@@ -155,7 +166,7 @@ struct AddRFIDTokenView: View {
                     Text("Description")
                 }
             }
-            .navigationTitle("Add RFID Token")
+            .navigationTitle("Add RFID Tag")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

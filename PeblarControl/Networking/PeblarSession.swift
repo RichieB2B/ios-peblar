@@ -93,7 +93,7 @@ final class PeblarSession {
         return tokenResponse.apiToken
     }
 
-    // MARK: - RFID Tokens
+    // MARK: - RFID Tags
 
     func rfidTokens() async throws -> [PeblarRfidToken] {
         let response: PeblarRfidTokenListResponse = try await get(path: "config/auth/standalonelist")
