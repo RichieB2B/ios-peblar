@@ -187,6 +187,8 @@ private struct EVStatusCard: View {
     @State private var lastNonZeroLimitAmps: Int?
     @State private var isUpdatingChargeToggle = false
     @State private var chargeToggleError: String?
+    /// In demo mode, after tapping the play control, mirror the live “Charge” affordance (green bolt + label).
+    @State private var demoShowsChargeAffordance = false
 
     private var sessionUptimeString: String? {
         guard let epoch = appEnv.activeSessionStartTime else { return nil }
@@ -271,12 +273,21 @@ private struct EVStatusCard: View {
 
                 if appEnv.isDemoMode {
                     VStack(spacing: 4) {
-                        Image(systemName: "play.circle.fill")
-                            .font(.system(size: 48))
-                            .foregroundStyle(.blue)
-                        Text("Demo")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                demoShowsChargeAffordance.toggle()
+                            }
+                        } label: {
+                            VStack(spacing: 4) {
+                                Image(systemName: demoShowsChargeAffordance ? "bolt.circle.fill" : "play.circle.fill")
+                                    .font(.system(size: 48))
+                                    .foregroundStyle(demoShowsChargeAffordance ? Color.green : Color.blue)
+                                Text(demoShowsChargeAffordance ? "Charge" : "Demo")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
                         Toggle("Demo", isOn: Binding(
                             get: { true },
                             set: { if !$0 { appEnv.exitDemoMode() } }
@@ -306,6 +317,9 @@ private struct EVStatusCard: View {
             if let new, new > 0 {
                 lastNonZeroLimitAmps = new / 1000
             }
+        }
+        .onChange(of: appEnv.isDemoMode) { _, isDemo in
+            if !isDemo { demoShowsChargeAffordance = false }
         }
         .alert("Could not update charging", isPresented: Binding(
             get: { chargeToggleError != nil },
