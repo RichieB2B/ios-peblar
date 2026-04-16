@@ -1,3 +1,4 @@
+import PeblarModels
 import SwiftUI
 
 struct UserConfigView: View {
@@ -5,8 +6,11 @@ struct UserConfigView: View {
     @Environment(AppEnvironment.self) private var appEnv
     @State private var chargeLimitAmps: Int = 16
     @State private var isSaving = false
+    @State private var isSavingSocketLock = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
+    @State private var socketLockError: String?
+    @State private var socketLockSuccess: String?
 
     var body: some View {
         Group {
@@ -61,6 +65,32 @@ struct UserConfigView: View {
                         Text("Allowed: \(config.userDefinedChargeLimitCurrentAllowed ? "Yes" : "No")")
                     }
 
+                    if config.userKeepSocketLocked != nil {
+                        Section {
+                            Toggle(
+                                "Keep socket locked",
+                                isOn: Binding(
+                                    get: { appEnv.userConfig?.userKeepSocketLocked ?? false },
+                                    set: { newValue in Task { await saveUserKeepSocketLocked(newValue) } }
+                                )
+                            )
+                            .disabled(isSavingSocketLock)
+
+                            if let err = socketLockError {
+                                Label(err, systemImage: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.red)
+                                    .font(.caption)
+                            }
+                            if let ok = socketLockSuccess {
+                                Label(ok, systemImage: "checkmark.circle.fill")
+                                    .foregroundStyle(.green)
+                                    .font(.caption)
+                            }
+                        } footer: {
+                            Text("When enabled, the cable lock stays engaged after charging ends (hardware permitting).")
+                        }
+                    }
+
                     Section("BOP (Balance of Power)") {
                         LabeledContent("Source", value: config.bopSource)
                         LabeledContent("HomeWizard address", value: config.bopHomeWizardAddress.isEmpty ? "–" : config.bopHomeWizardAddress)
@@ -112,7 +142,9 @@ struct UserConfigView: View {
                     }
 
                     Section("Security & Access") {
-                        LabeledContent("Keep socket locked", value: config.userKeepSocketLocked ? "Yes" : "No")
+                        if config.userKeepSocketLocked == nil {
+                            LabeledContent("Keep socket locked", value: "—")
+                        }
                         LabeledContent("Charge without auth", value: config.sessionManagerChargeWithoutAuth ? "Yes" : "No")
                         LabeledContent("Smart charging allowed", value: config.localSmartChargingAllowed ? "Yes" : "No")
                     }
@@ -186,5 +218,30 @@ struct UserConfigView: View {
             errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
         isSaving = false
+    }
+
+    private func saveUserKeepSocketLocked(_ locked: Bool) async {
+        guard appEnv.userConfig?.userKeepSocketLocked != nil else { return }
+        if appEnv.isDemoMode {
+            if let cfg = appEnv.userConfig {
+                appEnv.userConfig = cfg.withUserKeepSocketLocked(locked)
+            }
+            socketLockError = nil
+            socketLockSuccess = locked ? "Socket will stay locked after charging." : "Socket will unlock after charging."
+            return
+        }
+        guard let session = appEnv.session else { return }
+        isSavingSocketLock = true
+        socketLockError = nil
+        socketLockSuccess = nil
+        defer { isSavingSocketLock = false }
+        do {
+            _ = try await session.patchUserConfiguration(PeblarUserKeepSocketLockedRequest(userKeepSocketLocked: locked))
+            await appEnv.refreshUserConfig()
+            socketLockSuccess = locked ? "Keep socket locked is on." : "Keep socket locked is off."
+        } catch {
+            PeblarErrorPresentation.log(error, context: "UserConfigView.saveUserKeepSocketLocked")
+            socketLockError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
     }
 }

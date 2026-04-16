@@ -1,4 +1,5 @@
 import Combine
+import PeblarModels
 import SwiftUI
 
 struct DashboardView: View {
@@ -186,7 +187,7 @@ private struct EVStatusCard: View {
     /// Last configured limit in whole amps when the API reported a positive `ChargeCurrentLimit` (mA).
     @State private var lastNonZeroLimitAmps: Int?
     @State private var isUpdatingChargeToggle = false
-    @State private var isUnlockingSocket = false
+    @State private var isUpdatingSocketLock = false
     @State private var chargeToggleError: String?
     @State private var lockToggleError: String?
     /// In demo mode, after tapping the play control, mirror the live “Charge” affordance (green bolt + label).
@@ -220,14 +221,20 @@ private struct EVStatusCard: View {
         )
     }
 
-    private var lockToggleVisible: Bool { appEnv.evInterface?.lockState != nil }
+    private var lockToggleVisible: Bool {
+        appEnv.userConfig?.userKeepSocketLocked != nil || appEnv.evInterface?.lockState != nil
+    }
 
     private var lockToggleBinding: Binding<Bool> {
         Binding(
-            get: { appEnv.evInterface?.lockState == true },
+            get: {
+                if let pref = appEnv.userConfig?.userKeepSocketLocked {
+                    return pref
+                }
+                return appEnv.evInterface?.lockState == true
+            },
             set: { newValue in
-                guard !newValue else { return }
-                Task { await unlockSocketFromDashboard() }
+                Task { await setUserKeepSocketLocked(newValue) }
             }
         )
     }
@@ -341,7 +348,7 @@ private struct EVStatusCard: View {
                                 .foregroundStyle(.secondary)
                             Toggle("Locked", isOn: lockToggleBinding)
                                 .labelsHidden()
-                                .disabled(isUnlockingSocket || appEnv.apiClient == nil)
+                                .disabled(isUpdatingSocketLock || appEnv.session == nil || appEnv.apiClient == nil)
                         }
                     }
                     .fixedSize()
@@ -364,7 +371,7 @@ private struct EVStatusCard: View {
         } message: {
             Text(chargeToggleError ?? "")
         }
-        .alert("Could not unlock socket", isPresented: Binding(
+        .alert("Could not update socket lock", isPresented: Binding(
             get: { lockToggleError != nil },
             set: { if !$0 { lockToggleError = nil } }
         )) {
@@ -396,8 +403,11 @@ private struct EVStatusCard: View {
         }
     }
 
-    private func unlockSocketFromDashboard() async {
+    private func setUserKeepSocketLocked(_ locked: Bool) async {
         if appEnv.isDemoMode {
+            if let cfg = appEnv.userConfig {
+                appEnv.userConfig = cfg.withUserKeepSocketLocked(locked)
+            }
             if let ev = appEnv.evInterface, ev.lockState != nil {
                 appEnv.evInterface = PeblarEVInterface(
                     chargeCurrentLimit: ev.chargeCurrentLimit,
@@ -405,21 +415,22 @@ private struct EVStatusCard: View {
                     chargeCurrentLimitSource: ev.chargeCurrentLimitSource,
                     cpState: ev.cpState,
                     forceSinglePhase: ev.forceSinglePhase,
-                    lockState: false
+                    lockState: locked
                 )
             }
             return
         }
-        guard let api = appEnv.apiClient else { return }
-        isUnlockingSocket = true
-        defer { isUnlockingSocket = false }
+        guard let session = appEnv.session, let api = appEnv.apiClient else { return }
+        isUpdatingSocketLock = true
+        defer { isUpdatingSocketLock = false }
         lockToggleError = nil
 
         do {
-            try await api.unlockSocket()
+            _ = try await session.patchUserConfiguration(PeblarUserKeepSocketLockedRequest(userKeepSocketLocked: locked))
+            await appEnv.refreshUserConfig()
             appEnv.evInterface = try await api.evInterface()
         } catch {
-            PeblarErrorPresentation.log(error, context: "EVStatusCard.unlockSocketFromDashboard")
+            PeblarErrorPresentation.log(error, context: "EVStatusCard.setUserKeepSocketLocked")
             lockToggleError = PeblarErrorPresentation.userFacingMessage(for: error)
         }
     }

@@ -96,7 +96,8 @@ public struct PeblarUserConfiguration: Codable {
     let userDefinedHouseholdPowerLimitAllowed: Bool
     let userDefinedHouseholdPowerLimitEnabled: Bool
     let userDefinedHouseholdPowerLimitSource: String
-    let userKeepSocketLocked: Bool
+    /// `nil` when the key is absent (older firmware).
+    let userKeepSocketLocked: Bool?
     let vdePhaseImbalanceEnabled: Bool
     let vdePhaseImbalanceLimit: Int
     let webIfUpdateHelper: Bool
@@ -169,6 +170,67 @@ public struct PeblarUserConfiguration: Codable {
     }
 }
 
+public extension PeblarUserConfiguration {
+    /// Copy with an updated `UserKeepSocketLocked` value (e.g. demo mode after a toggle).
+    public func withUserKeepSocketLocked(_ locked: Bool) -> PeblarUserConfiguration {
+        PeblarUserConfiguration(
+            bopFallbackCurrent: bopFallbackCurrent,
+            bopHomeWizardAddress: bopHomeWizardAddress,
+            bopSource: bopSource,
+            connectedPhases: connectedPhases,
+            currentControlBopEnabled: currentControlBopEnabled,
+            currentControlBopFuseRating: currentControlBopFuseRating,
+            currentControlFixedChargeCurrentLimit: currentControlFixedChargeCurrentLimit,
+            groundMonitoring: groundMonitoring,
+            groupLoadBalancingEnabled: groupLoadBalancingEnabled,
+            groupLoadBalancingFallbackCurrent: groupLoadBalancingFallbackCurrent,
+            groupLoadBalancingGroupId: groupLoadBalancingGroupId,
+            groupLoadBalancingInterface: groupLoadBalancingInterface,
+            groupLoadBalancingMaxCurrent: groupLoadBalancingMaxCurrent,
+            groupLoadBalancingRole: groupLoadBalancingRole,
+            buzzerVolume: buzzerVolume,
+            ledIntensityManual: ledIntensityManual,
+            ledIntensityMax: ledIntensityMax,
+            ledIntensityMin: ledIntensityMin,
+            ledIntensityMode: ledIntensityMode,
+            localRestApiAccessMode: localRestApiAccessMode,
+            localRestApiAllowed: localRestApiAllowed,
+            localRestApiEnabled: localRestApiEnabled,
+            localSmartChargingAllowed: localSmartChargingAllowed,
+            modbusServerAccessMode: modbusServerAccessMode,
+            modbusServerAllowed: modbusServerAllowed,
+            modbusServerEnabled: modbusServerEnabled,
+            phaseRotation: phaseRotation,
+            powerLimitInputDi1Inverse: powerLimitInputDi1Inverse,
+            powerLimitInputDi1Limit: powerLimitInputDi1Limit,
+            powerLimitInputDi2Inverse: powerLimitInputDi2Inverse,
+            powerLimitInputDi2Limit: powerLimitInputDi2Limit,
+            powerLimitInputEnabled: powerLimitInputEnabled,
+            predefinedCpoName: predefinedCpoName,
+            scheduledChargingAllowed: scheduledChargingAllowed,
+            scheduledChargingEnabled: scheduledChargingEnabled,
+            seccOcppActive: seccOcppActive,
+            seccOcppUri: seccOcppUri,
+            sessionManagerChargeWithoutAuth: sessionManagerChargeWithoutAuth,
+            solarChargingAllowed: solarChargingAllowed,
+            solarChargingEnabled: solarChargingEnabled,
+            solarChargingMode: solarChargingMode,
+            solarChargingSource: solarChargingSource,
+            timeZone: timeZone,
+            userDefinedChargeLimitCurrent: userDefinedChargeLimitCurrent,
+            userDefinedChargeLimitCurrentAllowed: userDefinedChargeLimitCurrentAllowed,
+            userDefinedHouseholdPowerLimit: userDefinedHouseholdPowerLimit,
+            userDefinedHouseholdPowerLimitAllowed: userDefinedHouseholdPowerLimitAllowed,
+            userDefinedHouseholdPowerLimitEnabled: userDefinedHouseholdPowerLimitEnabled,
+            userDefinedHouseholdPowerLimitSource: userDefinedHouseholdPowerLimitSource,
+            userKeepSocketLocked: locked,
+            vdePhaseImbalanceEnabled: vdePhaseImbalanceEnabled,
+            vdePhaseImbalanceLimit: vdePhaseImbalanceLimit,
+            webIfUpdateHelper: webIfUpdateHelper
+        )
+    }
+}
+
 // MARK: - User Configuration Patch
 
 struct PeblarSetChargeLimitRequest: Encodable {
@@ -176,6 +238,18 @@ struct PeblarSetChargeLimitRequest: Encodable {
 
     enum CodingKeys: String, CodingKey {
         case userDefinedChargeLimitCurrent = "UserDefinedChargeLimitCurrent"
+    }
+}
+
+public struct PeblarUserKeepSocketLockedRequest: Encodable {
+    public let userKeepSocketLocked: Bool
+
+    public init(userKeepSocketLocked: Bool) {
+        self.userKeepSocketLocked = userKeepSocketLocked
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case userKeepSocketLocked = "UserKeepSocketLocked"
     }
 }
 

@@ -219,7 +219,7 @@ final class AppEnvironment {
             userDefinedHouseholdPowerLimitAllowed: true,
             userDefinedHouseholdPowerLimitEnabled: false,
             userDefinedHouseholdPowerLimitSource: "None",
-            userKeepSocketLocked: false,
+            userKeepSocketLocked: true,
             vdePhaseImbalanceEnabled: false, vdePhaseImbalanceLimit: 20,
             webIfUpdateHelper: true
         )
