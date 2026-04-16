@@ -28,6 +28,9 @@ struct EVControlView: View {
                     LabeledContent("Actual limit", value: "\(PeblarMeterNumberFormat.ampsString1(Double(ev.chargeCurrentLimitActual) / 1000)) A")
                     LabeledContent("Limited by", value: ev.chargeCurrentLimitSource.rawValue)
                     LabeledContent("Single phase", value: ev.forceSinglePhase ? "Forced" : "Auto")
+                    if let lock = ev.lockStateDisplay {
+                        LabeledContent("Cable lock", value: lock)
+                    }
                 }
             }
 

@@ -166,6 +166,11 @@ private struct MediumWidgetView: View {
                         Text("Limit \(PeblarMeterNumberFormat.ampsString1(Double(ev.chargeCurrentLimit) / 1000)) A")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
+                        if let lock = ev.lockStateDisplay {
+                            Text("Lock: \(lock)")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
 
@@ -243,6 +248,11 @@ private struct LargeWidgetView: View {
                             Text("Limit \(PeblarMeterNumberFormat.ampsString1(Double(ev.chargeCurrentLimit) / 1000)) A  ·  \(ev.chargeCurrentLimitSource.rawValue)")
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
+                            if let lock = ev.lockStateDisplay {
+                                Text("Cable lock: \(lock)")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                     Spacer()

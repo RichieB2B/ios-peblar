@@ -55,6 +55,8 @@ public struct PeblarEVInterface: Codable {
     let chargeCurrentLimitSource: ChargeLimiter
     let cpState: CPState
     let forceSinglePhase: Bool
+    /// Cable lock when reported by the charger; omitted on older firmware.
+    let lockState: Bool?
 
     enum CodingKeys: String, CodingKey {
         case chargeCurrentLimit = "ChargeCurrentLimit"
@@ -62,6 +64,14 @@ public struct PeblarEVInterface: Codable {
         case chargeCurrentLimitSource = "ChargeCurrentLimitSource"
         case cpState = "CpState"
         case forceSinglePhase = "Force1Phase"
+        case lockState = "LockState"
+    }
+}
+
+extension PeblarEVInterface {
+    /// Localized-style label when `lockState` is present.
+    public var lockStateDisplay: String? {
+        lockState.map { $0 ? "Locked" : "Unlocked" }
     }
 }
 

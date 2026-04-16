@@ -244,6 +244,12 @@ private struct EVStatusCard: View {
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
 
+                            if let lock = ev.lockStateDisplay {
+                                Text("Cable lock: \(lock)")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
+
                             if let uptime = sessionUptimeString {
                                 Text("Session duration: \(uptime)")
                                     .font(.caption2)

@@ -180,7 +180,8 @@ final class AppEnvironment {
         evInterface = PeblarEVInterface(
             chargeCurrentLimit: 16_000, chargeCurrentLimitActual: 15_800,
             chargeCurrentLimitSource: .localRestApi,
-            cpState: .charging, forceSinglePhase: false
+            cpState: .charging, forceSinglePhase: false,
+            lockState: true
         )
 
         health = PeblarHealth(accessMode: .readWrite, apiVersion: "1.0")

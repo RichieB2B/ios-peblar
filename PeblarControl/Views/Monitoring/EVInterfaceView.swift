@@ -15,6 +15,9 @@ struct EVInterfaceView: View {
             if let ev = appEnv.evInterface {
                 Section("Connection State") {
                     LabeledContent("CP state", value: ev.cpState.displayName)
+                    if let lock = ev.lockStateDisplay {
+                        LabeledContent("Cable lock", value: lock)
+                    }
                 }
 
                 Section("Charge Current") {
