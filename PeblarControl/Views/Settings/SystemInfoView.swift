@@ -31,6 +31,11 @@ struct SystemInfoView: View {
                         LabeledContent("Part number", value: info.productNumber)
                         LabeledContent("Serial number", value: info.productSerialNumber)
                         LabeledContent("Customer ID", value: info.customerId)
+                        if let pub = info.customerUpdatePackagePubKey?.trimmingCharacters(in: .whitespacesAndNewlines),
+                           !pub.isEmpty {
+                            LabeledContent("Customer update package public key", value: pub)
+                                .textSelection(.enabled)
+                        }
                     }
 
                     Section("Firmware") {

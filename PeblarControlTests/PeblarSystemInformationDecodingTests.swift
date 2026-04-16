@@ -15,16 +15,28 @@ final class PeblarSystemInformationDecodingTests: XCTestCase {
         XCTAssertEqual(info.hardwareFixedCableRating, 16)
     }
 
+    func testDecodesCustomerUpdatePackagePubKeyWhenPresent() throws {
+        let data = Data(minimalSystemInfoJSON(includingHwFixedCableRating: false, customerUpdatePackagePubKey: "ssh-ed25519 AAAAC3").utf8)
+        let info = try JSONDecoder().decode(PeblarSystemInformation.self, from: data)
+        XCTAssertEqual(info.customerUpdatePackagePubKey, "ssh-ed25519 AAAAC3")
+    }
+
     /// Minimal `GET /api/v1/system/info` style payload (CodingKeys match `PeblarSystemInformation`).
-    private func minimalSystemInfoJSON(includingHwFixedCableRating: Bool) -> String {
+    private func minimalSystemInfoJSON(includingHwFixedCableRating: Bool, customerUpdatePackagePubKey: String? = nil) -> String {
         let hwFixedLine = includingHwFixedCableRating ? "\"HwFixedCableRating\": 16,\n      " : ""
+        let pubKeyLine: String
+        if let key = customerUpdatePackagePubKey {
+            pubKeyLine = "\"CustomerUpdatePackagePubKey\": \"\(key)\",\n      "
+        } else {
+            pubKeyLine = ""
+        }
         return """
         {
           "CanChangeChargingPhases": false,
           "CanChargeSinglePhase": true,
           "CanChargeThreePhases": true,
           "CustomerId": "cid",
-          "EthMacAddr": "00:11:22:33:44:55",
+          \(pubKeyLine)"EthMacAddr": "00:11:22:33:44:55",
           "FwIdent": "1.0.0",
           "Hostname": "PBLR-TEST.local",
           \(hwFixedLine)"HwFwCompat": "compat",

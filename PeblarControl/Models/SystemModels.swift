@@ -19,6 +19,8 @@ public struct PeblarSystemInformation: Codable {
     let canChargeSinglePhase: Bool
     let canChargeThreePhases: Bool
     let customerId: String
+    /// Omitted when not provisioned for customer-signed update packages.
+    let customerUpdatePackagePubKey: String?
     let ethernetMacAddress: String
     let firmwareVersion: String
     let hostname: String
@@ -56,6 +58,7 @@ public struct PeblarSystemInformation: Codable {
         case canChargeSinglePhase = "CanChargeSinglePhase"
         case canChargeThreePhases = "CanChargeThreePhases"
         case customerId = "CustomerId"
+        case customerUpdatePackagePubKey = "CustomerUpdatePackagePubKey"
         case ethernetMacAddress = "EthMacAddr"
         case firmwareVersion = "FwIdent"
         case hostname = "Hostname"
