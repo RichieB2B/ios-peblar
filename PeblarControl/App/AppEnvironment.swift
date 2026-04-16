@@ -215,10 +215,10 @@ final class AppEnvironment {
             timeZone: "Europe/Amsterdam",
             userDefinedChargeLimitCurrent: 16,
             userDefinedChargeLimitCurrentAllowed: true,
-            userDefinedHouseholdPowerLimit: 0,
+            userDefinedHouseholdPowerLimit: 11_000,
             userDefinedHouseholdPowerLimitAllowed: true,
             userDefinedHouseholdPowerLimitEnabled: false,
-            userDefinedHouseholdPowerLimitSource: "None",
+            userDefinedHouseholdPowerLimitSource: "P1 Meter",
             userKeepSocketLocked: true,
             vdePhaseImbalanceEnabled: false, vdePhaseImbalanceLimit: 20,
             webIfUpdateHelper: true

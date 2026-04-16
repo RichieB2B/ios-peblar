@@ -5,12 +5,16 @@ struct UserConfigView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
     @State private var chargeLimitAmps: Int = 16
+    @State private var householdPowerLimitKw: Double = 0
     @State private var isSaving = false
     @State private var isSavingSocketLock = false
+    @State private var isSavingHouseholdPower = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var socketLockError: String?
     @State private var socketLockSuccess: String?
+    @State private var householdPowerError: String?
+    @State private var householdPowerSuccess: String?
 
     var body: some View {
         Group {
@@ -63,6 +67,70 @@ struct UserConfigView: View {
                         Text("Charge Current Limit")
                     } footer: {
                         Text("Allowed: \(config.userDefinedChargeLimitCurrentAllowed ? "Yes" : "No")")
+                    }
+
+                    if Self.householdPowerControlsVisible(config) {
+                        Section {
+                            Toggle(
+                                "Household power limit enabled",
+                                isOn: Binding(
+                                    get: { appEnv.userConfig?.userDefinedHouseholdPowerLimitEnabled ?? false },
+                                    set: { newValue in Task { await saveHouseholdPowerLimitEnabled(newValue) } }
+                                )
+                            )
+                            .disabled(isSavingHouseholdPower)
+
+                            VStack(alignment: .leading, spacing: 8) {
+                                HStack {
+                                    Text("Household import limit")
+                                    Spacer()
+                                    Text(String(format: "%.1f kW", householdPowerLimitKw))
+                                        .bold()
+                                        .foregroundStyle(.blue)
+                                        .monospacedDigit()
+                                }
+                                Slider(
+                                    value: $householdPowerLimitKw,
+                                    in: 0...25,
+                                    step: 0.1
+                                ) {
+                                    Text("Household limit")
+                                } minimumValueLabel: {
+                                    Text("0 kW").font(.caption2)
+                                } maximumValueLabel: {
+                                    Text("25 kW").font(.caption2)
+                                }
+                            }
+                            .padding(.vertical, 4)
+
+                            if let err = householdPowerError {
+                                Label(err, systemImage: "exclamationmark.triangle.fill")
+                                    .foregroundStyle(.red)
+                                    .font(.caption)
+                            }
+                            if let ok = householdPowerSuccess {
+                                Label(ok, systemImage: "checkmark.circle.fill")
+                                    .foregroundStyle(.green)
+                                    .font(.caption)
+                            }
+
+                            Button {
+                                Task { await saveHouseholdPowerLimit() }
+                            } label: {
+                                HStack {
+                                    Spacer()
+                                    if isSavingHouseholdPower { ProgressView().padding(.trailing, 4) }
+                                    Text(isSavingHouseholdPower ? "Saving…" : "Save household limit")
+                                        .bold()
+                                    Spacer()
+                                }
+                            }
+                            .disabled(isSavingHouseholdPower)
+                        } header: {
+                            Text("Household import")
+                        } footer: {
+                            Text("Source: \(config.userDefinedHouseholdPowerLimitSource ?? "—"). Limit is sent to the charger in watts (shown here as kW).")
+                        }
                     }
 
                     if config.userKeepSocketLocked != nil {
@@ -160,7 +228,7 @@ struct UserConfigView: View {
                     Section("Household Power Limit") {
                         LabeledContent("Allowed", value: config.userDefinedHouseholdPowerLimitAllowed ? "Yes" : "No")
                         LabeledContent("Enabled", value: config.userDefinedHouseholdPowerLimitEnabled ? "Yes" : "No")
-                        LabeledContent("Source", value: config.userDefinedHouseholdPowerLimitSource)
+                        LabeledContent("Source", value: config.userDefinedHouseholdPowerLimitSource ?? "—")
                         LabeledContent("Limit", value: String(format: "%.3f kW", Double(config.userDefinedHouseholdPowerLimit) / 1000))
                     }
 
@@ -201,7 +269,26 @@ struct UserConfigView: View {
             if let limit = appEnv.userConfig?.userDefinedChargeLimitCurrent, limit > 0 {
                 chargeLimitAmps = min(32, max(6, limit))
             }
+            syncHouseholdPowerLimitKwFromConfig()
         }
+        .onChange(of: appEnv.userConfig?.userDefinedHouseholdPowerLimit) { _, _ in
+            syncHouseholdPowerLimitKwFromConfig()
+        }
+    }
+
+    /// Charge-limit feature allowed and a real household meter source is selected (not absent, `none`, or `notselected`).
+    private static func householdPowerControlsVisible(_ config: PeblarUserConfiguration) -> Bool {
+        guard config.userDefinedChargeLimitCurrentAllowed else { return false }
+        guard let raw = config.userDefinedHouseholdPowerLimitSource?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !raw.isEmpty else { return false }
+        if raw.caseInsensitiveCompare("notselected") == .orderedSame { return false }
+        if raw.caseInsensitiveCompare("none") == .orderedSame { return false }
+        return true
+    }
+
+    private func syncHouseholdPowerLimitKwFromConfig() {
+        guard let w = appEnv.userConfig?.userDefinedHouseholdPowerLimit else { return }
+        householdPowerLimitKw = min(25, max(0, Double(w) / 1000))
     }
 
     private func saveChargeLimit() async {
@@ -242,6 +329,56 @@ struct UserConfigView: View {
         } catch {
             PeblarErrorPresentation.log(error, context: "UserConfigView.saveUserKeepSocketLocked")
             socketLockError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
+    }
+
+    private func saveHouseholdPowerLimit() async {
+        guard let cfg = appEnv.userConfig, Self.householdPowerControlsVisible(cfg) else { return }
+        let watts = Int((householdPowerLimitKw * 1000.0).rounded())
+        if appEnv.isDemoMode {
+            appEnv.userConfig = cfg.replacingHouseholdPower(limit: watts, limitEnabled: nil)
+            householdPowerError = nil
+            householdPowerSuccess = String(format: "Household import limit set to %.1f kW.", householdPowerLimitKw)
+            return
+        }
+        guard let session = appEnv.session else { return }
+        isSavingHouseholdPower = true
+        householdPowerError = nil
+        householdPowerSuccess = nil
+        defer { isSavingHouseholdPower = false }
+        do {
+            _ = try await session.patchUserConfiguration(PeblarHouseholdPowerLimitRequest(userDefinedHouseholdPowerLimit: watts))
+            await appEnv.refreshUserConfig()
+            syncHouseholdPowerLimitKwFromConfig()
+            householdPowerSuccess = "Household import limit updated."
+        } catch {
+            PeblarErrorPresentation.log(error, context: "UserConfigView.saveHouseholdPowerLimit")
+            householdPowerError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
+    }
+
+    private func saveHouseholdPowerLimitEnabled(_ enabled: Bool) async {
+        guard let cfg = appEnv.userConfig, Self.householdPowerControlsVisible(cfg) else { return }
+        if appEnv.isDemoMode {
+            appEnv.userConfig = cfg.replacingHouseholdPower(limit: nil, limitEnabled: enabled)
+            householdPowerError = nil
+            householdPowerSuccess = enabled ? "Household power limit is on." : "Household power limit is off."
+            return
+        }
+        guard let session = appEnv.session else { return }
+        isSavingHouseholdPower = true
+        householdPowerError = nil
+        householdPowerSuccess = nil
+        defer { isSavingHouseholdPower = false }
+        do {
+            _ = try await session.patchUserConfiguration(
+                PeblarHouseholdPowerLimitEnableRequest(userDefinedHouseholdPowerLimitEnabled: enabled)
+            )
+            await appEnv.refreshUserConfig()
+            householdPowerSuccess = enabled ? "Household power limit enabled." : "Household power limit disabled."
+        } catch {
+            PeblarErrorPresentation.log(error, context: "UserConfigView.saveHouseholdPowerLimitEnabled")
+            householdPowerError = PeblarErrorPresentation.userFacingMessage(for: error)
         }
     }
 }
