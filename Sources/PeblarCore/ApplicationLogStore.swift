@@ -37,7 +37,9 @@ public enum ApplicationLogStore {
         return lines.joined(separator: "\n")
     }
 
+    private static let isoFormatter = ISO8601DateFormatter()
+
     private static func timestamp() -> String {
-        ISO8601DateFormatter().string(from: Date())
+        isoFormatter.string(from: Date())
     }
 }

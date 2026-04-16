@@ -196,18 +196,21 @@ struct SessionHistoryView: View {
         let stopISO = Self.apiFormatter.string(from: rangeEnd)
 
         do {
-            async let historyTask = session.meterHistory(start: startISO, stop: stopISO)
-            async let tokensTask = session.rfidTokens()
-            let (fetchedHistory, tokens) = try await (historyTask, tokensTask)
-            history = fetchedHistory
+            history = try await session.meterHistory(start: startISO, stop: stopISO)
+        } catch {
+            history = nil
+            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+        }
+
+        do {
+            let tokens = try await session.rfidTokens()
             var map: [String: String] = [:]
             for t in tokens {
                 map[t.rfidTokenUid] = t.rfidTokenDescription
             }
             tokenDescriptions = map
         } catch {
-            history = nil
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            tokenDescriptions = [:]
         }
     }
 

@@ -17,6 +17,9 @@ final class ChargerDiscovery: ObservableObject {
     private var browsers: [NWBrowser] = []
     /// Hostnames without trailing dots — same charger can appear on both `_pblr._tcp` and `_http._tcp`.
     private var seenHostnames: Set<String> = []
+    /// Tracks whether any browser has entered the `.failed` state so that a subsequent
+    /// `.ready` from the other browser does not accidentally clear the error.
+    private var hasBrowserFailure = false
     /// Short-lived UDP connection used solely to trigger the Local Network
     /// permission dialog. NWBrowser browsing Bonjour doesn't always
     /// trigger it reliably; sending a UDP packet to the broadcast address does.
@@ -25,6 +28,7 @@ final class ChargerDiscovery: ObservableObject {
     func startScan() {
         discoveredChargers = []
         seenHostnames.removeAll()
+        hasBrowserFailure = false
         scanError = nil
         isPermissionDenied = false
         isScanning = true
@@ -148,9 +152,9 @@ final class ChargerDiscovery: ObservableObject {
     private func handleBrowserState(_ state: NWBrowser.State) {
         switch state {
         case .failed(let error):
+            hasBrowserFailure = true
             cancelBrowsers()
             if case let .dns(code) = error, code == -65555 {
-                // kDNSServiceErr_NoAuth — local network permission denied.
                 isPermissionDenied = true
                 scanError = "Local network access is required to discover chargers."
             } else {
@@ -160,8 +164,10 @@ final class ChargerDiscovery: ObservableObject {
         case .cancelled:
             isScanning = false
         case .ready:
-            scanError = nil
-            isPermissionDenied = false
+            if !hasBrowserFailure {
+                scanError = nil
+                isPermissionDenied = false
+            }
         default:
             break
         }

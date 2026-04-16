@@ -36,9 +36,9 @@ struct MeterView: View {
                     }
 
                     Section("Voltage") {
-                        LabeledContent("Phase 1", value: formatVolts(meter.voltagePhase1 ?? 0))
-                        LabeledContent("Phase 2", value: formatVolts(meter.voltagePhase2 ?? 0))
-                        LabeledContent("Phase 3", value: formatVolts(meter.voltagePhase3 ?? 0))
+                        LabeledContent("Phase 1", value: meter.voltagePhase1.map(formatVolts) ?? "—")
+                        LabeledContent("Phase 2", value: meter.voltagePhase2.map(formatVolts) ?? "—")
+                        LabeledContent("Phase 3", value: meter.voltagePhase3.map(formatVolts) ?? "—")
                     }
                 }
             } else if let err = loadError {

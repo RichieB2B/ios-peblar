@@ -14,7 +14,12 @@ final class PeblarSession {
     private let host: String
     private let passwordProvider: PeblarPasswordProvider
     private let session: URLSession
-    private var baseURL: URL { URL(string: "http://\(host)/api/v1/")! }
+    private var baseURL: URL {
+        guard let url = URL(string: "http://\(host)/api/v1/") else {
+            preconditionFailure("Invalid charger host: \(host)")
+        }
+        return url
+    }
 
     init(host: String, passwordProvider: @escaping PeblarPasswordProvider = { _ in nil }) {
         self.host = host
@@ -189,7 +194,9 @@ final class PeblarSession {
         allowRetry: Bool = true,
         queryItems: [URLQueryItem] = []
     ) async throws -> Data {
-        var url = baseURL.appendingPathComponent(path)
+        var url = path.split(separator: "/", omittingEmptySubsequences: true)
+            .map(String.init)
+            .reduce(baseURL) { $0.appendingPathComponent($1) }
         if !queryItems.isEmpty, var components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
             components.queryItems = queryItems
             if let composed = components.url {
@@ -198,9 +205,9 @@ final class PeblarSession {
         }
         var req = URLRequest(url: url)
         req.httpMethod = method
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let body {
             req.httpBody = Data(body)
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         do {
             return try await execute(req)

@@ -11,7 +11,12 @@ final class PeblarAPIClient {
     private let passwordProvider: PeblarPasswordProvider
     private var token: String
     private let session: URLSession
-    private var baseURL: URL { URL(string: "http://\(host)/api/wlac/v1/")! }
+    private var baseURL: URL {
+        guard let url = URL(string: "http://\(host)/api/wlac/v1/") else {
+            preconditionFailure("Invalid charger host: \(host)")
+        }
+        return url
+    }
 
     init(host: String, token: String, passwordProvider: @escaping PeblarPasswordProvider = { _ in nil }) {
         self.host = host
@@ -92,10 +97,10 @@ final class PeblarAPIClient {
         let url = url(for: path)
         var req = URLRequest(url: url)
         req.httpMethod = method
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue(token, forHTTPHeaderField: "Authorization")
         if let body {
             req.httpBody = Data(body)
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         }
         do {
             return try await execute(req)

@@ -235,11 +235,15 @@ public struct PeblarMeterSession: Codable, Identifiable {
     }
 
     public var id: String {
-        [
+        let base = [
             sessionStartTime.map(String.init) ?? "",
             sessionEndTime.map(String.init) ?? "",
             authToken ?? "",
             sessionNumber.map(String.init) ?? "",
         ].joined(separator: "|")
+        if base == "|||" {
+            return "corrupt-\(checksum.map(String.init) ?? UUID().uuidString)"
+        }
+        return base
     }
 }

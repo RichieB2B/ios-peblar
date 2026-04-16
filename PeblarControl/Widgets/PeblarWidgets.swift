@@ -295,11 +295,11 @@ private struct LargeWidgetView: View {
 
 private func evStateColor(_ state: CPState?) -> Color {
     switch state {
-    case .charging:          return .green
-    case .chargingSuspended: return .yellow
-    case .noEVConnected:     return .secondary
-    case .none:              return .secondary
-    default:                 return .red
+    case .charging:            return .green
+    case .chargingSuspended:   return .yellow
+    case .noEVConnected, .none: return .secondary
+    case .error, .fault, .invalid: return .red
+    default:                   return .orange
     }
 }
 

@@ -104,9 +104,6 @@ struct SmartChargingView: View {
         .task(id: appEnv.isConnected) {
             await loadCurrentModeFromCharger()
         }
-        .onAppear {
-            Task { await loadCurrentModeFromCharger() }
-        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task { await loadCurrentModeFromCharger() }
