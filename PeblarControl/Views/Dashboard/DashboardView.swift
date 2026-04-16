@@ -397,7 +397,19 @@ private struct EVStatusCard: View {
     }
 
     private func unlockSocketFromDashboard() async {
-        if appEnv.isDemoMode { return }
+        if appEnv.isDemoMode {
+            if let ev = appEnv.evInterface, ev.lockState != nil {
+                appEnv.evInterface = PeblarEVInterface(
+                    chargeCurrentLimit: ev.chargeCurrentLimit,
+                    chargeCurrentLimitActual: ev.chargeCurrentLimitActual,
+                    chargeCurrentLimitSource: ev.chargeCurrentLimitSource,
+                    cpState: ev.cpState,
+                    forceSinglePhase: ev.forceSinglePhase,
+                    lockState: false
+                )
+            }
+            return
+        }
         guard let api = appEnv.apiClient else { return }
         isUnlockingSocket = true
         defer { isUnlockingSocket = false }

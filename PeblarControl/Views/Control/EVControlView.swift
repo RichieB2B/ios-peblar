@@ -41,7 +41,7 @@ struct EVControlView: View {
                                 Text("Unlock charge cable")
                             }
                         }
-                        .disabled(isUnlockingChargePort || isSaving || appEnv.apiClient == nil)
+                        .disabled(isUnlockingChargePort || isSaving || (!appEnv.isDemoMode && appEnv.apiClient == nil))
                     }
                 }
             }
@@ -157,16 +157,32 @@ struct EVControlView: View {
     }
 
     private func unlockSocket() async {
-        guard let api = appEnv.apiClient else { return }
-        isUnlockingChargePort = true
         errorMessage = nil
         successMessage = nil
+
+        if appEnv.isDemoMode {
+            if let ev = appEnv.evInterface, ev.lockState != nil {
+                appEnv.evInterface = PeblarEVInterface(
+                    chargeCurrentLimit: ev.chargeCurrentLimit,
+                    chargeCurrentLimitActual: ev.chargeCurrentLimitActual,
+                    chargeCurrentLimitSource: ev.chargeCurrentLimitSource,
+                    cpState: ev.cpState,
+                    forceSinglePhase: ev.forceSinglePhase,
+                    lockState: false
+                )
+            }
+            successMessage = "Unlock charge cable requested."
+            return
+        }
+
+        guard let api = appEnv.apiClient else { return }
+        isUnlockingChargePort = true
         defer { isUnlockingChargePort = false }
 
         do {
             try await api.unlockSocket()
             appEnv.evInterface = try await api.evInterface()
-            successMessage = "Unlock charge port requested."
+            successMessage = "Unlock charge cable requested."
         } catch {
             PeblarErrorPresentation.log(error, context: "EVControlView.unlockSocket")
             errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
