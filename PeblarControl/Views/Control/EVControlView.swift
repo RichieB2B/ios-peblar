@@ -6,6 +6,7 @@ struct EVControlView: View {
     @State private var chargeLimitAmps: Int = 16
     @State private var forceSinglePhase: Bool = false
     @State private var isSaving = false
+    @State private var isUnlockingChargePort = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var loadError: String?
@@ -30,6 +31,17 @@ struct EVControlView: View {
                     LabeledContent("Single phase", value: ev.forceSinglePhase ? "Forced" : "Auto")
                     if let lock = ev.lockStateDisplay {
                         LabeledContent("Cable lock", value: lock)
+                    }
+                    if ev.lockState != nil {
+                        Button {
+                            Task { await unlockSocket() }
+                        } label: {
+                            HStack {
+                                if isUnlockingChargePort { ProgressView().padding(.trailing, 4) }
+                                Text("Unlock charge cable")
+                            }
+                        }
+                        .disabled(isUnlockingChargePort || isSaving || appEnv.apiClient == nil)
                     }
                 }
             }
@@ -142,5 +154,22 @@ struct EVControlView: View {
         }
 
         isSaving = false
+    }
+
+    private func unlockSocket() async {
+        guard let api = appEnv.apiClient else { return }
+        isUnlockingChargePort = true
+        errorMessage = nil
+        successMessage = nil
+        defer { isUnlockingChargePort = false }
+
+        do {
+            try await api.unlockSocket()
+            appEnv.evInterface = try await api.evInterface()
+            successMessage = "Unlock charge port requested."
+        } catch {
+            PeblarErrorPresentation.log(error, context: "EVControlView.unlockSocket")
+            errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
     }
 }

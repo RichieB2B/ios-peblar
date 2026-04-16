@@ -186,7 +186,9 @@ private struct EVStatusCard: View {
     /// Last configured limit in whole amps when the API reported a positive `ChargeCurrentLimit` (mA).
     @State private var lastNonZeroLimitAmps: Int?
     @State private var isUpdatingChargeToggle = false
+    @State private var isUnlockingSocket = false
     @State private var chargeToggleError: String?
+    @State private var lockToggleError: String?
     /// In demo mode, after tapping the play control, mirror the live “Charge” affordance (green bolt + label).
     @State private var demoShowsChargeAffordance = false
 
@@ -214,6 +216,18 @@ private struct EVStatusCard: View {
             get: { chargeLimitIsOn },
             set: { newValue in
                 Task { await setChargeEnabled(newValue) }
+            }
+        )
+    }
+
+    private var lockToggleVisible: Bool { appEnv.evInterface?.lockState != nil }
+
+    private var lockToggleBinding: Binding<Bool> {
+        Binding(
+            get: { appEnv.evInterface?.lockState == true },
+            set: { newValue in
+                guard !newValue else { return }
+                Task { await unlockSocketFromDashboard() }
             }
         )
     }
@@ -299,6 +313,13 @@ private struct EVStatusCard: View {
                             set: { if !$0 { appEnv.exitDemoMode() } }
                         ))
                         .labelsHidden()
+                        if lockToggleVisible {
+                            Text("Locked")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                            Toggle("Locked", isOn: lockToggleBinding)
+                                .labelsHidden()
+                        }
                     }
                     .fixedSize()
                 } else {
@@ -314,6 +335,14 @@ private struct EVStatusCard: View {
                         Toggle("Charge", isOn: chargeToggleBinding)
                             .labelsHidden()
                             .disabled(isUpdatingChargeToggle || appEnv.apiClient == nil || appEnv.evInterface == nil)
+                        if lockToggleVisible {
+                            Text("Locked")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                            Toggle("Locked", isOn: lockToggleBinding)
+                                .labelsHidden()
+                                .disabled(isUnlockingSocket || appEnv.apiClient == nil)
+                        }
                     }
                     .fixedSize()
                 }
@@ -334,6 +363,14 @@ private struct EVStatusCard: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(chargeToggleError ?? "")
+        }
+        .alert("Could not unlock socket", isPresented: Binding(
+            get: { lockToggleError != nil },
+            set: { if !$0 { lockToggleError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(lockToggleError ?? "")
         }
     }
 
@@ -356,6 +393,22 @@ private struct EVStatusCard: View {
         } catch {
             PeblarErrorPresentation.log(error, context: "EVStatusCard.setChargeEnabled")
             chargeToggleError = PeblarErrorPresentation.userFacingMessage(for: error)
+        }
+    }
+
+    private func unlockSocketFromDashboard() async {
+        if appEnv.isDemoMode { return }
+        guard let api = appEnv.apiClient else { return }
+        isUnlockingSocket = true
+        defer { isUnlockingSocket = false }
+        lockToggleError = nil
+
+        do {
+            try await api.unlockSocket()
+            appEnv.evInterface = try await api.evInterface()
+        } catch {
+            PeblarErrorPresentation.log(error, context: "EVStatusCard.unlockSocketFromDashboard")
+            lockToggleError = PeblarErrorPresentation.userFacingMessage(for: error)
         }
     }
 
