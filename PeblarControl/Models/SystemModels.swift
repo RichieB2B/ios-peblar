@@ -22,7 +22,8 @@ public struct PeblarSystemInformation: Codable {
     let ethernetMacAddress: String
     let firmwareVersion: String
     let hostname: String
-    let hardwareFixedCableRating: Int
+    /// Omitted on some firmware / hardware combinations.
+    let hardwareFixedCableRating: Int?
     let hardwareFirmwareCompatibility: String
     let hardwareHasBop: Bool
     let hardwareHasBuzzer: Bool

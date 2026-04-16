@@ -2,8 +2,9 @@ import Foundation
 import Network
 
 /// Discovers Peblar chargers on the local network via mDNS/Bonjour.
-/// Mirrors the CLI `scan` command which browses `_http._tcp.local.` and filters
-/// for service names starting with `PBLR-`.
+/// Browses `_pblr._tcp` (Peblar REST API, firmware 1.8+) and legacy `_http._tcp`.
+/// Legacy `_http._tcp` hits are restricted to instance names starting with `PBLR-`.
+/// Results are merged and deduplicated by hostname, matching python-peblar scan behavior.
 @MainActor
 final class ChargerDiscovery: ObservableObject {
 
@@ -13,67 +14,62 @@ final class ChargerDiscovery: ObservableObject {
     /// `true` when the scan failed because local network permission was denied.
     @Published var isPermissionDenied = false
 
-    private var browser: NWBrowser?
+    private var browsers: [NWBrowser] = []
+    /// Hostnames without trailing dots — same charger can appear on both `_pblr._tcp` and `_http._tcp`.
+    private var seenHostnames: Set<String> = []
     /// Short-lived UDP connection used solely to trigger the Local Network
-    /// permission dialog. NWBrowser browsing `_http._tcp` doesn't always
+    /// permission dialog. NWBrowser browsing Bonjour doesn't always
     /// trigger it reliably; sending a UDP packet to the broadcast address does.
     private var permissionTrigger: NWConnection?
 
     func startScan() {
         discoveredChargers = []
+        seenHostnames.removeAll()
         scanError = nil
         isPermissionDenied = false
         isScanning = true
 
         triggerLocalNetworkPermission()
 
-        let descriptor = NWBrowser.Descriptor.bonjourWithTXTRecord(type: "_http._tcp", domain: "local.")
+        cancelBrowsers()
+
         let parameters = NWParameters()
         parameters.includePeerToPeer = false
 
-        let browser = NWBrowser(for: descriptor, using: parameters)
-        self.browser = browser
+        for serviceType in ["_pblr._tcp", "_http._tcp"] {
+            let descriptor = NWBrowser.Descriptor.bonjourWithTXTRecord(type: serviceType, domain: "local.")
+            let browser = NWBrowser(for: descriptor, using: parameters)
+            browsers.append(browser)
 
-        browser.browseResultsChangedHandler = { [weak self] results, _ in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                for result in results {
-                    self.handleResult(result)
-                }
-            }
-        }
-
-        browser.stateUpdateHandler = { [weak self] state in
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                switch state {
-                case .failed(let error):
-                    if case let .dns(code) = error, code == -65555 {
-                        // kDNSServiceErr_NoAuth — local network permission denied.
-                        self.isPermissionDenied = true
-                        self.scanError = "Local network access is required to discover chargers."
-                    } else {
-                        self.scanError = error.localizedDescription
+            browser.browseResultsChangedHandler = { [weak self] results, _ in
+                Task { @MainActor [weak self] in
+                    guard let self else { return }
+                    for result in results {
+                        self.handleResult(result)
                     }
-                    self.isScanning = false
-                case .cancelled:
-                    self.isScanning = false
-                case .ready:
-                    self.scanError = nil
-                    self.isPermissionDenied = false
-                default:
-                    break
                 }
             }
-        }
 
-        browser.start(queue: .main)
+            browser.stateUpdateHandler = { [weak self] state in
+                Task { @MainActor [weak self] in
+                    self?.handleBrowserState(state)
+                }
+            }
+
+            browser.start(queue: .main)
+        }
     }
 
     func stopScan() {
-        browser?.cancel()
-        browser = nil
+        cancelBrowsers()
         isScanning = false
+    }
+
+    private func cancelBrowsers() {
+        for browser in browsers {
+            browser.cancel()
+        }
+        browsers.removeAll()
     }
 
     /// Sends a single UDP packet to the local broadcast address so that iOS
@@ -94,13 +90,20 @@ final class ChargerDiscovery: ObservableObject {
     }
 
     private func handleResult(_ result: NWBrowser.Result) {
-        guard case let .service(name, _, _, _) = result.endpoint else { return }
-        guard name.uppercased().hasPrefix("PBLR-") else { return }
+        guard case let .service(name, type, _, _) = result.endpoint else { return }
 
-        // The mDNS hostname for a Peblar charger is the service name + ".local"
-        // (must match `hostname` when deduplicating — `name` alone is not the same string).
-        let hostname = "\(name).local"
-        guard !discoveredChargers.contains(where: { $0.hostname == hostname }) else { return }
+        let typeLower = type.lowercased()
+        let isHttp = typeLower.contains("_http._tcp")
+        let isPblr = typeLower.contains("_pblr._tcp")
+        guard isHttp || isPblr else { return }
+
+        // `_pblr._tcp` is Peblar-specific (firmware 1.8+), no extra filtering.
+        // `_http._tcp` is generic; only accept chargers with PBLR- instance names.
+        if isHttp && !name.uppercased().hasPrefix("PBLR-") { return }
+
+        let hostname = canonicalHostname(fromInstanceName: name)
+        guard !seenHostnames.contains(hostname) else { return }
+        seenHostnames.insert(hostname)
 
         // Extract TXT record fields.
         // NWTXTRecord.dictionary is [String: Substring?]; subscript returns
@@ -124,5 +127,43 @@ final class ChargerDiscovery: ObservableObject {
             softwareVersion: softwareVersion
         )
         discoveredChargers.append(charger)
+    }
+
+    /// Normalized host for deduplication (trailing dots removed), e.g. `PBLR-123.local`.
+    private func canonicalHostname(fromInstanceName name: String) -> String {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let withLocal: String
+        if trimmed.lowercased().hasSuffix(".local") {
+            withLocal = trimmed
+        } else {
+            withLocal = "\(trimmed).local"
+        }
+        var host = withLocal
+        while host.last == "." {
+            host.removeLast()
+        }
+        return host
+    }
+
+    private func handleBrowserState(_ state: NWBrowser.State) {
+        switch state {
+        case .failed(let error):
+            cancelBrowsers()
+            if case let .dns(code) = error, code == -65555 {
+                // kDNSServiceErr_NoAuth — local network permission denied.
+                isPermissionDenied = true
+                scanError = "Local network access is required to discover chargers."
+            } else {
+                scanError = error.localizedDescription
+            }
+            isScanning = false
+        case .cancelled:
+            isScanning = false
+        case .ready:
+            scanError = nil
+            isPermissionDenied = false
+        default:
+            break
+        }
     }
 }

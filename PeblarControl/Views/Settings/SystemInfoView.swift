@@ -70,7 +70,10 @@ struct SystemInfoView: View {
 
                     Section("Hardware Ratings") {
                         LabeledContent("Max current", value: "\(info.hardwareMaxCurrent) A")
-                        LabeledContent("Fixed cable rating", value: "\(info.hardwareFixedCableRating) A")
+                        LabeledContent(
+                            "Fixed cable rating",
+                            value: info.hardwareFixedCableRating.map { "\($0) A" } ?? "—"
+                        )
                         LabeledContent("Phase support", value: info.hardwareOneOrThreePhase == 1 ? "Single phase" : "Three phase")
                         capabilityRow("Can change phases", info.canChangeChargingPhases)
                         capabilityRow("Can charge 1-phase", info.canChargeSinglePhase)
