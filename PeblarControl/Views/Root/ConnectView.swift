@@ -149,7 +149,7 @@ struct ScanView: View {
                                 Label("Local network access denied", systemImage: "exclamationmark.triangle.fill")
                                     .foregroundStyle(.orange)
                                     .font(.subheadline.bold())
-                                Text("Allow Peblar Control to access your local network in Settings to discover chargers automatically.")
+                                Text(String(format: String(localized: String.LocalizationValue("Allow %@ to access your local network in Settings to discover chargers automatically.")), locale: .current, AppDisplayName.localized))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 Button {

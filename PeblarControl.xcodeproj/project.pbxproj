@@ -14,6 +14,7 @@
 		0F3C79F518E447C584F59714 /* ConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B5AFAC7ABE4200BF67D29F /* ConnectView.swift */; };
 		D8E9F0A1B2C34D5E6F708192 /* PeblarConnectHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E9F0A1B2C34D5E6F708193 /* PeblarConnectHeaderView.swift */; };
 		B1C2D3E4F5A6478990ABCDEF0 /* PeblarErrorPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1C2D3E4F5A6478990ABCDEF1 /* PeblarErrorPresentation.swift */; };
+		E5F60718293A4B5C6D708090A02 /* AppDisplayName.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F60718293A4B5C6D708090A01 /* AppDisplayName.swift */; };
 		D3C4B5A6978890A1B2C3D4E1 /* PeblarMeterNumberFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C4B5A6978890A1B2C3D4E2 /* PeblarMeterNumberFormat.swift */; };
 		C3D4E5F60718293A4B5C6D001 /* PeblarMeterNumberFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3C4B5A6978890A1B2C3D4E2 /* PeblarMeterNumberFormat.swift */; };
 		F7E8D9C0B1A243658190ABCD0 /* PeblarFeedbackReporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7E8D9C0B1A243658190ABCD1 /* PeblarFeedbackReporter.swift */; };
@@ -24,6 +25,8 @@
 		A3B4C5D6E7F8901234567890A /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A3B4C5D6E7F8901234567890B /* Localizable.xcstrings */; };
 		A3B4C5D6E7F8901234567890C /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A3B4C5D6E7F8901234567890B /* Localizable.xcstrings */; };
 		A3B4C5D6E7F8901234567890D /* AppShortcuts.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A3B4C5D6E7F8901234567890E /* AppShortcuts.xcstrings */; };
+		A4B5C6D7E8F9012345678C01 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A4B5C6D7E8F9012345678A01 /* InfoPlist.strings */; };
+		A4B5C6D7E8F9012345678C02 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A4B5C6D7E8F9012345678B01 /* InfoPlist.strings */; };
 		22D8A9FE68274BD1B6A74DD0 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A790E589CB434D9DA0326838 /* KeychainService.swift */; };
 		2569438400504B218921D894 /* RFIDTokensView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7658E86EDB4BB0976AE11B /* RFIDTokensView.swift */; };
 		27F1845C2ACE4BA7B336EB64 /* EVInterfaceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F619040D9C04922935096D9 /* EVInterfaceView.swift */; };
@@ -142,6 +145,7 @@
 		9DDCBE2937B842B2A24326C2 /* SystemModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemModels.swift; sourceTree = "<group>"; };
 		9EEA68A7F9D74648B5227303 /* SystemInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemInfoView.swift; sourceTree = "<group>"; };
 		B1C2D3E4F5A6478990ABCDEF1 /* PeblarErrorPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarErrorPresentation.swift; sourceTree = "<group>"; };
+		E5F60718293A4B5C6D708090A01 /* AppDisplayName.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDisplayName.swift; sourceTree = "<group>"; };
 		D3C4B5A6978890A1B2C3D4E2 /* PeblarMeterNumberFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarMeterNumberFormat.swift; sourceTree = "<group>"; };
 		F7E8D9C0B1A243658190ABCD1 /* PeblarFeedbackReporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarFeedbackReporter.swift; sourceTree = "<group>"; };
 		A3B4C5D6E7F8901234567890B /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
@@ -185,7 +189,44 @@
 		F1A2B3C4D5E6F70809010203 /* MailComposeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailComposeView.swift; sourceTree = "<group>"; };
 		F1A2B3C4D5E6F70809010205 /* SupportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportView.swift; sourceTree = "<group>"; };
 		F1A2B3C4D5E6F70809010207 /* MessageUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MessageUI.framework; path = System/Library/Frameworks/MessageUI.framework; sourceTree = SDKROOT; };
+		A4B5C6D7E8F9012345678A11 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A4B5C6D7E8F9012345678A12 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A4B5C6D7E8F9012345678A13 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A4B5C6D7E8F9012345678A14 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A4B5C6D7E8F9012345678A15 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A4B5C6D7E8F9012345678B11 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A4B5C6D7E8F9012345678B12 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A4B5C6D7E8F9012345678B13 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A4B5C6D7E8F9012345678B14 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A4B5C6D7E8F9012345678B15 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXVariantGroup section */
+		A4B5C6D7E8F9012345678A01 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A4B5C6D7E8F9012345678A11 /* en */,
+				A4B5C6D7E8F9012345678A12 /* nl */,
+				A4B5C6D7E8F9012345678A13 /* fr */,
+				A4B5C6D7E8F9012345678A14 /* de */,
+				A4B5C6D7E8F9012345678A15 /* es */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		A4B5C6D7E8F9012345678B01 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A4B5C6D7E8F9012345678B11 /* en */,
+				A4B5C6D7E8F9012345678B12 /* nl */,
+				A4B5C6D7E8F9012345678B13 /* fr */,
+				A4B5C6D7E8F9012345678B14 /* de */,
+				A4B5C6D7E8F9012345678B15 /* es */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		8686D1960CE04496858910F3 /* Frameworks */ = {
@@ -347,6 +388,7 @@
 			isa = PBXGroup;
 			children = (
 				B1C2D3E4F5A6478990ABCDEF1 /* PeblarErrorPresentation.swift */,
+				E5F60718293A4B5C6D708090A01 /* AppDisplayName.swift */,
 				D3C4B5A6978890A1B2C3D4E2 /* PeblarMeterNumberFormat.swift */,
 			);
 			path = Utilities;
@@ -368,6 +410,7 @@
 				1B5D95541610458FB275F21C /* Preview Content */,
 				A3B4C5D6E7F8901234567890B /* Localizable.xcstrings */,
 				A3B4C5D6E7F8901234567890E /* AppShortcuts.xcstrings */,
+				A4B5C6D7E8F9012345678A01 /* InfoPlist.strings */,
 				B202A9893A294394A3112148 /* PeblarControl.entitlements */,
 				3837D1951B5A4B6F8DB40047 /* Info.plist */,
 			);
@@ -403,6 +446,7 @@
 				335D41CEAC844533884FC723 /* PeblarWidgets.swift */,
 				53257802065649128283AC61 /* PeblarWidgets.entitlements */,
 				AF9E1C6B3D2047F8A2D94E51 /* PeblarWidgetsInfo.plist */,
+				A4B5C6D7E8F9012345678B01 /* InfoPlist.strings */,
 			);
 			path = Widgets;
 			sourceTree = "<group>";
@@ -598,6 +642,7 @@
 				71767D17FE2F42AEB1425E19 /* Assets.xcassets in Resources */,
 				A3B4C5D6E7F8901234567890A /* Localizable.xcstrings in Resources */,
 				A3B4C5D6E7F8901234567890D /* AppShortcuts.xcstrings in Resources */,
+				A4B5C6D7E8F9012345678C01 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -606,6 +651,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A3B4C5D6E7F8901234567890C /* Localizable.xcstrings in Resources */,
+				A4B5C6D7E8F9012345678C02 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -618,6 +664,7 @@
 			files = (
 				F5310C36ABE04C6BADC170D6 /* PeblarControlApp.swift in Sources */,
 				B1C2D3E4F5A6478990ABCDEF0 /* PeblarErrorPresentation.swift in Sources */,
+				E5F60718293A4B5C6D708090A02 /* AppDisplayName.swift in Sources */,
 				D3C4B5A6978890A1B2C3D4E1 /* PeblarMeterNumberFormat.swift in Sources */,
 				F7E8D9C0B1A243658190ABCD0 /* PeblarFeedbackReporter.swift in Sources */,
 				FDC8EA780D5944799FA118E2 /* AppEnvironment.swift in Sources */,
@@ -744,7 +791,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 67;
+				CURRENT_PROJECT_VERSION = 70;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				EXTENSION_SAFE_API_ONLY = YES;
 				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;
@@ -829,7 +876,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 67;
+				CURRENT_PROJECT_VERSION = 70;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				INFOPLIST_FILE = PeblarControl/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -852,7 +899,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControlDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 67;
+				CURRENT_PROJECT_VERSION = 70;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				INFOPLIST_FILE = PeblarControl/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -875,7 +922,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 67;
+				CURRENT_PROJECT_VERSION = 70;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				EXTENSION_SAFE_API_ONLY = YES;
 				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;

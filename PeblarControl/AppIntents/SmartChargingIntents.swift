@@ -99,7 +99,12 @@ enum PeblarIntentError: Error, CustomLocalizedStringResourceConvertible {
     var localizedStringResource: LocalizedStringResource {
         switch self {
         case .noCredentials:
-            return "No charger credentials found. Open Peblar Control and connect to your charger first."
+            let message = String(
+                format: String(localized: String.LocalizationValue("No charger credentials found. Open %@ and connect to your charger first.")),
+                locale: .current,
+                AppDisplayName.localized
+            )
+            return LocalizedStringResource(stringLiteral: message)
         }
     }
 }

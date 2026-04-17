@@ -1,4 +1,4 @@
-# Peblar Control → App Store Connect checklist
+# Control my Peblar → App Store Connect checklist
 
 Short mapping from **this app’s behavior** to what you must complete in [App Store Connect](https://appstoreconnect.apple.com). Full field reference: [Required, localizable, and editable properties](https://developer.apple.com/help/app-store-connect/reference/app-information/required-localizable-and-editable-properties).
 
@@ -69,8 +69,8 @@ Tick items in ASC when you ship; this file is not a substitute for ASC validatio
 
 ## Suggested **Review notes** snippet (adapt)
 
-> Peblar Control manages a Peblar EV charger on the **local network**. The user enters the charger IP/hostname and password. The app uses **local network** and **Bonjour** only to discover/connect to the charger. Data goes to the user’s charger over **HTTP** on the LAN, not to our servers. **Widgets** use the same credentials from the keychain (App Group) to refresh status. Testing: [describe your Peblar test device / network or TestFlight tester setup].
+> Control my Peblar manages a Peblar EV charger on the **local network**. The user enters the charger IP/hostname and password. The app uses **local network** and **Bonjour** only to discover/connect to the charger. Data goes to the user’s charger over **HTTP** on the LAN, not to our servers. **Widgets** use the same credentials from the keychain (App Group) to refresh status. Testing: [describe your Peblar test device / network or TestFlight tester setup].
 
 ---
 
-*Last updated from codebase scan: Peblar Control iOS app + widget extension.*
+*Last updated from codebase scan: Control my Peblar iOS app + widget extension.*

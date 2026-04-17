@@ -9,7 +9,7 @@ struct PeblarConnectHeaderView: View {
                 .foregroundStyle(.green)
                 .padding(.top, 40)
 
-            Text("Peblar Control")
+            Text(verbatim: AppDisplayName.localized)
                 .font(.largeTitle.bold())
 
             Text("Connect to your Peblar EV charger")

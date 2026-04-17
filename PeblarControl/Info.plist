@@ -12,6 +12,8 @@
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Control my Peblar</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -32,7 +34,7 @@
 		<string>_pblr._tcp</string>
 	</array>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Peblar Control needs local network access to discover and communicate with your Peblar EV charger.</string>
+	<string>Control my Peblar needs local network access to discover and communicate with your Peblar EV charger.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

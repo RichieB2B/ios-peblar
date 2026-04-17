@@ -131,9 +131,11 @@ struct SystemInfoView: View {
 
     @ViewBuilder
     private var appSection: some View {
-        Section("Peblar Control App") {
+        Section {
             LabeledContent("Version", value: peblarAppVersion)
             LabeledContent("Build", value: peblarAppBuild)
+        } header: {
+            Text(String(format: String(localized: String.LocalizationValue("%@ App")), locale: .current, AppDisplayName.localized))
         }
     }
 
