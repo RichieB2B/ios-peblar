@@ -222,7 +222,8 @@ private struct EVStatusCard: View {
     }
 
     private var lockToggleVisible: Bool {
-        appEnv.userConfig?.userKeepSocketLocked != nil || appEnv.evInterface?.lockState != nil
+        guard appEnv.hardwareHasSocket == true else { return false }
+        return appEnv.userConfig?.userKeepSocketLocked != nil || appEnv.evInterface?.lockState != nil
     }
 
     private var lockToggleBinding: Binding<Bool> {

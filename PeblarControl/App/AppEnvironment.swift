@@ -46,6 +46,8 @@ final class AppEnvironment {
     var evInterface: PeblarEVInterface?
     var health: PeblarHealth?
     var userConfig: PeblarUserConfiguration?
+    /// From `GET .../system/info` (`HwHasSocket`). Used to hide socket-only UI (e.g. lock) on fixed-cable units.
+    var hardwareHasSocket: Bool?
     var activeSessionAuthToken: String?
     var activeSessionAuthDescription: String?
     /// Unix epoch seconds at which the active charging session started.
@@ -141,6 +143,7 @@ final class AppEnvironment {
         evInterface = nil
         health = nil
         userConfig = nil
+        hardwareHasSocket = nil
         activeSessionAuthToken = nil
         activeSessionAuthDescription = nil
         activeSessionStartTime = nil
@@ -228,6 +231,7 @@ final class AppEnvironment {
         activeSessionAuthDescription = "Demo RFID Tag"
         activeSessionStartTime = Int(Date().addingTimeInterval(-3_600).timeIntervalSince1970)
         lastMeterEnergySessionWh = meter?.energySession
+        hardwareHasSocket = true
     }
 
     func exitDemoMode() {
@@ -248,13 +252,26 @@ final class AppEnvironment {
         activeSessionStartTime = nil
         cachedChargingRfidTokens = nil
         lastMeterEnergySessionWh = nil
+        hardwareHasSocket = nil
     }
 
     // MARK: - Data Refresh
 
+    /// Populates `hardwareHasSocket` once per connection from system information.
+    func ensureHardwareHasSocket() async {
+        if isDemoMode { return }
+        guard hardwareHasSocket == nil, let session else { return }
+        do {
+            hardwareHasSocket = try await session.systemInformation().hardwareHasSocket
+        } catch {
+            PeblarErrorPresentation.log(error, context: "ensureHardwareHasSocket")
+        }
+    }
+
     func refreshDashboard() async {
         if isDemoMode { return }
         guard let api = apiClient else { return }
+        await ensureHardwareHasSocket()
         dashboardRefreshError = nil
         var firstFailureMessage: String?
 
@@ -375,6 +392,7 @@ final class AppEnvironment {
     func refreshUserConfig() async {
         if isDemoMode { return }
         guard let session else { return }
+        await ensureHardwareHasSocket()
         do {
             userConfig = try await session.userConfiguration()
             userConfigRefreshError = nil

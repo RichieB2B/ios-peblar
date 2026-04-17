@@ -133,7 +133,7 @@ struct UserConfigView: View {
                         }
                     }
 
-                    if config.userKeepSocketLocked != nil {
+                    if appEnv.hardwareHasSocket == true, config.userKeepSocketLocked != nil {
                         Section {
                             Toggle(
                                 "Keep socket locked",
@@ -210,7 +210,7 @@ struct UserConfigView: View {
                     }
 
                     Section("Security & Access") {
-                        if config.userKeepSocketLocked == nil {
+                        if appEnv.hardwareHasSocket == true, config.userKeepSocketLocked == nil {
                             LabeledContent("Keep socket locked", value: "—")
                         }
                         LabeledContent("Charge without auth", value: config.sessionManagerChargeWithoutAuth ? "Yes" : "No")

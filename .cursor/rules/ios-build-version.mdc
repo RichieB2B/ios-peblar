@@ -1,9 +1,19 @@
 ---
-description: Bump iOS build number when changing app code
+description: Read before Swift/app changes; bump iOS build when changing app code
 alwaysApply: true
 ---
 
 # iOS build number (`CURRENT_PROJECT_VERSION`)
+
+## Agent workflow (mandatory)
+
+**Before you edit any Swift** under `PeblarControl/` or `Sources/` (or before changing app `Info.plist`, widget/app **entitlements**, or `project.pbxproj` settings for Peblar targets), use the **Read** tool on this file:
+
+`.cursor/rules/ios-build-version.mdc`
+
+Do that **in the same task**, before applying edits, so build-bump rules are fresh in context. Skipping this read is not allowed when Swift or shipped app config changes.
+
+---
 
 Whenever you change **application code or iOS app configuration** for this project (e.g. Swift under `PeblarControl/`, app `Info.plist`, app or widget **entitlements**, `project.pbxproj` app settings, or assets that ship in the app), **increment `CURRENT_PROJECT_VERSION`** in `PeblarControl.xcodeproj/project.pbxproj` for **both** Debug and Release build configurations of the **PeblarControl** target **and** the **PeblarWidgets** extension target (search for `CURRENT_PROJECT_VERSION` and keep all four values in sync).
 
