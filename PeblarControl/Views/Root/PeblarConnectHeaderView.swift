@@ -6,7 +6,7 @@ struct PeblarConnectHeaderView: View {
         VStack(spacing: 12) {
             Image(systemName: "ev.charger.fill")
                 .font(.system(size: 64))
-                .foregroundStyle(.green)
+                .foregroundStyle(Color("BrandOrange"))
                 .padding(.top, 40)
 
             Text(verbatim: AppDisplayName.localized)
