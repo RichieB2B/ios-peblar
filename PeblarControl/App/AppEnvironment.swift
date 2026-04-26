@@ -53,8 +53,12 @@ final class AppEnvironment {
     /// Unix epoch seconds at which the active charging session started.
     var activeSessionStartTime: Int?
     private var cachedChargingRfidTokens: [PeblarRfidToken]?
+    private var lastActiveSessionDetailsRefresh: Date?
+    private var lastChargingRfidTokensRefresh: Date?
     /// Last `PeblarMeter.energySession` (Wh) from a successful meter read; used to detect a new session when the value drops.
     private var lastMeterEnergySessionWh: Int?
+
+    private static let activeSessionDetailsRefreshInterval: TimeInterval = 60 * 60
 
     private static let meterHistoryTimestampFormatter: ISO8601DateFormatter = {
         let formatter = ISO8601DateFormatter()
@@ -148,6 +152,8 @@ final class AppEnvironment {
         activeSessionAuthDescription = nil
         activeSessionStartTime = nil
         cachedChargingRfidTokens = nil
+        lastActiveSessionDetailsRefresh = nil
+        lastChargingRfidTokensRefresh = nil
         lastMeterEnergySessionWh = nil
         KeychainService.deleteCredentials()
         WidgetCenter.shared.reloadAllTimelines()
@@ -230,6 +236,8 @@ final class AppEnvironment {
         activeSessionAuthToken = "04A1B2C3D4E5F6"
         activeSessionAuthDescription = "Demo RFID Tag"
         activeSessionStartTime = Int(Date().addingTimeInterval(-3_600).timeIntervalSince1970)
+        lastActiveSessionDetailsRefresh = nil
+        lastChargingRfidTokensRefresh = nil
         lastMeterEnergySessionWh = meter?.energySession
         hardwareHasSocket = true
     }
@@ -251,6 +259,8 @@ final class AppEnvironment {
         activeSessionAuthDescription = nil
         activeSessionStartTime = nil
         cachedChargingRfidTokens = nil
+        lastActiveSessionDetailsRefresh = nil
+        lastChargingRfidTokensRefresh = nil
         lastMeterEnergySessionWh = nil
         hardwareHasSocket = nil
     }
@@ -291,6 +301,8 @@ final class AppEnvironment {
                 activeSessionAuthDescription = nil
                 activeSessionStartTime = nil
                 cachedChargingRfidTokens = nil
+                lastActiveSessionDetailsRefresh = nil
+                lastChargingRfidTokensRefresh = nil
             }
             lastMeterEnergySessionWh = newMeter.energySession
         } catch {
@@ -309,13 +321,24 @@ final class AppEnvironment {
             activeSessionAuthDescription = nil
             activeSessionStartTime = nil
             cachedChargingRfidTokens = nil
+            lastActiveSessionDetailsRefresh = nil
+            lastChargingRfidTokensRefresh = nil
             lastMeterEnergySessionWh = nil
             return
         }
 
-        if cachedChargingRfidTokens == nil {
+        let now = Date()
+        let shouldRefreshActiveSessionDetails = lastActiveSessionDetailsRefresh.map {
+            now.timeIntervalSince($0) >= Self.activeSessionDetailsRefreshInterval
+        } ?? (activeSessionAuthToken != nil)
+        let shouldRefreshChargingRfidTokens = lastChargingRfidTokensRefresh.map {
+            now.timeIntervalSince($0) >= Self.activeSessionDetailsRefreshInterval
+        } ?? true
+
+        if cachedChargingRfidTokens == nil || shouldRefreshChargingRfidTokens {
             do {
                 cachedChargingRfidTokens = try await session.rfidTokens()
+                lastChargingRfidTokensRefresh = now
             } catch {
                 PeblarErrorPresentation.log(error, context: "refreshDashboard.rfidTokens")
             }
@@ -329,12 +352,11 @@ final class AppEnvironment {
             activeSessionAuthDescription = token.rfidTokenDescription
         }
 
-        // Keep token/description cached while charging; only resolve once per charging period.
-        if activeSessionAuthToken != nil {
+        // Keep token/description cached while charging; refresh active-session details hourly.
+        if activeSessionAuthToken != nil, !shouldRefreshActiveSessionDetails {
             return
         }
 
-        let now = Date()
         let startDate = now.addingTimeInterval(-48 * 60 * 60)
         let start = Self.meterHistoryTimestampFormatter.string(from: startDate)
         let stop = Self.meterHistoryTimestampFormatter.string(from: now)
@@ -344,21 +366,37 @@ final class AppEnvironment {
             meterHistory = try await session.meterHistory(start: start, stop: stop)
         } catch {
             PeblarErrorPresentation.log(error, context: "refreshDashboard.meterHistory")
+            if activeSessionAuthToken != nil {
+                lastActiveSessionDetailsRefresh = now
+            }
             meterHistory = nil
         }
 
         guard let sessions = meterHistory?.sessions else { return }
         guard let activeSession = sessions.last(where: {
             ($0.sessionStartTime != nil) && ($0.sessionEndTime == nil)
-        }) else { return }
+        }) else {
+            if activeSessionAuthToken != nil {
+                lastActiveSessionDetailsRefresh = now
+            }
+            return
+        }
         guard let authToken = activeSession.authToken?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !authToken.isEmpty else { return }
+              !authToken.isEmpty else {
+            if activeSessionAuthToken != nil {
+                lastActiveSessionDetailsRefresh = now
+            }
+            return
+        }
 
         activeSessionAuthToken = authToken
         activeSessionStartTime = activeSession.sessionStartTime
         if let token = cachedChargingRfidTokens?.first(where: { $0.rfidTokenUid.caseInsensitiveCompare(authToken) == .orderedSame }) {
             activeSessionAuthDescription = token.rfidTokenDescription
+        } else {
+            activeSessionAuthDescription = nil
         }
+        lastActiveSessionDetailsRefresh = now
     }
 
     /// Merges real-time power/energy from the connector WebSocket event into `meter`,
