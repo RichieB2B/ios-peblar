@@ -49,7 +49,7 @@ struct SystemStatusView: View {
                             LabeledContent("Warnings", value: "None")
                         } else {
                             ForEach(system.activeWarningCodes, id: \.self) { code in
-                                Label(code, systemImage: "exclamationmark.triangle.fill")
+                                Label("\(code)", systemImage: "exclamationmark.triangle.fill")
                                     .foregroundStyle(.orange)
                             }
                         }

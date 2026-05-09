@@ -96,7 +96,7 @@ public struct PeblarSystemInformation: Codable {
 
 public struct PeblarSystem: Codable {
     let activeErrorCodes: [String]
-    let activeWarningCodes: [String]
+    let activeWarningCodes: [Int]
     let cellularSignalStrength: Int?
     let firmwareVersion: String
     let forceSinglePhaseAllowed: Bool

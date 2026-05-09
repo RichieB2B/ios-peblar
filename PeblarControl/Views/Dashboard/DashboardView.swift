@@ -554,7 +554,7 @@ private struct AlertsCard: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.orange)
                     ForEach(system.activeWarningCodes, id: \.self) { code in
-                        Text(code).font(.caption).foregroundStyle(.orange)
+                        Text("\(code)").font(.caption).foregroundStyle(.orange)
                     }
                 }
             }
