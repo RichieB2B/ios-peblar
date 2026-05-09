@@ -14,6 +14,12 @@ final class PeblarSession {
     private let host: String
     private let passwordProvider: PeblarPasswordProvider
     private let session: URLSession
+    private var rootURL: URL {
+        guard let url = URL(string: "http://\(host)/") else {
+            preconditionFailure("Invalid charger host: \(host)")
+        }
+        return url
+    }
     private var baseURL: URL {
         guard let url = URL(string: "http://\(host)/api/v1/") else {
             preconditionFailure("Invalid charger host: \(host)")
@@ -74,6 +80,34 @@ final class PeblarSession {
 
     func networkConfiguration() async throws -> PeblarNetworkConfiguration {
         try await get(path: "config/network")
+    }
+
+    func systemStatusWarningLabels() async throws -> PeblarSystemStatusWarningLabels {
+        let html = try await getString(url: rootURL)
+        let scriptURLs = PeblarSystemStatusWarningLabelParser.scriptURLs(in: html, baseURL: rootURL)
+        var parsedLabels: [PeblarSystemStatusWarningLabels] = []
+        var firstScriptError: Error?
+
+        for scriptURL in scriptURLs {
+            do {
+                let javaScript = try await getString(url: scriptURL)
+                if let labels = PeblarSystemStatusWarningLabelParser.warningLabels(in: javaScript) {
+                    parsedLabels.append(labels)
+                }
+            } catch {
+                if firstScriptError == nil {
+                    firstScriptError = error
+                }
+            }
+        }
+
+        if let labels = parsedLabels.first {
+            return labels
+        }
+        if let firstScriptError {
+            throw firstScriptError
+        }
+        throw PeblarError.decodingFailed("No system_status warning labels found in charger web UI")
     }
 
     @discardableResult
@@ -147,6 +181,16 @@ final class PeblarSession {
     private func get<T: Decodable>(path: String) async throws -> T {
         let data = try await request(path: path, method: "GET", body: nil as Data?)
         return try decode(data, path: path)
+    }
+
+    private func getString(url: URL) async throws -> String {
+        var req = URLRequest(url: url)
+        req.httpMethod = "GET"
+        let data = try await execute(req)
+        guard let string = String(data: data, encoding: .utf8) else {
+            throw PeblarError.decodingFailed("Response from \(url.path) is not UTF-8 text")
+        }
+        return string
     }
 
     @discardableResult

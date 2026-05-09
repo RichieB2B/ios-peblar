@@ -43,6 +43,7 @@ final class AppEnvironment {
 
     var meter: PeblarMeter?
     var system: PeblarSystem?
+    var systemStatusWarningLabels = PeblarSystemStatusWarningLabels.empty
     var evInterface: PeblarEVInterface?
     var health: PeblarHealth?
     var userConfig: PeblarUserConfiguration?
@@ -84,6 +85,7 @@ final class AppEnvironment {
     func connect(host: String, password: String) async {
         isConnecting = true
         connectionError = nil
+        systemStatusWarningLabels = .empty
 
         let trimmedHost = host.trimmingCharacters(in: .whitespaces)
         let newSession = PeblarSession(host: trimmedHost, passwordProvider: Self.keychainPasswordProvider)
@@ -96,10 +98,12 @@ final class AppEnvironment {
                 token: token,
                 passwordProvider: Self.keychainPasswordProvider
             )
+            let warningLabels = await loadSystemStatusWarningLabels(from: newSession)
 
             self.session = newSession
             self.apiClient = newApiClient
             self.currentHost = trimmedHost
+            self.systemStatusWarningLabels = warningLabels
 
             KeychainService.saveCredentials(ChargerCredentials(host: trimmedHost, password: password))
             isConnected = true
@@ -144,6 +148,7 @@ final class AppEnvironment {
         isDemoMode = false
         meter = nil
         system = nil
+        systemStatusWarningLabels = .empty
         evInterface = nil
         health = nil
         userConfig = nil
@@ -185,6 +190,7 @@ final class AppEnvironment {
             productSerialNumber: "PBLR-DEMO-123456",
             uptime: 86_400, wlanSignalStrength: -42
         )
+        systemStatusWarningLabels = .empty
 
         evInterface = PeblarEVInterface(
             chargeCurrentLimit: 16_000, chargeCurrentLimitActual: 15_800,
@@ -252,6 +258,7 @@ final class AppEnvironment {
         userConfigRefreshError = nil
         meter = nil
         system = nil
+        systemStatusWarningLabels = .empty
         evInterface = nil
         health = nil
         userConfig = nil
@@ -266,6 +273,15 @@ final class AppEnvironment {
     }
 
     // MARK: - Data Refresh
+
+    private func loadSystemStatusWarningLabels(from session: PeblarSession) async -> PeblarSystemStatusWarningLabels {
+        do {
+            return try await session.systemStatusWarningLabels()
+        } catch {
+            PeblarErrorPresentation.log(error, context: "loadSystemStatusWarningLabels")
+            return .empty
+        }
+    }
 
     /// Populates `hardwareHasSocket` once per connection from system information.
     func ensureHardwareHasSocket() async {

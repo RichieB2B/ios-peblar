@@ -41,9 +41,9 @@ struct DashboardView: View {
 
                 // Errors & Warnings Card
                 if let system = appEnv.system,
-                   (!system.activeErrorCodes.isEmpty || !system.activeWarningCodes.isEmpty) {
+                   (!system.displayedActiveErrorCodes.isEmpty || !system.activeWarningCodes.isEmpty) {
                     NavigationLink { SystemStatusView() } label: {
-                        AlertsCard(system: system)
+                        AlertsCard(system: system, warningLabels: appEnv.systemStatusWarningLabels)
                     }
                     .buttonStyle(.plain)
                 }
@@ -537,16 +537,25 @@ private struct PhaseLabel: View {
 
 private struct AlertsCard: View {
     let system: PeblarSystem
+    let warningLabels: PeblarSystemStatusWarningLabels
 
     var body: some View {
         CardContainer {
             VStack(alignment: .leading, spacing: 8) {
-                if !system.activeErrorCodes.isEmpty {
+                let errorCodes = system.displayedActiveErrorCodes
+                if !errorCodes.isEmpty {
                     Label("Errors", systemImage: "exclamationmark.octagon.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.red)
-                    ForEach(system.activeErrorCodes, id: \.self) { code in
-                        Text(code).font(.caption).foregroundStyle(.red)
+                    ForEach(errorCodes, id: \.self) { code in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: String(code))
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                            Text(warningLabels.label(for: code) ?? "Unknown error")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
                 if !system.activeWarningCodes.isEmpty {
@@ -554,10 +563,18 @@ private struct AlertsCard: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.orange)
                     ForEach(system.activeWarningCodes, id: \.self) { code in
-                        Text("\(code)").font(.caption).foregroundStyle(.orange)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: String(code))
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                            Text(warningLabels.label(for: code) ?? "Unknown warning")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

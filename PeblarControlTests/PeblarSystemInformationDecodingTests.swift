@@ -69,3 +69,104 @@ final class PeblarSystemInformationDecodingTests: XCTestCase {
         """
     }
 }
+
+final class PeblarSystemStatusWarningLabelParserTests: XCTestCase {
+
+    func testExtractsScriptURLsFromIndexHTML() {
+        let html = #"""
+        <!doctype html>
+        <script defer="defer" src="/js/chunk-vendors.f64d90a6.js"></script>
+        <script defer="defer" src="/js/app.fef8777c.js"></script>
+        <script src="relative.js"></script>
+        """#
+        let urls = PeblarSystemStatusWarningLabelParser.scriptURLs(
+            in: html,
+            baseURL: URL(string: "http://charger.local/")!
+        )
+
+        XCTAssertEqual(urls.map(\.absoluteString), [
+            "http://charger.local/js/chunk-vendors.f64d90a6.js",
+            "http://charger.local/js/app.fef8777c.js",
+            "http://charger.local/relative.js",
+        ])
+    }
+
+    func testExtractsEnglishSystemStatusWarningLabels() throws {
+        let javaScript = #"""
+        common:{system_status:e=>{const{normalize:t}=e;return t(["Status des Systems"])}},
+        system_status:{1e4:e=>{const{normalize:t}=e;return t(["Zugangspunkt Kommunikation unterbrochen"])},10001:e=>{const{normalize:t}=e;return t(["Speicherplatz von offline OCPP Nachrichten ist voll"])}},
+        common:{system_status:e=>{const{normalize:t}=e;return t(["System Status"])}},
+        system_status:{1e4:e=>{const{normalize:t}=e;return t(["Backoffice communication lost"])},10001:e=>{const{normalize:t}=e;return t(["Offline OCPP message storage is full"])},10100:e=>{const{normalize:t}=e;return t(["Commissioning not completed"])}}
+        """#
+
+        let labels = try XCTUnwrap(PeblarSystemStatusWarningLabelParser.warningLabels(in: javaScript))
+
+        XCTAssertEqual(labels.label(for: 10_000), "Backoffice communication lost")
+        XCTAssertEqual(labels.label(for: 10_001), "Offline OCPP message storage is full")
+        XCTAssertEqual(labels.label(for: 10_100), "Commissioning not completed")
+    }
+}
+
+final class PeblarSystemDecodingTests: XCTestCase {
+
+    func testDecodesNumericActiveErrorCodesAsInts() throws {
+        let data = Data("""
+        {
+          "ActiveErrorCodes": [1006],
+          "ActiveWarningCodes": [10000],
+          "CellularSignalStrength": null,
+          "FirmwareVersion": "1.0.0",
+          "Force1PhaseAllowed": true,
+          "PhaseCount": 3,
+          "ProductPn": "PN",
+          "ProductSn": "SN",
+          "Uptime": 123,
+          "WlanSignalStrength": -42
+        }
+        """.utf8)
+
+        let system = try JSONDecoder().decode(PeblarSystem.self, from: data)
+
+        XCTAssertEqual(system.activeErrorCodes, [1006])
+        XCTAssertEqual(system.activeWarningCodes, [10000])
+    }
+
+    func testDecodesStringActiveErrorAndWarningCodesAsInts() throws {
+        let data = Data("""
+        {
+          "ActiveErrorCodes": ["1006"],
+          "ActiveWarningCodes": ["10000"],
+          "CellularSignalStrength": null,
+          "FirmwareVersion": "1.0.0",
+          "Force1PhaseAllowed": true,
+          "PhaseCount": 3,
+          "ProductPn": "PN",
+          "ProductSn": "SN",
+          "Uptime": 123,
+          "WlanSignalStrength": -42
+        }
+        """.utf8)
+
+        let system = try JSONDecoder().decode(PeblarSystem.self, from: data)
+
+        XCTAssertEqual(system.activeErrorCodes, [1006])
+        XCTAssertEqual(system.activeWarningCodes, [10000])
+    }
+
+    func testDisplayedActiveErrorCodesUsesNumericCodes() throws {
+        let system = PeblarSystem(
+            activeErrorCodes: [1006],
+            activeWarningCodes: [],
+            cellularSignalStrength: nil,
+            firmwareVersion: "1.0.0",
+            forceSinglePhaseAllowed: true,
+            phaseCount: 3,
+            productPartNumber: "PN",
+            productSerialNumber: "SN",
+            uptime: 123,
+            wlanSignalStrength: nil
+        )
+
+        XCTAssertEqual(system.displayedActiveErrorCodes, [1006])
+    }
+}

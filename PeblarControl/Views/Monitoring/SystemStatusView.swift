@@ -37,20 +37,42 @@ struct SystemStatusView: View {
                         }
                     }
                     Section("Status") {
-                        if system.activeErrorCodes.isEmpty {
-                            LabeledContent("Errors", value: "None")
-                        } else {
-                            ForEach(system.activeErrorCodes, id: \.self) { code in
-                                Label(code, systemImage: "exclamationmark.octagon.fill")
-                                    .foregroundStyle(.red)
+                        let errorCodes = system.displayedActiveErrorCodes
+                        let errorCodeStrings = errorCodes.map(String.init)
+                        LabeledContent("Errors", value: errorCodeStrings.isEmpty ? "None" : "")
+                        if !errorCodes.isEmpty {
+                            ForEach(errorCodes, id: \.self) { code in
+                                Label {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(verbatim: String(code))
+                                            .foregroundStyle(.red)
+                                        Text(appEnv.systemStatusWarningLabels.label(for: code) ?? "Unknown error")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                } icon: {
+                                    Image(systemName: "exclamationmark.octagon.fill")
+                                        .foregroundStyle(.red)
+                                }
                             }
                         }
-                        if system.activeWarningCodes.isEmpty {
-                            LabeledContent("Warnings", value: "None")
-                        } else {
-                            ForEach(system.activeWarningCodes, id: \.self) { code in
-                                Label("\(code)", systemImage: "exclamationmark.triangle.fill")
-                                    .foregroundStyle(.orange)
+                        let warningCodes = system.activeWarningCodes
+                        let warningCodeStrings = warningCodes.map(String.init)
+                        LabeledContent("Warnings", value: warningCodeStrings.isEmpty ? "None" : "")
+                        if !warningCodes.isEmpty {
+                            ForEach(warningCodes, id: \.self) { code in
+                                Label {
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(verbatim: String(code))
+                                            .foregroundStyle(.orange)
+                                        Text(appEnv.systemStatusWarningLabels.label(for: code) ?? "Unknown warning")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                } icon: {
+                                    Image(systemName: "exclamationmark.triangle.fill")
+                                        .foregroundStyle(.orange)
+                                }
                             }
                         }
                     }
