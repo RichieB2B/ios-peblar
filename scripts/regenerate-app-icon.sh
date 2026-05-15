@@ -28,6 +28,9 @@ swift "${ROOT}/scripts/render-app-icon-template.swift" "${TMP}"
   -gravity center -compose Over -composite \
   -depth 8 "PNG32:${OUT}"
 
+# App Store–friendly RGB only (no alpha plane). Opaque icons still carried PNG alpha otherwise.
+"${MAGICK}" "${OUT}" -strip -alpha off -type TrueColor "PNG24:${OUT}"
+
 cp "${OUT}" "${ROOT}/peblarcontrol.com/AppIcon.png"
 
 rm -f "${TMP}" "${WHITE}"
