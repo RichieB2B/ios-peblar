@@ -102,10 +102,22 @@ struct UpdateView: View {
         successMessage = nil
 
         let host = appEnv.currentHost
+        let statusGate = FirmwareUpdateStatusGate()
 
         // Open the websocket stream before triggering the HTTP request so we
         // don't miss status events that arrive immediately after the update POST.
+        // Ignore terminal statuses until the update POST succeeds so a replayed
+        // status from a previous run is not shown on the next attempt.
         let wsStream = PeblarFirmwareUpdateStatusWebSocket.events(host: host)
+        let statusMonitor = Task<FirmwareUpdateStatus?, Never> {
+            for await event in wsStream {
+                if let status = await statusGate.terminalStatusIfAccepting(from: event) {
+                    return status
+                }
+            }
+            return nil
+        }
+        defer { statusMonitor.cancel() }
 
         do {
             try await session.update(packageType: packageType)
@@ -115,16 +127,11 @@ struct UpdateView: View {
             return
         }
 
+        await statusGate.beginAcceptingTerminalStatuses()
+
         // Wait for a terminal fwupdate status event (max 5 minutes).
         let terminalStatus: FirmwareUpdateStatus? = await withTaskGroup(of: FirmwareUpdateStatus?.self) { group in
-            group.addTask {
-                for await event in wsStream {
-                    guard event.type == "event" else { continue }
-                    let status = FirmwareUpdateStatus(rawValue: event.data.status)
-                    if status.isTerminal { return status }
-                }
-                return nil
-            }
+            group.addTask { await statusMonitor.value }
             group.addTask {
                 try? await Task.sleep(nanoseconds: 5 * 60 * 1_000_000_000)
                 return nil
@@ -150,5 +157,20 @@ struct UpdateView: View {
         }
 
         isUpdating = false
+    }
+}
+
+/// Ignores replayed terminal fwupdate statuses until the current update POST succeeds.
+private actor FirmwareUpdateStatusGate {
+    private var acceptingTerminalStatuses = false
+
+    func beginAcceptingTerminalStatuses() {
+        acceptingTerminalStatuses = true
+    }
+
+    func terminalStatusIfAccepting(from event: FirmwareUpdateStatusEvent) -> FirmwareUpdateStatus? {
+        guard acceptingTerminalStatuses, event.type == "event" else { return nil }
+        let status = FirmwareUpdateStatus(rawValue: event.data.status)
+        return status.isTerminal ? status : nil
     }
 }
