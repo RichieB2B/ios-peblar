@@ -63,6 +63,7 @@
 		B7C6D5E4F3A29180716253A2 /* NetworkView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C6D5E4F3A29180716253A1 /* NetworkView.swift */; };
 		C1D2E3F405162738495A6B702 /* PeblarNetworkStatusWebSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1D2E3F405162738495A6B701 /* PeblarNetworkStatusWebSocket.swift */; };
 		E2F3A4B5C6D7E8F901234567A /* PeblarConnectorWebSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F3A4B5C6D7E8F901234567B /* PeblarConnectorWebSocket.swift */; };
+		F1A2B3C4D5E67890A1B2C3D5 /* PeblarFirmwareUpdateStatusWebSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A2B3C4D5E67890A1B2C3D4 /* PeblarFirmwareUpdateStatusWebSocket.swift */; };
 		C35856833D9B40D2A41B516D /* ChargerCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D33B77026A94565B4F9BD52 /* ChargerCredentials.swift */; };
 		C7CC78180F834A76AC6CBEE8 /* ChargingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6FBC1F6B524252B36421D7 /* ChargingModels.swift */; };
 		D1C74D064737449BB14BF60C /* SystemModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DDCBE2937B842B2A24326C2 /* SystemModels.swift */; };
@@ -82,6 +83,7 @@
 		A1B2C3D4E5F678901234567827 /* PeblarErrorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F678901234567826 /* PeblarErrorTests.swift */; };
 		A1B2C3D4E5F678901234567829 /* DiscoveredChargerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F678901234567828 /* DiscoveredChargerTests.swift */; };
 		A1B2C3D4E5F67890123456782B /* PeblarSystemInformationDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F67890123456782A /* PeblarSystemInformationDecodingTests.swift */; };
+		B2C3D4E5F6A78901B2C3D4E6 /* FirmwareUpdateStatusTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A78901B2C3D4E5 /* FirmwareUpdateStatusTests.swift */; };
 		A1B2C3D4E5F678901234567835 /* PeblarControlUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F678901234567834 /* PeblarControlUITests.swift */; };
 /* End PBXBuildFile section */
 
@@ -160,6 +162,7 @@
 		B7C6D5E4F3A29180716253A1 /* NetworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkView.swift; sourceTree = "<group>"; };
 		C1D2E3F405162738495A6B701 /* PeblarNetworkStatusWebSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarNetworkStatusWebSocket.swift; sourceTree = "<group>"; };
 		E2F3A4B5C6D7E8F901234567B /* PeblarConnectorWebSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarConnectorWebSocket.swift; sourceTree = "<group>"; };
+		F1A2B3C4D5E67890A1B2C3D4 /* PeblarFirmwareUpdateStatusWebSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarFirmwareUpdateStatusWebSocket.swift; sourceTree = "<group>"; };
 		CF6FBC1F6B524252B36421D7 /* ChargingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargingModels.swift; sourceTree = "<group>"; };
 		D03D1C134C8A4E84AECDA337 /* UserConfigView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserConfigView.swift; sourceTree = "<group>"; };
 		D1B8BEB5FFC44DA8BE96ACFA /* PeblarWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeblarWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -184,6 +187,7 @@
 		A1B2C3D4E5F678901234567826 /* PeblarErrorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarErrorTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F678901234567828 /* DiscoveredChargerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiscoveredChargerTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F67890123456782A /* PeblarSystemInformationDecodingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarSystemInformationDecodingTests.swift; sourceTree = "<group>"; };
+		B2C3D4E5F6A78901B2C3D4E5 /* FirmwareUpdateStatusTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirmwareUpdateStatusTests.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F678901234567831 /* PeblarControlUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PeblarControlUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D4E5F678901234567834 /* PeblarControlUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarControlUITests.swift; sourceTree = "<group>"; };
 		F1A2B3C4D5E6F70809010203 /* MailComposeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MailComposeView.swift; sourceTree = "<group>"; };
@@ -302,6 +306,7 @@
 				A1B2C3D4E5F678901234567826 /* PeblarErrorTests.swift */,
 				A1B2C3D4E5F678901234567828 /* DiscoveredChargerTests.swift */,
 				A1B2C3D4E5F67890123456782A /* PeblarSystemInformationDecodingTests.swift */,
+				B2C3D4E5F6A78901B2C3D4E5 /* FirmwareUpdateStatusTests.swift */,
 			);
 			path = PeblarControlTests;
 			sourceTree = "<group>";
@@ -337,6 +342,7 @@
 				D41560AB527B424EA868A4C5 /* PeblarSession.swift */,
 				C1D2E3F405162738495A6B701 /* PeblarNetworkStatusWebSocket.swift */,
 				E2F3A4B5C6D7E8F901234567B /* PeblarConnectorWebSocket.swift */,
+				F1A2B3C4D5E67890A1B2C3D4 /* PeblarFirmwareUpdateStatusWebSocket.swift */,
 				EACA3E912AF143719ABE1F36 /* PeblarAPIClient.swift */,
 				F7E8D9C0B1A243658190ABCD1 /* PeblarFeedbackReporter.swift */,
 			);
@@ -672,6 +678,7 @@
 				0C9140A23535428D98778DCE /* PeblarSession.swift in Sources */,
 				C1D2E3F405162738495A6B702 /* PeblarNetworkStatusWebSocket.swift in Sources */,
 				E2F3A4B5C6D7E8F901234567A /* PeblarConnectorWebSocket.swift in Sources */,
+				F1A2B3C4D5E67890A1B2C3D5 /* PeblarFirmwareUpdateStatusWebSocket.swift in Sources */,
 				65AEA100F6F04C1AA0223877 /* PeblarAPIClient.swift in Sources */,
 				C35856833D9B40D2A41B516D /* ChargerCredentials.swift in Sources */,
 				D1C74D064737449BB14BF60C /* SystemModels.swift in Sources */,
@@ -718,6 +725,7 @@
 				A1B2C3D4E5F678901234567827 /* PeblarErrorTests.swift in Sources */,
 				A1B2C3D4E5F678901234567829 /* DiscoveredChargerTests.swift in Sources */,
 				A1B2C3D4E5F67890123456782B /* PeblarSystemInformationDecodingTests.swift in Sources */,
+				B2C3D4E5F6A78901B2C3D4E6 /* FirmwareUpdateStatusTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -791,7 +799,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 88;
+				CURRENT_PROJECT_VERSION = 89;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				EXTENSION_SAFE_API_ONLY = YES;
 				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;
@@ -877,7 +885,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 88;
+				CURRENT_PROJECT_VERSION = 89;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				INFOPLIST_FILE = PeblarControl/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -901,7 +909,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControlDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 88;
+				CURRENT_PROJECT_VERSION = 89;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				INFOPLIST_FILE = PeblarControl/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -924,7 +932,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 88;
+				CURRENT_PROJECT_VERSION = 89;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				EXTENSION_SAFE_API_ONLY = YES;
 				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;

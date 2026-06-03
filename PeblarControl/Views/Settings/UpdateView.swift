@@ -100,12 +100,55 @@ struct UpdateView: View {
         isUpdating = true
         errorMessage = nil
         successMessage = nil
+
+        let host = appEnv.currentHost
+
+        // Open the websocket stream before triggering the HTTP request so we
+        // don't miss status events that arrive immediately after the update POST.
+        let wsStream = PeblarFirmwareUpdateStatusWebSocket.events(host: host)
+
         do {
             try await session.update(packageType: packageType)
-            successMessage = "\(packageType) update triggered successfully."
         } catch {
-            errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
+            errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
+            isUpdating = false
+            return
         }
+
+        // Wait for a terminal fwupdate status event (max 5 minutes).
+        let terminalStatus: FirmwareUpdateStatus? = await withTaskGroup(of: FirmwareUpdateStatus?.self) { group in
+            group.addTask {
+                for await event in wsStream {
+                    guard event.type == "event" else { continue }
+                    let status = FirmwareUpdateStatus(rawValue: event.data.status)
+                    if status.isTerminal { return status }
+                }
+                return nil
+            }
+            group.addTask {
+                try? await Task.sleep(nanoseconds: 5 * 60 * 1_000_000_000)
+                return nil
+            }
+            let result = await group.next() ?? nil
+            group.cancelAll()
+            return result
+        }
+
+        switch terminalStatus {
+        case .success:
+            successMessage = String(localized: "The charger is rebooting, this can take several minutes. If connected with the Wi-Fi hotspot, you might need to manually connect to the charger on your device again.")
+        case .downloadFailed:
+            errorMessage = String(localized: "Failed to download firmware update package. Please try again at a later time.")
+        case .notIdle:
+            errorMessage = String(localized: "The system is not in the correct state to perform a firmware update. If the system is currently charging a vehicle, please stop charging before performing the firmware update.")
+        case .swUpdate:
+            errorMessage = String(localized: "The uploaded firmware was not accepted by the charger.")
+        case .internalError:
+            errorMessage = String(localized: "An internal error occurred during the firmware update.")
+        case nil:
+            errorMessage = String(localized: "The update status could not be determined. Check the charger's status manually.")
+        }
+
         isUpdating = false
     }
 }

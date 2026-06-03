@@ -1,0 +1,7 @@
+{
+  "data": {
+    "status": "EFwUpdateErrNotIdle"
+  },
+  "topic": "/system/fwupdate/status",
+  "type": "event"
+}

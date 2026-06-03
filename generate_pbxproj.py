@@ -31,6 +31,8 @@ SOURCE_FILES = [
     ("PeblarSession.swift",      "Networking/PeblarSession.swift",  True),
     ("PeblarAPIClient.swift",    "Networking/PeblarAPIClient.swift", True),
     ("PeblarNetworkStatusWebSocket.swift", "Networking/PeblarNetworkStatusWebSocket.swift", True),
+    ("PeblarConnectorWebSocket.swift",     "Networking/PeblarConnectorWebSocket.swift",     True),
+    ("PeblarFirmwareUpdateStatusWebSocket.swift", "Networking/PeblarFirmwareUpdateStatusWebSocket.swift", True),
     # Models
     ("ChargerCredentials.swift", "Models/ChargerCredentials.swift", True),
     ("SystemModels.swift",       "Models/SystemModels.swift",       True),

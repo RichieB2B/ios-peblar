@@ -497,6 +497,47 @@ enum PeblarNetworkStatusInterface: String {
     case lte = "ELte"
 }
 
+// MARK: - Firmware update status (WebSocket /api/v1/ws, topic /system/fwupdate/status)
+
+public struct FirmwareUpdateStatusEvent: Decodable {
+    public let topic: String
+    public let type: String
+    public let data: FirmwareUpdateStatusData
+}
+
+public struct FirmwareUpdateStatusData: Decodable {
+    public let status: String
+}
+
+/// Maps a raw fwupdate status string to the corresponding localized string key.
+/// Derived from `Docs/ws/fwupdate-status-error.map` and the runtime mapping in the
+/// web UI's `FwUploadErrorNotification` component.
+public enum FirmwareUpdateStatus {
+    case success
+    case downloadFailed
+    case notIdle
+    case swUpdate
+    case internalError
+
+    public init(rawValue: String) {
+        switch rawValue {
+        case "EFwUpdateSuccess":           self = .success
+        case "EFwUpdateErrDownloadFailed": self = .downloadFailed
+        case "EFwUpdateErrNotIdle":        self = .notIdle
+        case "EFwUpdateErrSWUpdate":       self = .swUpdate
+        default:                           self = .internalError
+        }
+    }
+
+    /// Whether this status indicates the update completed (successfully or not).
+    public var isTerminal: Bool {
+        switch self {
+        case .success, .downloadFailed, .notIdle, .swUpdate, .internalError:
+            return true
+        }
+    }
+}
+
 // MARK: - API Token
 
 public struct PeblarApiToken: Codable {

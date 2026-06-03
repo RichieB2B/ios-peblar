@@ -1,0 +1,4 @@
+{
+  "action": "subscribe",
+  "topic": "/system/fwupdate/status"
+}

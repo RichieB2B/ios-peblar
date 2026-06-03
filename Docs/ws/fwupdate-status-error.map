@@ -1,0 +1,14 @@
+default
+dashboard.system.fw_upload_modal.error_messages.internal
+ 
+EFwUpdateErrDownloadFailed
+dashboard.system.fw_upload_modal.error_messages.download_failed
+
+EFwUpdateErrNotIdle
+dashboard.system.fw_upload_modal.error_messages.not_idle
+
+EFwUpdateErrSWUpdate
+dashboard.system.fw_upload_modal.error_messages.swu_update
+
+dashboard.system.rebooting_in_progress_text
+EFwUpdateSuccess
