@@ -83,130 +83,105 @@ final class FirmwareUpdateStatusMappingTests: XCTestCase {
 // MARK: - Docs/ui bundle string regression
 
 /// Reads Docs/ui/app.fef8777c.js (the charger's bundled web UI JavaScript) and verifies
-/// that the `fw_upload_modal.error_messages` strings we depend on have not changed.
-/// If these assertions fail, review the new strings and update Localizable.xcstrings accordingly.
+/// that the `fw_upload_modal.error_messages` strings in Localizable.xcstrings still match
+/// the bundled web UI source. If these assertions fail, review the new JS strings and
+/// update Localizable.xcstrings accordingly.
 final class FirmwareUpdateUIBundleRegressionTests: XCTestCase {
 
     private var jsContent: String = ""
+    private var stringCatalog: LocalizableStringCatalog!
+
+    /// Localization keys used by `UpdateView` for firmware update status messaging.
+    private static let firmwareUpdateMessageKeys: [(label: String, key: String)] = [
+        ("internal", "An internal error occurred during the firmware update."),
+        ("download_failed", "Failed to download firmware update package. Please try again at a later time."),
+        ("not_idle", "The system is not in the correct state to perform a firmware update. If the system is currently charging a vehicle, please stop charging before performing the firmware update."),
+        ("swu_update", "The uploaded firmware was not accepted by the charger."),
+        ("rebooting_in_progress_text", "The charger is rebooting, this can take several minutes. If connected with the Wi-Fi hotspot, you might need to manually connect to the charger on your device again."),
+    ]
+
+    /// Locales present in Docs/ui/app.fef8777c.js for fw_upload_modal.error_messages.
+    private static let webUIBundleLocales = ["en", "de", "fr", "nl"]
 
     override func setUpWithError() throws {
-        let testFileURL = URL(filePath: #file)
-        let projectRoot = testFileURL
-            .deletingLastPathComponent() // PeblarControlTests/
-            .deletingLastPathComponent() // project root
+        let projectRoot = URL(filePath: #file)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+
         let jsURL = projectRoot.appendingPathComponent("Docs/ui/app.fef8777c.js")
         jsContent = try String(contentsOf: jsURL, encoding: .utf8)
         XCTAssertFalse(jsContent.isEmpty, "Docs/ui/app.fef8777c.js is empty or missing")
+
+        let catalogURL = projectRoot.appendingPathComponent("PeblarControl/Localizable.xcstrings")
+        stringCatalog = try LocalizableStringCatalog(contentsOf: catalogURL)
     }
 
-    // MARK: English
-
-    func testEnglishInternalError() {
-        XCTAssertTrue(
-            jsContent.contains("An internal error occurred during the firmware update."),
-            "English 'internal' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
+    func testFirmwareUpdateStringsFromCatalogMatchWebUIBundle() throws {
+        for (label, key) in Self.firmwareUpdateMessageKeys {
+            for locale in Self.webUIBundleLocales {
+                let localized = try XCTUnwrap(
+                    stringCatalog.localizedString(key: key, locale: locale),
+                    "Missing \(locale) localization for '\(label)' in Localizable.xcstrings"
+                )
+                XCTAssertTrue(
+                    jsContent.contains(localized),
+                    "\(locale) '\(label)' from Localizable.xcstrings not found in Docs/ui/app.fef8777c.js"
+                )
+            }
+        }
     }
-
-    func testEnglishDownloadFailed() {
-        XCTAssertTrue(
-            jsContent.contains("Failed to download firmware update package. Please try again at a later time."),
-            "English 'download_failed' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    func testEnglishNotIdle() {
-        XCTAssertTrue(
-            jsContent.contains("The system is not in the correct state to perform a firmware update. If the system is currently charging a vehicle, please stop charging before performing the firmware update."),
-            "English 'not_idle' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    func testEnglishSWUpdate() {
-        XCTAssertTrue(
-            jsContent.contains("The uploaded firmware was not accepted by the charger."),
-            "English 'swu_update' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    func testEnglishRebootingInProgress() {
-        XCTAssertTrue(
-            jsContent.contains("The charger is rebooting, this can take several minutes."),
-            "English 'rebooting_in_progress_text' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    // MARK: German
-
-    func testGermanInternalError() {
-        XCTAssertTrue(
-            jsContent.contains("Während der Aktualisierung der Firmware ist ein interner Fehler aufgetreten."),
-            "German 'internal' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    func testGermanDownloadFailed() {
-        XCTAssertTrue(
-            jsContent.contains("Fehler beim Herunterladen des Firmware-Aktualisierungspakets."),
-            "German 'download_failed' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    func testGermanNotIdle() {
-        XCTAssertTrue(
-            jsContent.contains("Das System befindet sich nicht im korrekten Zustand, um die Firmware zu aktualisieren."),
-            "German 'not_idle' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    func testGermanSWUpdate() {
-        XCTAssertTrue(
-            jsContent.contains("Die hochgeladene Firmware wurde vom Ladegerät nicht akzeptiert."),
-            "German 'swu_update' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    // MARK: French
-
-    func testFrenchInternalError() {
-        XCTAssertTrue(
-            jsContent.contains("Une erreur interne s'est produite lors de la mise à jour du micrologiciel."),
-            "French 'internal' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    func testFrenchDownloadFailed() {
-        XCTAssertTrue(
-            jsContent.contains("Échec du téléchargement du package de mise à jour du micrologiciel."),
-            "French 'download_failed' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    func testFrenchNotIdle() {
-        XCTAssertTrue(
-            jsContent.contains("Le système n'est pas dans l'état correct pour effectuer une mise à jour du micrologiciel."),
-            "French 'not_idle' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    func testFrenchSWUpdate() {
-        XCTAssertTrue(
-            jsContent.contains("Le micrologiciel téléchargé n'a pas été accepté par la borne."),
-            "French 'swu_update' string changed or removed in Docs/ui/app.fef8777c.js"
-        )
-    }
-
-    // MARK: Spanish (absent from source bundle)
 
     /// Spanish `fw_upload_modal.error_messages` strings are not present in this JS bundle.
     /// If this test starts failing, the bundle now contains Spanish and Localizable.xcstrings
     /// should be updated to use the official strings instead of the self-translated ones.
-    func testSpanishFirmwareUpdateStringsAbsentFromBundle() {
-        // Probe with a distinctive Spanish phrase that would appear if the locale were added.
-        let spanishProbe = "actualización de firmware"
-        XCTAssertFalse(
-            jsContent.contains(spanishProbe),
-            "Spanish fw_upload_modal strings now appear in Docs/ui/app.fef8777c.js — update Localizable.xcstrings with the official translations."
-        )
+    func testSpanishFirmwareUpdateStringsAbsentFromWebUIBundle() throws {
+        for (label, key) in Self.firmwareUpdateMessageKeys {
+            let spanish = try XCTUnwrap(
+                stringCatalog.localizedString(key: key, locale: "es"),
+                "Missing es localization for '\(label)' in Localizable.xcstrings"
+            )
+            XCTAssertFalse(
+                jsContent.contains(spanish),
+                "Spanish '\(label)' from Localizable.xcstrings now appears in Docs/ui/app.fef8777c.js — update Localizable.xcstrings with the official translations."
+            )
+        }
+    }
+}
+
+// MARK: - Localizable.xcstrings loader
+
+private struct LocalizableStringCatalog {
+    private let entries: [String: Entry]
+
+    private struct Entry: Decodable {
+        let localizations: [String: Localization]?
+    }
+
+    private struct Localization: Decodable {
+        let stringUnit: StringUnit
+    }
+
+    private struct StringUnit: Decodable {
+        let value: String
+    }
+
+    private struct Root: Decodable {
+        let strings: [String: Entry]
+    }
+
+    init(contentsOf url: URL) throws {
+        let data = try Data(contentsOf: url)
+        entries = try JSONDecoder().decode(Root.self, from: data).strings
+    }
+
+    func localizedString(key: String, locale: String) -> String? {
+        guard let entry = entries[key] else { return nil }
+        if let localized = entry.localizations?[locale]?.stringUnit.value {
+            return localized
+        }
+        if locale == "en" {
+            return key
+        }
+        return nil
     }
 }

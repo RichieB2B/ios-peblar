@@ -2042,6 +2042,12 @@
             "state" : "translated",
             "value" : "Une erreur interne s'est produite lors de la mise à jour du micrologiciel."
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is een interne fout opgetreden tijdens de firmware-update."
+          }
         }
       }
     },
@@ -2070,6 +2076,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échec du téléchargement du package de mise à jour du micrologiciel. Veuillez réessayer ultérieurement."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het downloaden van het firmware-updatepakket is mislukt. Probeer het later opnieuw."
           }
         }
       }
@@ -2100,6 +2112,12 @@
             "state" : "translated",
             "value" : "La borne est en train de redémarrer, cela peut prendre plusieurs minutes. Si vous êtes connecté via le point d'accès Wi-Fi, vous devrez peut-être reconnecter manuellement la borne."
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het laadpunt wordt opnieuw opgestart, dit kan enkele minuten duren. Als je verbonden bent via de Wi-Fi hotspot, moet er mogelijk handmatig opnieuw verbonden worden met het laadpunt."
+          }
         }
       }
     },
@@ -2128,6 +2146,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le système n'est pas dans l'état correct pour effectuer une mise à jour du micrologiciel. Si le système est actuellement en train de charger un véhicule, veuillez arrêter la charge avant d'effectuer la mise à jour du micrologiciel."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het systeem is niet in de juiste staat om een firmware-update uit te voeren. Als het systeem momenteel een voertuig aan het laden is, stop dan met laden voordat u de firmware-update uitvoert."
           }
         }
       }
@@ -2158,6 +2182,12 @@
             "state" : "translated",
             "value" : "L'état de la mise à jour n'a pas pu être déterminé. Vérifiez manuellement l'état de la borne."
           }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De updatestatus kon niet worden bepaald. Controleer handmatig de status van het laadpunt."
+          }
         }
       }
     },
@@ -2186,6 +2216,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le micrologiciel téléchargé n'a pas été accepté par la borne."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De geüploade firmware is niet geaccepteerd door het laadpunt."
           }
         }
       }
