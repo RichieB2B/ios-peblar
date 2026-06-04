@@ -1,6 +1,6 @@
 import Foundation
 
-/// Aggregated charging energy and session counts grouped by authorisation token.
+/// Aggregated charging energy and session counts grouped by authorization token.
 struct MeterHistoryAuthAggregate: Identifiable {
     let authToken: String?
     var id: String { authToken ?? "__none__" }
@@ -58,7 +58,7 @@ enum MeterHistoryAnalytics {
 
     static func authLabel(token: String?, descriptions: [String: String]) -> String {
         guard let token, !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            return "No authorisation token"
+            return "No authorization token"
         }
         if let match = descriptions.first(where: { $0.key.caseInsensitiveCompare(token) == .orderedSame }),
            !match.value.isEmpty {

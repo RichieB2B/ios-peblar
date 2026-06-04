@@ -9,7 +9,7 @@ private enum WidgetDisplayName {
            !localized.isEmpty { return localized }
         if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String,
            !name.isEmpty { return name }
-        return "Control my Peblar"
+        return "EV Charge-R"
     }
 }
 

@@ -64,11 +64,11 @@ final class MeterHistoryAnalyticsTests: XCTestCase {
     func testAuthLabel() {
         XCTAssertEqual(
             MeterHistoryAnalytics.authLabel(token: nil, descriptions: [:]),
-            "No authorisation token"
+            "No authorization token"
         )
         XCTAssertEqual(
             MeterHistoryAnalytics.authLabel(token: "  ", descriptions: [:]),
-            "No authorisation token"
+            "No authorization token"
         )
         XCTAssertEqual(
             MeterHistoryAnalytics.authLabel(token: "abc", descriptions: ["ABC": "Home"]),

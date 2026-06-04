@@ -123,7 +123,7 @@ struct SessionHistoryView: View {
                             .padding(.vertical, 2)
                         }
                     } header: {
-                        Text("Energy by authorisation token")
+                        Text("Energy by authorization token")
                     }
                 }
             } else if let history, history.sessions.isEmpty, errorMessage == nil, !isLoading {

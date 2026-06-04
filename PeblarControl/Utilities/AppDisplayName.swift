@@ -12,6 +12,6 @@ enum AppDisplayName {
            !name.isEmpty {
             return name
         }
-        return "Control my Peblar"
+        return "EV Charge-R"
     }
 }
