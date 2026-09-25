@@ -7,6 +7,7 @@ enum SmartChargingMode: String, CaseIterable, Identifiable, Sendable {
     case fastSolar = "fast_solar"
     case smartSolar = "smart_solar"
     case pureSolar = "pure_solar"
+    case customSolar = "custom_solar"
     case scheduled = "scheduled"
 
     var id: String { rawValue }
@@ -17,6 +18,7 @@ enum SmartChargingMode: String, CaseIterable, Identifiable, Sendable {
         case .fastSolar: return "Fast Solar (grid + solar)"
         case .smartSolar: return "Smart Solar (optimized mix)"
         case .pureSolar: return "Pure Solar only"
+        case .customSolar: return "Custom Solar"
         case .scheduled: return "Scheduled charging"
         }
     }
@@ -27,6 +29,7 @@ enum SmartChargingMode: String, CaseIterable, Identifiable, Sendable {
         case .fastSolar: return "bolt.and.sparkles"
         case .smartSolar: return "sun.and.horizon.fill"
         case .pureSolar: return "sun.max.fill"
+        case .customSolar: return "slider.horizontal.3"
         case .scheduled: return "calendar.badge.clock"
         }
     }
@@ -36,6 +39,7 @@ enum SolarChargingMode: String, Codable {
     case maxSolar = "MaxSolar"
     case optimizedSolar = "OptimizedSolar"
     case pureSolar = "PureSolar"
+    case customSolar = "CustomSolar"
 }
 
 enum LedIntensityMode: String, Codable {
@@ -167,6 +171,7 @@ public struct PeblarUserConfiguration: Codable {
         case .maxSolar: return .fastSolar
         case .optimizedSolar: return .smartSolar
         case .pureSolar: return .pureSolar
+        case .customSolar: return .customSolar
         }
     }
 }
@@ -367,6 +372,8 @@ struct PeblarSmartChargingRequest: Encodable {
             solarChargingEnable = true; solarChargingMode = .optimizedSolar; scheduledChargingEnable = false
         case .pureSolar:
             solarChargingEnable = true; solarChargingMode = .pureSolar; scheduledChargingEnable = false
+        case .customSolar:
+            solarChargingEnable = true; solarChargingMode = .customSolar; scheduledChargingEnable = false
         }
     }
 }

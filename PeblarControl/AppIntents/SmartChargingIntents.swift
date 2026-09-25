@@ -32,6 +32,11 @@ extension SmartChargingMode: AppEnum {
                 subtitle: "Solar energy only",
                 image: .init(systemName: "sun.max.fill")
             ),
+            .customSolar: DisplayRepresentation(
+                title: "Custom Solar",
+                subtitle: "Use custom solar charging settings",
+                image: .init(systemName: "slider.horizontal.3")
+            ),
             .scheduled: DisplayRepresentation(
                 title: "Scheduled",
                 subtitle: "Charge at scheduled times",
