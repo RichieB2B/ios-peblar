@@ -22,3 +22,5 @@ Whenever you change **application code or iOS app configuration** for this proje
 - Bump **`MARKETING_VERSION`** only when shipping a new **user-facing version** (e.g. 1.0 → 1.1), not for every code change — update it on **PeblarControl** and **PeblarWidgets** targets together.
 
 The widget extension’s `PeblarControl/Widgets/PeblarWidgetsInfo.plist` uses `$(CURRENT_PROJECT_VERSION)` and `$(MARKETING_VERSION)`; the PeblarWidgets target must define the same values as the main app so App Store validation passes.
+
+> Canonical copy of this rule is `AGENTS.md` at the repo root. Keep the two in sync.

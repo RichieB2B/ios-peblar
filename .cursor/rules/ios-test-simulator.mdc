@@ -1,18 +1,18 @@
 ---
-description: Use iOS Simulator 26.5 when running xcodebuild tests or suggesting test commands
+description: Use iPhone 18 Pro Max (iOS 27.0) simulator when running xcodebuild tests or suggesting test commands
 alwaysApply: true
 ---
 
-# iOS testing simulator version
+# iOS testing simulator
 
-When running **automated tests** for this repo (`xcodebuild test`, suggesting invocations to the user, or validating simulator destinations), use **iOS Simulator OS 26.5**.
+When running **automated tests** for this repo (`xcodebuild test`, suggesting invocations to the user, or validating simulator destinations), use **iPhone 18 Pro Max on iOS Simulator 27.0**.
 
 **Preferred `xcodebuild` destination pattern:**
 
 ```bash
--destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5'
+-destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.0'
 ```
 
-If that device name is unavailable on the machine, pick any **iPhone** simulator that reports **OS 26.5** (check with `xcrun simctl list devices available 'iOS 26.5'`). Do **not** default to an older iOS runtime unless 26.5 is missing and the user agrees.
+If that device name is unavailable on the machine, pick any **iPhone** simulator that reports **OS 27.0** (check with `xcrun simctl list devices available 'iOS 27.0'`). Do **not** default to an older device or runtime unless 27.0 is missing and the user agrees.
 
 Do **not** change `IPHONEOS_DEPLOYMENT_TARGET` for this preference alone; deployment target stays independent of which simulator OS you test on.
