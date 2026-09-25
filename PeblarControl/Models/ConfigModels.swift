@@ -93,6 +93,12 @@ public struct PeblarUserConfiguration: Codable {
     let solarChargingEnabled: Bool
     let solarChargingMode: SolarChargingMode
     let solarChargingSource: String
+    /// `nil` when the key is absent (older firmware).
+    let solarChargingCustomAlwaysCharge: Bool?
+    /// `nil` when the key is absent (older firmware). Watts.
+    let solarChargingCustomPowerTarget: Int?
+    /// `nil` when the key is absent (older firmware). Watts.
+    let solarChargingCustomPowerThreshold: Int?
     let timeZone: String
     let userDefinedChargeLimitCurrent: Int
     let userDefinedChargeLimitCurrentAllowed: Bool
@@ -150,6 +156,9 @@ public struct PeblarUserConfiguration: Codable {
         case solarChargingEnabled = "SolarChargingEnable"
         case solarChargingMode = "SolarChargingMode"
         case solarChargingSource = "SolarChargingSource"
+        case solarChargingCustomAlwaysCharge = "SolarChargingCustomAlwaysCharge"
+        case solarChargingCustomPowerTarget = "SolarChargingCustomPowerTarget"
+        case solarChargingCustomPowerThreshold = "SolarChargingCustomPowerThreshold"
         case timeZone = "TimeZone"
         case userDefinedChargeLimitCurrent = "UserDefinedChargeLimitCurrent"
         case userDefinedChargeLimitCurrentAllowed = "UserDefinedChargeLimitCurrentAllowed"
@@ -222,6 +231,9 @@ public extension PeblarUserConfiguration {
             solarChargingEnabled: solarChargingEnabled,
             solarChargingMode: solarChargingMode,
             solarChargingSource: solarChargingSource,
+            solarChargingCustomAlwaysCharge: solarChargingCustomAlwaysCharge,
+            solarChargingCustomPowerTarget: solarChargingCustomPowerTarget,
+            solarChargingCustomPowerThreshold: solarChargingCustomPowerThreshold,
             timeZone: timeZone,
             userDefinedChargeLimitCurrent: userDefinedChargeLimitCurrent,
             userDefinedChargeLimitCurrentAllowed: userDefinedChargeLimitCurrentAllowed,
@@ -281,12 +293,77 @@ public extension PeblarUserConfiguration {
             solarChargingEnabled: solarChargingEnabled,
             solarChargingMode: solarChargingMode,
             solarChargingSource: solarChargingSource,
+            solarChargingCustomAlwaysCharge: solarChargingCustomAlwaysCharge,
+            solarChargingCustomPowerTarget: solarChargingCustomPowerTarget,
+            solarChargingCustomPowerThreshold: solarChargingCustomPowerThreshold,
             timeZone: timeZone,
             userDefinedChargeLimitCurrent: userDefinedChargeLimitCurrent,
             userDefinedChargeLimitCurrentAllowed: userDefinedChargeLimitCurrentAllowed,
             userDefinedHouseholdPowerLimit: limit ?? userDefinedHouseholdPowerLimit,
             userDefinedHouseholdPowerLimitAllowed: userDefinedHouseholdPowerLimitAllowed,
             userDefinedHouseholdPowerLimitEnabled: limitEnabled ?? userDefinedHouseholdPowerLimitEnabled,
+            userDefinedHouseholdPowerLimitSource: userDefinedHouseholdPowerLimitSource,
+            userKeepSocketLocked: userKeepSocketLocked,
+            vdePhaseImbalanceEnabled: vdePhaseImbalanceEnabled,
+            vdePhaseImbalanceLimit: vdePhaseImbalanceLimit,
+            webIfUpdateHelper: webIfUpdateHelper
+        )
+    }
+
+    /// Copy with updated Custom Solar options (e.g. after a PATCH in the app, or in demo mode).
+    func replacingSolarChargingCustom(alwaysCharge: Bool, powerTarget: Int, powerThreshold: Int) -> PeblarUserConfiguration {
+        PeblarUserConfiguration(
+            bopFallbackCurrent: bopFallbackCurrent,
+            bopHomeWizardAddress: bopHomeWizardAddress,
+            bopSource: bopSource,
+            connectedPhases: connectedPhases,
+            currentControlBopEnabled: currentControlBopEnabled,
+            currentControlBopFuseRating: currentControlBopFuseRating,
+            currentControlFixedChargeCurrentLimit: currentControlFixedChargeCurrentLimit,
+            groundMonitoring: groundMonitoring,
+            groupLoadBalancingEnabled: groupLoadBalancingEnabled,
+            groupLoadBalancingFallbackCurrent: groupLoadBalancingFallbackCurrent,
+            groupLoadBalancingGroupId: groupLoadBalancingGroupId,
+            groupLoadBalancingInterface: groupLoadBalancingInterface,
+            groupLoadBalancingMaxCurrent: groupLoadBalancingMaxCurrent,
+            groupLoadBalancingRole: groupLoadBalancingRole,
+            buzzerVolume: buzzerVolume,
+            ledIntensityManual: ledIntensityManual,
+            ledIntensityMax: ledIntensityMax,
+            ledIntensityMin: ledIntensityMin,
+            ledIntensityMode: ledIntensityMode,
+            localRestApiAccessMode: localRestApiAccessMode,
+            localRestApiAllowed: localRestApiAllowed,
+            localRestApiEnabled: localRestApiEnabled,
+            localSmartChargingAllowed: localSmartChargingAllowed,
+            modbusServerAccessMode: modbusServerAccessMode,
+            modbusServerAllowed: modbusServerAllowed,
+            modbusServerEnabled: modbusServerEnabled,
+            phaseRotation: phaseRotation,
+            powerLimitInputDi1Inverse: powerLimitInputDi1Inverse,
+            powerLimitInputDi1Limit: powerLimitInputDi1Limit,
+            powerLimitInputDi2Inverse: powerLimitInputDi2Inverse,
+            powerLimitInputDi2Limit: powerLimitInputDi2Limit,
+            powerLimitInputEnabled: powerLimitInputEnabled,
+            predefinedCpoName: predefinedCpoName,
+            scheduledChargingAllowed: scheduledChargingAllowed,
+            scheduledChargingEnabled: scheduledChargingEnabled,
+            seccOcppActive: seccOcppActive,
+            seccOcppUri: seccOcppUri,
+            sessionManagerChargeWithoutAuth: sessionManagerChargeWithoutAuth,
+            solarChargingAllowed: solarChargingAllowed,
+            solarChargingEnabled: solarChargingEnabled,
+            solarChargingMode: solarChargingMode,
+            solarChargingSource: solarChargingSource,
+            solarChargingCustomAlwaysCharge: alwaysCharge,
+            solarChargingCustomPowerTarget: powerTarget,
+            solarChargingCustomPowerThreshold: powerThreshold,
+            timeZone: timeZone,
+            userDefinedChargeLimitCurrent: userDefinedChargeLimitCurrent,
+            userDefinedChargeLimitCurrentAllowed: userDefinedChargeLimitCurrentAllowed,
+            userDefinedHouseholdPowerLimit: userDefinedHouseholdPowerLimit,
+            userDefinedHouseholdPowerLimitAllowed: userDefinedHouseholdPowerLimitAllowed,
+            userDefinedHouseholdPowerLimitEnabled: userDefinedHouseholdPowerLimitEnabled,
             userDefinedHouseholdPowerLimitSource: userDefinedHouseholdPowerLimitSource,
             userKeepSocketLocked: userKeepSocketLocked,
             vdePhaseImbalanceEnabled: vdePhaseImbalanceEnabled,
@@ -375,6 +452,19 @@ struct PeblarSmartChargingRequest: Encodable {
         case .customSolar:
             solarChargingEnable = true; solarChargingMode = .customSolar; scheduledChargingEnable = false
         }
+    }
+}
+
+/// PATCH body for the Custom Solar charging options.
+struct PeblarSolarChargingCustomRequest: Encodable {
+    let solarChargingCustomAlwaysCharge: Bool
+    let solarChargingCustomPowerTarget: Int
+    let solarChargingCustomPowerThreshold: Int
+
+    enum CodingKeys: String, CodingKey {
+        case solarChargingCustomAlwaysCharge = "SolarChargingCustomAlwaysCharge"
+        case solarChargingCustomPowerTarget = "SolarChargingCustomPowerTarget"
+        case solarChargingCustomPowerThreshold = "SolarChargingCustomPowerThreshold"
     }
 }
 
