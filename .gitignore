@@ -25,3 +25,4 @@ DerivedData/
 !default.perspectivev3
 build/
 .build/
+.swiftpm/
