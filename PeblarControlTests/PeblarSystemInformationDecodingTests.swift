@@ -170,3 +170,42 @@ final class PeblarSystemDecodingTests: XCTestCase {
         XCTAssertEqual(system.displayedActiveErrorCodes, [1006])
     }
 }
+
+@MainActor
+final class PeblarConnectorAPITests: XCTestCase {
+
+    func testUsesLegacyPathsBeforeFirmware110() {
+        XCTAssertEqual(
+            PeblarSession.connectorPath(firmware: "1.9.0+1+WL-1", legacy: "legacy", current: "current"),
+            "legacy"
+        )
+    }
+
+    func testUsesCurrentPathsFromFirmware110() {
+        XCTAssertEqual(
+            PeblarSession.connectorPath(firmware: "1.10.0+1+WL-1", legacy: "legacy", current: "current"),
+            "current"
+        )
+    }
+
+    func testUsesCurrentPathsWhenFirmwareIsUnknown() {
+        XCTAssertEqual(
+            PeblarSession.connectorPath(firmware: nil, legacy: "legacy", current: "current"),
+            "current"
+        )
+        XCTAssertEqual(
+            PeblarSession.connectorPath(firmware: "", legacy: "legacy", current: "current"),
+            "current"
+        )
+    }
+
+    func testDecodesConnectorWithOptionalIdentifier() throws {
+        let current = try JSONDecoder().decode(PeblarConnector.self, from: Data(#"{"ConnectorId":"1","PluggedInEV":false,"PluggedInEVSE":true}"#.utf8))
+        let legacy = try JSONDecoder().decode(PeblarConnector.self, from: Data(#"{"PluggedInEV":false,"PluggedInEVSE":true}"#.utf8))
+
+        XCTAssertEqual(current.connectorId, "1")
+        XCTAssertNil(legacy.connectorId)
+        XCTAssertFalse(current.pluggedInEV)
+        XCTAssertTrue(current.pluggedInEVSE)
+    }
+}

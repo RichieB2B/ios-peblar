@@ -60,11 +60,6 @@ final class PeblarAPIClient {
         try await get(path: "system")
     }
 
-    /// POST `system/socket-unlock` — releases the charge port / cable lock when the hardware supports it.
-    func unlockSocket() async throws {
-        try await post(path: "system/socket-unlock", body: nil)
-    }
-
     // MARK: - Request Primitives
 
     private func get<T: Decodable>(path: String) async throws -> T {
@@ -76,14 +71,6 @@ final class PeblarAPIClient {
     private func patch<B: Encodable>(path: String, body: B) async throws -> Data {
         let data = try JSONEncoder().encode(body)
         return try await request(path: path, method: "PATCH", body: data)
-    }
-
-    @discardableResult
-    private func post(path: String, body: Data?) async throws -> Data {
-        if let body {
-            return try await request(path: path, method: "POST", body: body)
-        }
-        return try await request(path: path, method: "POST", body: nil as Data?)
     }
 
     private func url(for path: String) -> URL {

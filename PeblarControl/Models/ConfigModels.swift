@@ -12,6 +12,14 @@ enum SmartChargingMode: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
+    static func availableCases(firmware: String?) -> [Self] {
+        guard let firmware, !firmware.isEmpty,
+              firmware.compare("1.10", options: .numeric) == .orderedAscending else {
+            return allCases
+        }
+        return allCases.filter { $0 != .customSolar }
+    }
+
     var displayName: String {
         switch self {
         case .defaultMode: return "Default (no strategy)"

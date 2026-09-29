@@ -28,6 +28,7 @@ struct SmartChargingView: View {
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var showingCustomEditor = false
+    @State private var firmwareVersion: String?
 
     var body: some View {
         List {
@@ -41,7 +42,7 @@ struct SmartChargingView: View {
             }
 
             Section {
-                ForEach(SmartChargingMode.allCases) { mode in
+                ForEach(SmartChargingMode.availableCases(firmware: firmwareVersion)) { mode in
                     HStack(spacing: 12) {
                         Button {
                             selectedMode = mode
@@ -135,6 +136,10 @@ struct SmartChargingView: View {
     private func loadCurrentModeFromCharger() async {
         guard appEnv.isConnected else { return }
         await appEnv.refreshUserConfig()
+        guard !appEnv.isDemoMode, let session = appEnv.session else { return }
+        if let versions = try? await session.currentVersions() {
+            firmwareVersion = versions.firmware
+        }
     }
 
     private func applyMode() async {

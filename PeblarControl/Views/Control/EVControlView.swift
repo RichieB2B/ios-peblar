@@ -175,12 +175,12 @@ struct EVControlView: View {
             return
         }
 
-        guard let api = appEnv.apiClient else { return }
+        guard let session = appEnv.session, let api = appEnv.apiClient else { return }
         isUnlockingChargePort = true
         defer { isUnlockingChargePort = false }
 
         do {
-            try await api.unlockSocket()
+            try await session.unlockSocket()
             appEnv.evInterface = try await api.evInterface()
             successMessage = "Unlock charge cable requested."
         } catch {

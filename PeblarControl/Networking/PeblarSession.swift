@@ -58,6 +58,24 @@ final class PeblarSession {
         try await post(path: "system/reboot", body: ["RebootType": "HardReboot"])
     }
 
+    func unlockSocket() async throws {
+        let firmware = try await currentVersions().firmware
+        try await postEmpty(path: Self.connectorPath(
+            firmware: firmware,
+            legacy: "system/socket-unlock",
+            current: "connector/socket-unlock"
+        ))
+    }
+
+    func connector() async throws -> PeblarConnector {
+        let firmware = try await currentVersions().firmware
+        return try await get(path: Self.connectorPath(
+            firmware: firmware,
+            legacy: "system/connector",
+            current: "connector/plug-state"
+        ))
+    }
+
     // MARK: - Software Versions
 
     func currentVersions() async throws -> PeblarVersions {
@@ -70,6 +88,11 @@ final class PeblarSession {
 
     func update(packageType: String) async throws {
         try await post(path: "system/software/automatic-update/update", body: ["Package-Type": packageType])
+    }
+
+    static func connectorPath(firmware: String?, legacy: String, current: String) -> String {
+        guard let firmware, !firmware.isEmpty else { return current }
+        return firmware.compare("1.10", options: .numeric) == .orderedAscending ? legacy : current
     }
 
     // MARK: - User Configuration

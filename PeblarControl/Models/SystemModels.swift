@@ -3,7 +3,7 @@ import Foundation
 // MARK: - Versions
 
 public struct PeblarVersions: Codable {
-    let firmware: String?
+    public let firmware: String?
     let customization: String?
 
     enum CodingKeys: String, CodingKey {

@@ -97,6 +97,21 @@ public struct PeblarEVInterfaceChange: Encodable {
     }
 }
 
+// MARK: - Connector (GET /api/v1/system/connector or /api/v1/connector/plug-state)
+
+public struct PeblarConnector: Codable {
+    /// Present on firmware 1.10 and later.
+    let connectorId: String?
+    let pluggedInEV: Bool
+    let pluggedInEVSE: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case connectorId = "ConnectorId"
+        case pluggedInEV = "PluggedInEV"
+        case pluggedInEVSE = "PluggedInEVSE"
+    }
+}
+
 // MARK: - Health (GET /api/wlac/v1/health)
 
 enum AccessMode: String, Codable {
