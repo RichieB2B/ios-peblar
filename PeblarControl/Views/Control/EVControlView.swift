@@ -63,14 +63,22 @@ struct EVControlView: View {
                             set: { chargeLimitAmps = Int($0) }
                         ),
                         in: Double(minAmps)...Double(maxAmps),
-                        step: 1
-                    ) {
-                        Text("Charge limit")
-                    } minimumValueLabel: {
-                        Text("\(PeblarMeterNumberFormat.integerString(minAmps))A").font(.caption2)
-                    } maximumValueLabel: {
-                        Text("\(PeblarMeterNumberFormat.integerString(maxAmps))A").font(.caption2)
-                    }
+                        step: 1,
+                        label: {
+                            Text("Charge limit")
+                        },
+                        minimumValueLabel: {
+                            Text("\(PeblarMeterNumberFormat.integerString(minAmps))A").font(.caption2)
+                        },
+                        maximumValueLabel: {
+                            Text("\(PeblarMeterNumberFormat.integerString(maxAmps))A").font(.caption2)
+                        },
+                        onEditingChanged: { isEditing in
+                            guard !isEditing else { return }
+                            Task { await apply() }
+                        }
+                    )
+                    .disabled(isSaving)
                 }
                 .padding(.vertical, 4)
             } header: {
@@ -81,7 +89,17 @@ struct EVControlView: View {
 
             // Force Single Phase
             Section {
-                Toggle("Force single-phase charging", isOn: $forceSinglePhase)
+                Toggle(
+                    "Force single-phase charging",
+                    isOn: Binding(
+                        get: { forceSinglePhase },
+                        set: { newValue in
+                            forceSinglePhase = newValue
+                            Task { await apply() }
+                        }
+                    )
+                )
+                .disabled(isSaving)
             } footer: {
                 Text("When enabled, the charger uses only one phase even if three phases are available.")
             }
@@ -102,21 +120,6 @@ struct EVControlView: View {
                 }
             }
 
-            // Apply button
-            Section {
-                Button {
-                    Task { await apply() }
-                } label: {
-                    HStack {
-                        Spacer()
-                        if isSaving { ProgressView().padding(.trailing, 4) }
-                        Text(isSaving ? "Applying…" : "Apply")
-                            .bold()
-                        Spacer()
-                    }
-                }
-                .disabled(isSaving)
-            }
         }
         .navigationTitle("EV Interface Control")
         .task { await load() }
@@ -151,6 +154,11 @@ struct EVControlView: View {
         } catch {
             PeblarErrorPresentation.log(error, context: "EVControlView.apply")
             errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
+            if let ev = appEnv.evInterface {
+                chargeLimitAmps = max(minAmps, min(maxAmps, ev.chargeCurrentLimit / 1000))
+                forceSinglePhase = ev.forceSinglePhase
+            }
+            await load()
         }
 
         isSaving = false

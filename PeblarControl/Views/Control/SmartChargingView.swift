@@ -45,7 +45,9 @@ struct SmartChargingView: View {
                 ForEach(SmartChargingMode.availableCases(firmware: firmwareVersion)) { mode in
                     HStack(spacing: 12) {
                         Button {
+                            guard appEnv.userConfig?.smartChargingMode != mode else { return }
                             selectedMode = mode
+                            Task { await applyMode(mode) }
                         } label: {
                             HStack {
                                 Label {
@@ -101,22 +103,6 @@ struct SmartChargingView: View {
                 }
             }
 
-            Section {
-                Button {
-                    Task { await applyMode() }
-                } label: {
-                    HStack {
-                        Spacer()
-                        if isSaving {
-                            ProgressView().padding(.trailing, 4)
-                        }
-                        Text(isSaving ? "Applying…" : "Apply")
-                            .bold()
-                        Spacer()
-                    }
-                }
-                .disabled(selectedMode == nil || isSaving)
-            }
         }
         .navigationTitle("Smart Charging")
         .sheet(isPresented: $showingCustomEditor) {
@@ -142,11 +128,15 @@ struct SmartChargingView: View {
         }
     }
 
-    private func applyMode() async {
-        guard let mode = selectedMode, let session = appEnv.session else { return }
+    private func applyMode(_ mode: SmartChargingMode) async {
+        guard let session = appEnv.session else {
+            selectedMode = nil
+            return
+        }
         isSaving = true
         errorMessage = nil
         successMessage = nil
+        defer { isSaving = false }
 
         do {
             let request = PeblarSmartChargingRequest(mode: mode)
@@ -155,10 +145,9 @@ struct SmartChargingView: View {
             selectedMode = nil
             successMessage = "Smart charging mode updated to \(mode.displayName)."
         } catch {
+            selectedMode = nil
             errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
-
-        isSaving = false
     }
 }
 

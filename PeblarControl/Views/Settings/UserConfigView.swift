@@ -33,12 +33,22 @@ struct UserConfigView: View {
                                 Text("\(chargeLimitAmps) A")
                                     .bold().foregroundStyle(.blue).monospacedDigit()
                             }
-                            Slider(value: Binding(
-                                get: { Double(chargeLimitAmps) },
-                                set: { chargeLimitAmps = Int($0) }
-                            ), in: 6...32, step: 1) {
-                                Text("Limit")
-                            } minimumValueLabel: { Text("6A").font(.caption2) } maximumValueLabel: { Text("32A").font(.caption2) }
+                            Slider(
+                                value: Binding(
+                                    get: { Double(chargeLimitAmps) },
+                                    set: { chargeLimitAmps = Int($0) }
+                                ),
+                                in: 6...32,
+                                step: 1,
+                                label: { Text("Limit") },
+                                minimumValueLabel: { Text("6A").font(.caption2) },
+                                maximumValueLabel: { Text("32A").font(.caption2) },
+                                onEditingChanged: { isEditing in
+                                    guard !isEditing else { return }
+                                    Task { await saveChargeLimit() }
+                                }
+                            )
+                                .disabled(isSaving)
                         }
                         .padding(.vertical, 4)
 
@@ -51,18 +61,6 @@ struct UserConfigView: View {
                                 .foregroundStyle(.green).font(.caption)
                         }
 
-                        Button {
-                            Task { await saveChargeLimit() }
-                        } label: {
-                            HStack {
-                                Spacer()
-                                if isSaving { ProgressView().padding(.trailing, 4) }
-                                Text(isSaving ? "Saving…" : "Save Charge Limit")
-                                    .bold()
-                                Spacer()
-                            }
-                        }
-                        .disabled(isSaving)
                     } header: {
                         Text("Charge Current Limit")
                     } footer: {
@@ -92,14 +90,22 @@ struct UserConfigView: View {
                                 Slider(
                                     value: $householdPowerLimitKw,
                                     in: 0...25,
-                                    step: 0.1
-                                ) {
-                                    Text("Household limit")
-                                } minimumValueLabel: {
-                                    Text("0 kW").font(.caption2)
-                                } maximumValueLabel: {
-                                    Text("25 kW").font(.caption2)
-                                }
+                                    step: 0.1,
+                                    label: {
+                                        Text("Household limit")
+                                    },
+                                    minimumValueLabel: {
+                                        Text("0 kW").font(.caption2)
+                                    },
+                                    maximumValueLabel: {
+                                        Text("25 kW").font(.caption2)
+                                    },
+                                    onEditingChanged: { isEditing in
+                                        guard !isEditing else { return }
+                                        Task { await saveHouseholdPowerLimit() }
+                                    }
+                                )
+                                .disabled(isSavingHouseholdPower)
                             }
                             .padding(.vertical, 4)
 
@@ -114,18 +120,6 @@ struct UserConfigView: View {
                                     .font(.caption)
                             }
 
-                            Button {
-                                Task { await saveHouseholdPowerLimit() }
-                            } label: {
-                                HStack {
-                                    Spacer()
-                                    if isSavingHouseholdPower { ProgressView().padding(.trailing, 4) }
-                                    Text(isSavingHouseholdPower ? "Saving…" : "Save household limit")
-                                        .bold()
-                                    Spacer()
-                                }
-                            }
-                            .disabled(isSavingHouseholdPower)
                         } header: {
                             Text("Household import")
                         } footer: {
@@ -303,6 +297,9 @@ struct UserConfigView: View {
         } catch {
             PeblarErrorPresentation.log(error, context: "UserConfigView.saveChargeLimit")
             errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
+            if let limit = appEnv.userConfig?.userDefinedChargeLimitCurrent, limit > 0 {
+                chargeLimitAmps = min(32, max(6, limit))
+            }
         }
         isSaving = false
     }
@@ -354,6 +351,7 @@ struct UserConfigView: View {
         } catch {
             PeblarErrorPresentation.log(error, context: "UserConfigView.saveHouseholdPowerLimit")
             householdPowerError = PeblarErrorPresentation.userFacingMessage(for: error)
+            syncHouseholdPowerLimitKwFromConfig()
         }
     }
 
