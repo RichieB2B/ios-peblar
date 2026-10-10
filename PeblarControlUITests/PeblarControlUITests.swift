@@ -40,6 +40,16 @@ final class PeblarControlUITests: XCTestCase {
         XCTAssertFalse(app.buttons["Save household limit"].exists)
     }
 
+    func testDashboardChargeIconOpensSmartCharging() {
+        let app = launchInDemoMode()
+        let chargeLink = app.buttons["Charge"]
+
+        XCTAssertTrue(chargeLink.waitForExistence(timeout: 5))
+        chargeLink.tap()
+
+        XCTAssertTrue(app.navigationBars["Smart Charging"].waitForExistence(timeout: 5))
+    }
+
     private func launchInDemoMode() -> XCUIApplication {
         let app = XCUIApplication()
         app.launch()

@@ -190,9 +190,6 @@ private struct EVStatusCard: View {
     @State private var isUpdatingSocketLock = false
     @State private var chargeToggleError: String?
     @State private var lockToggleError: String?
-    /// In demo mode, after tapping the play control, mirror the live “Charge” affordance (green bolt + label).
-    @State private var demoShowsChargeAffordance = false
-
     private var sessionUptimeString: String? {
         guard let epoch = appEnv.activeSessionStartTime else { return nil }
         let s = max(0, Int(Date().timeIntervalSince1970) - epoch)
@@ -301,20 +298,19 @@ private struct EVStatusCard: View {
 
                 if appEnv.isDemoMode {
                     VStack(spacing: 4) {
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.2)) {
-                                demoShowsChargeAffordance.toggle()
-                            }
+                        NavigationLink {
+                            SmartChargingView()
                         } label: {
                             VStack(spacing: 4) {
-                                Image(systemName: demoShowsChargeAffordance ? "bolt.circle.fill" : "play.circle.fill")
+                                Image(systemName: "bolt.circle")
                                     .font(.system(size: 48))
-                                    .foregroundStyle(demoShowsChargeAffordance ? Color.green : Color.blue)
-                                Text(demoShowsChargeAffordance ? "Charge" : "Demo")
+                                    .foregroundStyle(Color.blue)
+                                Text("Charge")
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }
                         }
+                        .accessibilityLabel("Charge")
                         .buttonStyle(.plain)
                         Toggle("Demo", isOn: Binding(
                             get: { true },
@@ -332,14 +328,22 @@ private struct EVStatusCard: View {
                     .fixedSize()
                 } else {
                     VStack(spacing: 4) {
-                        if let ev = appEnv.evInterface {
-                            Image(systemName: ev.cpState == .charging ? "bolt.circle.fill" : "bolt.circle")
-                                .font(.system(size: 48))
-                                .foregroundStyle(statusColor(for: ev.cpState))
+                        NavigationLink {
+                            SmartChargingView()
+                        } label: {
+                            VStack(spacing: 4) {
+                                if let ev = appEnv.evInterface {
+                                    Image(systemName: ev.cpState == .charging ? "bolt.circle.fill" : "bolt.circle")
+                                        .font(.system(size: 48))
+                                        .foregroundStyle(statusColor(for: ev.cpState))
+                                }
+                                Text("Charge")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
-                        Text("Charge")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                        .accessibilityLabel("Charge")
+                        .buttonStyle(.plain)
                         Toggle("Charge", isOn: chargeToggleBinding)
                             .labelsHidden()
                             .disabled(isUpdatingChargeToggle || appEnv.apiClient == nil || appEnv.evInterface == nil)
@@ -360,9 +364,6 @@ private struct EVStatusCard: View {
             if let new, new > 0 {
                 lastNonZeroLimitAmps = new / 1000
             }
-        }
-        .onChange(of: appEnv.isDemoMode) { _, isDemo in
-            if !isDemo { demoShowsChargeAffordance = false }
         }
         .alert("Could not update charging", isPresented: Binding(
             get: { chargeToggleError != nil },
