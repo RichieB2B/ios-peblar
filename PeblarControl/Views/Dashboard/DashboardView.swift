@@ -299,7 +299,7 @@ private struct EVStatusCard: View {
                 if appEnv.isDemoMode {
                     VStack(spacing: 4) {
                         NavigationLink {
-                            SmartChargingView()
+                            SmartChargingView(dismissAfterSuccessfulSelection: true)
                         } label: {
                             VStack(spacing: 4) {
                                 Image(systemName: "bolt.circle")
@@ -329,7 +329,7 @@ private struct EVStatusCard: View {
                 } else {
                     VStack(spacing: 4) {
                         NavigationLink {
-                            SmartChargingView()
+                            SmartChargingView(dismissAfterSuccessfulSelection: true)
                         } label: {
                             VStack(spacing: 4) {
                                 if let ev = appEnv.evInterface {

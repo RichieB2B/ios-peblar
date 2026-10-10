@@ -50,6 +50,30 @@ final class PeblarControlUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Smart Charging"].waitForExistence(timeout: 5))
     }
 
+    func testDashboardSmartChargingDismissesAfterSuccessfulModeSelection() {
+        let app = launchInDemoMode()
+        app.buttons["Charge"].tap()
+        XCTAssertTrue(app.navigationBars["Smart Charging"].waitForExistence(timeout: 5))
+
+        app.buttons["Fast Solar (grid + solar)"].tap()
+
+        XCTAssertTrue(app.staticTexts["Smart charging mode updated to Fast Solar (grid + solar)."].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 3))
+    }
+
+    func testControlSmartChargingStaysOpenAfterSuccessfulModeSelection() {
+        let app = launchInDemoMode()
+        app.tabBars.buttons["Control"].tap()
+        app.buttons["Smart Charging"].tap()
+        XCTAssertTrue(app.navigationBars["Smart Charging"].waitForExistence(timeout: 5))
+
+        app.buttons["Fast Solar (grid + solar)"].tap()
+
+        XCTAssertTrue(app.staticTexts["Smart charging mode updated to Fast Solar (grid + solar)."].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertTrue(app.navigationBars["Smart Charging"].exists)
+    }
+
     private func launchInDemoMode() -> XCUIApplication {
         let app = XCUIApplication()
         app.launch()

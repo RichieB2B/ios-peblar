@@ -22,13 +22,19 @@ private struct SmartChargingModeIcon: View {
 struct SmartChargingView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
+    private let dismissAfterSuccessfulSelection: Bool
     @State private var selectedMode: SmartChargingMode?
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var showingCustomEditor = false
     @State private var firmwareVersion: String?
+
+    init(dismissAfterSuccessfulSelection: Bool = false) {
+        self.dismissAfterSuccessfulSelection = dismissAfterSuccessfulSelection
+    }
 
     var body: some View {
         List {
@@ -129,6 +135,15 @@ struct SmartChargingView: View {
     }
 
     private func applyMode(_ mode: SmartChargingMode) async {
+        if appEnv.isDemoMode {
+            isSaving = true
+            errorMessage = nil
+            successMessage = nil
+            await showSuccessAndDismissIfNeeded(for: mode)
+            isSaving = false
+            return
+        }
+
         guard let session = appEnv.session else {
             selectedMode = nil
             return
@@ -143,11 +158,19 @@ struct SmartChargingView: View {
             try await session.patchUserConfigurationVoid(request)
             await appEnv.refreshUserConfig()
             selectedMode = nil
-            successMessage = "Smart charging mode updated to \(mode.displayName)."
+            await showSuccessAndDismissIfNeeded(for: mode)
         } catch {
             selectedMode = nil
             errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
+    }
+
+    private func showSuccessAndDismissIfNeeded(for mode: SmartChargingMode) async {
+        successMessage = "Smart charging mode updated to \(mode.displayName)."
+        guard dismissAfterSuccessfulSelection else { return }
+        try? await Task.sleep(for: .seconds(1))
+        guard !Task.isCancelled else { return }
+        dismiss()
     }
 }
 
