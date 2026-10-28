@@ -50,6 +50,15 @@ final class PeblarControlUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Smart Charging"].waitForExistence(timeout: 5))
     }
 
+    func testDashboardNetworkStatusOpensNetworkInformation() {
+        let app = launchInDemoMode()
+        let networkLink = app.buttons["dashboard.networkStatus"]
+        if !networkLink.isHittable { app.swipeUp() }
+        XCTAssertTrue(networkLink.waitForExistence(timeout: 5))
+        networkLink.tap()
+        XCTAssertTrue(app.navigationBars["Network"].waitForExistence(timeout: 5))
+    }
+
     func testDashboardSmartChargingDismissesAfterSuccessfulModeSelection() {
         let app = launchInDemoMode()
         app.buttons["Charge"].tap()

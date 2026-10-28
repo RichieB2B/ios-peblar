@@ -50,13 +50,10 @@ struct DashboardView: View {
 
                 // Signal & Uptime Card
                 if let system = appEnv.system {
-                    NavigationLink { SystemStatusView() } label: {
-                        SystemSummaryCard(
-                            system: system,
-                            ethernetWebsocketConnected: ethernetWebsocketConnected
-                        )
-                    }
-                    .buttonStyle(.plain)
+                    SystemSummaryCard(
+                        system: system,
+                        ethernetWebsocketConnected: ethernetWebsocketConnected
+                    )
                 }
 
                 NavigationLink {
@@ -602,31 +599,43 @@ private struct SystemSummaryCard: View {
     var body: some View {
         CardContainer {
             HStack {
-                VStack(alignment: .leading, spacing: 4) {
-                    Label("System", systemImage: "server.rack")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                    Text("Uptime: \(uptimeString)")
-                        .font(.caption)
-                    Text("FW \(system.firmwareVersion)")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 4) {
-                    if let wlan = system.wlanSignalStrength {
-                        Label("\(wlan) dBm", systemImage: "wifi")
+                NavigationLink { SystemStatusView() } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Label("System", systemImage: "server.rack")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        Text("Uptime: \(uptimeString)")
                             .font(.caption)
-                    }
-                    if let cell = system.cellularSignalStrength {
-                        Label("\(cell) dBm", systemImage: "antenna.radiowaves.left.and.right")
-                            .font(.caption)
-                    }
-                    if ethernetWebsocketConnected == true {
-                        Label("Connected", systemImage: "cable.connector")
-                            .font(.caption)
+                        Text("FW \(system.firmwareVersion)")
+                            .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                if system.wlanSignalStrength != nil || system.cellularSignalStrength != nil || ethernetWebsocketConnected == true {
+                    NavigationLink { NetworkView() } label: {
+                        VStack(alignment: .trailing, spacing: 4) {
+                            if let wlan = system.wlanSignalStrength {
+                                Label("\(wlan) dBm", systemImage: "wifi")
+                                    .font(.caption)
+                            }
+                            if let cell = system.cellularSignalStrength {
+                                Label("\(cell) dBm", systemImage: "antenna.radiowaves.left.and.right")
+                                    .font(.caption)
+                            }
+                            if ethernetWebsocketConnected == true {
+                                Label("Connected", systemImage: "cable.connector")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("dashboard.networkStatus")
+                    .accessibilityHint("Opens network information")
                 }
             }
         }
