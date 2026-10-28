@@ -1,6 +1,38 @@
 import XCTest
 @testable import PeblarControl
 
+final class NetworkConfigurationDecodingTests: XCTestCase {
+    private let baseJSON = """
+    {
+      "NetMAlternativeDnsServerAddr": "", "NetMApEnable": false,
+      "NetMDnsAuto": true, "NetMEthDhcpEnable": true, "NetMEthEnable": true,
+      "NetMEthGatewayAddr": "", "NetMEthIpv4Addr": "", "NetMEthIpv4Netmask": "",
+      "NetMLteApn": "example", "NetMLteApnAuth": "None", "NetMLteApnIp": "IPv4v6",
+      "NetMLteApnPass": "", "NetMLteApnUser": "", "NetMLteEnable": false,
+      "NetMLteNbIotEnable": false, "NetMLteSimPin": "", "NetMPreferredDnsServerAddr": "",
+      "NetMSsid": "Example", "NetMWlanDhcpEnable": true, "NetMWlanEnable": true,
+      "NetMWlanIpv4Addr": "", "NetMWlanIpv4Netmask": "",
+      "NtpServer1": "pool.ntp.org", "NtpServer2": "time.example.org"
+    }
+    """
+
+    func testDecodesNewResponseWithoutOcppPassword() throws {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(baseJSON.utf8)) as? [String: Any])
+        json["NetMIpv6Disable"] = false
+        let config = try JSONDecoder().decode(PeblarNetworkConfiguration.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertNil(config.ocppBasicAuthPassword)
+        XCTAssertEqual(config.netMSsid, "Example")
+        XCTAssertTrue(config.netMEthEnable)
+    }
+
+    func testDecodesLegacyResponseWithOcppPassword() throws {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(baseJSON.utf8)) as? [String: Any])
+        json["OcppBasicAuthPassword"] = "example-password"
+        let config = try JSONDecoder().decode(PeblarNetworkConfiguration.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(config.ocppBasicAuthPassword, "example-password")
+    }
+}
+
 final class PublicKeyDetailsTests: XCTestCase {
     func testReadsECPublicKeyAttributesAndFingerprint() throws {
         let pem = """

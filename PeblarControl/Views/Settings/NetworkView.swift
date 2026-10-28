@@ -150,9 +150,9 @@ struct NetworkView: View {
                         }
                     }
 
-                    if !config.ocppBasicAuthPassword.isEmpty {
+                    if let password = config.ocppBasicAuthPassword, !password.isEmpty {
                         Section("OCPP") {
-                            LabeledContent("Basic auth password") { secretCell(config.ocppBasicAuthPassword, id: "ocppBasicAuth") }
+                            LabeledContent("Basic auth password") { secretCell(password, id: "ocppBasicAuth") }
                         }
                     }
                 }

@@ -537,7 +537,7 @@ public struct PeblarNetworkConfiguration: Codable {
     let netMWlanIpv4Netmask: String
     let ntpServer1: String
     let ntpServer2: String
-    let ocppBasicAuthPassword: String
+    let ocppBasicAuthPassword: String?
 
     enum CodingKeys: String, CodingKey {
         case netMAlternativeDnsServerAddr = "NetMAlternativeDnsServerAddr"
