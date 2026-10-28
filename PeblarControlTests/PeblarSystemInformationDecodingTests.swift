@@ -1,6 +1,39 @@
 import XCTest
 @testable import PeblarControl
 
+final class PublicKeyDetailsTests: XCTestCase {
+    func testReadsECPublicKeyAttributesAndFingerprint() throws {
+        let pem = """
+        -----BEGIN PUBLIC KEY-----
+        MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAErra4e3E1MFBVrGEDniaWXRIQEJmV
+        l8vptjsHPVPhqsFFPTXyPeSSEVfPn1ff3tZSs0vgLf7q8jT2RIOtdJaWwQ==
+        -----END PUBLIC KEY-----
+        """
+        let details = try XCTUnwrap(PublicKeyDetails(pem: pem))
+        XCTAssertEqual(details.algorithm, "EC")
+        XCTAssertEqual(details.keySize, 256)
+        XCTAssertEqual(details.fingerprint, "47:98:47:5C:DA:E7:90:6E:46:A1:E0:85:1C:B5:15:C3:12:8B:62:BB:28:87:B6:36:59:90:83:E8:1D:AB:D0:2F")
+    }
+
+    func testRejectsMalformedPublicKey() {
+        XCTAssertNil(PublicKeyDetails(pem: "-----BEGIN PUBLIC KEY-----\ninvalid\n-----END PUBLIC KEY-----"))
+    }
+
+    func testReadsRSAPublicKey() throws {
+        let pem = """
+        -----BEGIN PUBLIC KEY-----
+        MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDPYYZE0FLRI+HzGNMKWIzOvLbW
+        fCM86Vak5uXwUOH8N1dgabC+OEuL0kdmNjBTJWfaJngenoi9FZH7OCA4zVkO90xa
+        YP2w0Tl8q4Na605qKPCk/fV3JwiCFThD7pjgdfyLCezUEjWYSnoJlwd9rXetPaJB
+        OmX5Pl2m9WD5/Bmq5QIDAQAB
+        -----END PUBLIC KEY-----
+        """
+        let details = try XCTUnwrap(PublicKeyDetails(pem: pem))
+        XCTAssertEqual(details.algorithm, "RSA")
+        XCTAssertEqual(details.keySize, 1024)
+    }
+}
+
 final class PeblarSystemInformationDecodingTests: XCTestCase {
 
     func testDecodesWhenHwFixedCableRatingOmitted() throws {
