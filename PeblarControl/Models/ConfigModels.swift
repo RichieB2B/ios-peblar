@@ -521,6 +521,7 @@ public struct PeblarNetworkConfiguration: Codable {
     let netMEthGatewayAddr: String
     let netMEthIpv4Addr: String
     let netMEthIpv4Netmask: String
+    let netMIpv6Disable: Bool?
     let netMLteApn: String
     let netMLteApnAuth: String
     let netMLteApnIp: String
@@ -548,6 +549,7 @@ public struct PeblarNetworkConfiguration: Codable {
         case netMEthGatewayAddr = "NetMEthGatewayAddr"
         case netMEthIpv4Addr = "NetMEthIpv4Addr"
         case netMEthIpv4Netmask = "NetMEthIpv4Netmask"
+        case netMIpv6Disable = "NetMIpv6Disable"
         case netMLteApn = "NetMLteApn"
         case netMLteApnAuth = "NetMLteApnAuth"
         case netMLteApnIp = "NetMLteApnIp"

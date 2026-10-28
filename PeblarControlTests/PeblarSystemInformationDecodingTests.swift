@@ -21,6 +21,7 @@ final class NetworkConfigurationDecodingTests: XCTestCase {
         json["NetMIpv6Disable"] = false
         let config = try JSONDecoder().decode(PeblarNetworkConfiguration.self, from: JSONSerialization.data(withJSONObject: json))
         XCTAssertNil(config.ocppBasicAuthPassword)
+        XCTAssertEqual(config.netMIpv6Disable, false)
         XCTAssertEqual(config.netMSsid, "Example")
         XCTAssertTrue(config.netMEthEnable)
     }
@@ -30,6 +31,14 @@ final class NetworkConfigurationDecodingTests: XCTestCase {
         json["OcppBasicAuthPassword"] = "example-password"
         let config = try JSONDecoder().decode(PeblarNetworkConfiguration.self, from: JSONSerialization.data(withJSONObject: json))
         XCTAssertEqual(config.ocppBasicAuthPassword, "example-password")
+        XCTAssertNil(config.netMIpv6Disable)
+    }
+
+    func testDecodesDisabledIPv6() throws {
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(baseJSON.utf8)) as? [String: Any])
+        json["NetMIpv6Disable"] = true
+        let config = try JSONDecoder().decode(PeblarNetworkConfiguration.self, from: JSONSerialization.data(withJSONObject: json))
+        XCTAssertEqual(config.netMIpv6Disable, true)
     }
 }
 

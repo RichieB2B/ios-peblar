@@ -155,6 +155,12 @@ struct NetworkView: View {
                             LabeledContent("Basic auth password") { secretCell(password, id: "ocppBasicAuth") }
                         }
                     }
+
+                    if let ipv6Disabled = config.netMIpv6Disable {
+                        Section("IPv6") {
+                            LabeledContent("IPv6 disabled") { boolCell(ipv6Disabled) }
+                        }
+                    }
                 }
             } else if isLoading {
                 ProgressView("Loading network configuration…")

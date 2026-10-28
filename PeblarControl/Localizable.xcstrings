@@ -945,6 +945,12 @@
     "IPv4 address" : {
 
     },
+    "IPv6" : {
+
+    },
+    "IPv6 disabled" : {
+
+    },
     "Keep socket locked" : {
 
     },
