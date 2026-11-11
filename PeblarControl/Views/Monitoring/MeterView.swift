@@ -4,6 +4,7 @@ import SwiftUI
 struct MeterView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @State private var refreshState = RefreshState()
     @State private var lastRefresh: Date?
     @State private var loadError: String?
 
@@ -105,6 +106,10 @@ struct MeterView: View {
     }
 
     private func load() async {
+        await refreshState.refresh { await fetchMeter() }
+    }
+
+    private func fetchMeter() async {
         guard let api = appEnv.apiClient else { return }
         do {
             appEnv.meter = try await api.meter()

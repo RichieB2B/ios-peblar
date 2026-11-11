@@ -4,11 +4,9 @@ import SwiftUI
 struct UserConfigView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @State private var refreshState = RefreshState()
     @State private var chargeLimitAmps: Int = 16
     @State private var householdPowerLimitKw: Double = 0
-    @State private var isSaving = false
-    @State private var isSavingSocketLock = false
-    @State private var isSavingHouseholdPower = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var socketLockError: String?
@@ -22,7 +20,7 @@ struct UserConfigView: View {
                 List {
                     if let err = appEnv.userConfigRefreshError {
                         LoadErrorCallout(message: err) {
-                            Task { await appEnv.refreshUserConfig() }
+                            Task { await reload() }
                         }
                     }
                     Section {
@@ -32,6 +30,7 @@ struct UserConfigView: View {
                                 Spacer()
                                 Text("\(chargeLimitAmps) A")
                                     .bold().foregroundStyle(.blue).monospacedDigit()
+                                    .accessibilityIdentifier("userConfig.chargeLimitValue")
                             }
                             Slider(
                                 value: Binding(
@@ -48,7 +47,8 @@ struct UserConfigView: View {
                                     Task { await saveChargeLimit() }
                                 }
                             )
-                                .disabled(isSaving)
+                                .disabled(refreshState.isBusy)
+                                .accessibilityIdentifier("userConfig.chargeLimit")
                         }
                         .padding(.vertical, 4)
 
@@ -76,7 +76,7 @@ struct UserConfigView: View {
                                     set: { newValue in Task { await saveHouseholdPowerLimitEnabled(newValue) } }
                                 )
                             )
-                            .disabled(isSavingHouseholdPower)
+                            .disabled(refreshState.isBusy)
 
                             VStack(alignment: .leading, spacing: 8) {
                                 HStack {
@@ -105,7 +105,7 @@ struct UserConfigView: View {
                                         Task { await saveHouseholdPowerLimit() }
                                     }
                                 )
-                                .disabled(isSavingHouseholdPower)
+                                .disabled(refreshState.isBusy)
                             }
                             .padding(.vertical, 4)
 
@@ -136,7 +136,7 @@ struct UserConfigView: View {
                                     set: { newValue in Task { await saveUserKeepSocketLocked(newValue) } }
                                 )
                             )
-                            .disabled(isSavingSocketLock)
+                            .disabled(refreshState.isBusy)
 
                             if let err = socketLockError {
                                 Label(err, systemImage: "exclamationmark.triangle.fill")
@@ -243,7 +243,7 @@ struct UserConfigView: View {
             } else if let err = appEnv.userConfigRefreshError {
                 List {
                     LoadErrorCallout(message: err) {
-                        Task { await appEnv.refreshUserConfig() }
+                        Task { await reload() }
                     }
                 }
             } else {
@@ -256,7 +256,7 @@ struct UserConfigView: View {
         .navigationTitle("User Configuration")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await appEnv.refreshUserConfig() } } label: {
+                Button { Task { await reload() } } label: {
                     Image(systemName: "arrow.clockwise")
                 }
             }
@@ -274,11 +274,13 @@ struct UserConfigView: View {
 
     /// Loads user config from the charger and re-syncs the bound controls. Shared by `.task` and `.refreshable`.
     private func reload() async {
-        await appEnv.refreshUserConfig()
-        if let limit = appEnv.userConfig?.userDefinedChargeLimitCurrent, limit > 0 {
-            chargeLimitAmps = min(32, max(6, limit))
+        await refreshState.refresh {
+            await appEnv.refreshUserConfig()
+            if let limit = appEnv.userConfig?.userDefinedChargeLimitCurrent, limit > 0 {
+                chargeLimitAmps = min(32, max(6, limit))
+            }
+            syncHouseholdPowerLimitKwFromConfig()
         }
-        syncHouseholdPowerLimitKwFromConfig()
     }
 
     /// Charge-limit feature allowed and a real household meter source is selected (not absent, `none`, or `notselected`).
@@ -297,8 +299,10 @@ struct UserConfigView: View {
     }
 
     private func saveChargeLimit() async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard let session = appEnv.session else { return }
-        isSaving = true
         errorMessage = nil
         successMessage = nil
         do {
@@ -312,10 +316,12 @@ struct UserConfigView: View {
                 chargeLimitAmps = min(32, max(6, limit))
             }
         }
-        isSaving = false
     }
 
     private func saveUserKeepSocketLocked(_ locked: Bool) async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard appEnv.userConfig?.userKeepSocketLocked != nil else { return }
         if appEnv.isDemoMode {
             if let cfg = appEnv.userConfig {
@@ -326,10 +332,8 @@ struct UserConfigView: View {
             return
         }
         guard let session = appEnv.session else { return }
-        isSavingSocketLock = true
         socketLockError = nil
         socketLockSuccess = nil
-        defer { isSavingSocketLock = false }
         do {
             _ = try await session.patchUserConfiguration(PeblarUserKeepSocketLockedRequest(userKeepSocketLocked: locked))
             await appEnv.refreshUserConfig()
@@ -341,6 +345,9 @@ struct UserConfigView: View {
     }
 
     private func saveHouseholdPowerLimit() async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard let cfg = appEnv.userConfig, Self.householdPowerControlsVisible(cfg) else { return }
         let watts = Int((householdPowerLimitKw * 1000.0).rounded())
         if appEnv.isDemoMode {
@@ -350,10 +357,8 @@ struct UserConfigView: View {
             return
         }
         guard let session = appEnv.session else { return }
-        isSavingHouseholdPower = true
         householdPowerError = nil
         householdPowerSuccess = nil
-        defer { isSavingHouseholdPower = false }
         do {
             _ = try await session.patchUserConfiguration(PeblarHouseholdPowerLimitRequest(userDefinedHouseholdPowerLimit: watts))
             await appEnv.refreshUserConfig()
@@ -367,6 +372,9 @@ struct UserConfigView: View {
     }
 
     private func saveHouseholdPowerLimitEnabled(_ enabled: Bool) async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard let cfg = appEnv.userConfig, Self.householdPowerControlsVisible(cfg) else { return }
         if appEnv.isDemoMode {
             appEnv.userConfig = cfg.replacingHouseholdPower(limit: nil, limitEnabled: enabled)
@@ -375,10 +383,8 @@ struct UserConfigView: View {
             return
         }
         guard let session = appEnv.session else { return }
-        isSavingHouseholdPower = true
         householdPowerError = nil
         householdPowerSuccess = nil
-        defer { isSavingHouseholdPower = false }
         do {
             _ = try await session.patchUserConfiguration(
                 PeblarHouseholdPowerLimitEnableRequest(userDefinedHouseholdPowerLimitEnabled: enabled)

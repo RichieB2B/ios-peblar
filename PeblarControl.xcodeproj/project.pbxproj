@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		7A7100000000000000000003 /* RefreshStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A7100000000000000000004 /* RefreshStateTests.swift */; };
+		7A7100000000000000000001 /* RefreshState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A7100000000000000000002 /* RefreshState.swift */; };
 		051D50DE710A43F8A78C2529 /* VersionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F83DEF5B9F49AB85296D62 /* VersionsView.swift */; };
 		0B19C384F81C472998EFA2DE /* RFIDModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E45B37976E5C40C38006A3AF /* RFIDModels.swift */; };
 		0C9140A23535428D98778DCE /* PeblarSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D41560AB527B424EA868A4C5 /* PeblarSession.swift */; };
@@ -127,6 +129,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7A7100000000000000000004 /* RefreshStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefreshStateTests.swift; sourceTree = "<group>"; };
+		7A7100000000000000000002 /* RefreshState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RefreshState.swift; sourceTree = "<group>"; };
 		00F83DEF5B9F49AB85296D62 /* VersionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VersionsView.swift; sourceTree = "<group>"; };
 		029F73BC8388481E951B3E7B /* PeblarWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeblarWebView.swift; sourceTree = "<group>"; };
 		0B7658E86EDB4BB0976AE11B /* RFIDTokensView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RFIDTokensView.swift; sourceTree = "<group>"; };
@@ -310,6 +314,7 @@
 				A1B2C3D4E5F67890123456782A /* PeblarSystemInformationDecodingTests.swift */,
 				B2C3D4E5F6A78901B2C3D4E5 /* FirmwareUpdateStatusTests.swift */,
 				C3D4E5F60718293A4B5C6D4E /* SmartChargingModeTests.swift */,
+				7A7100000000000000000004 /* RefreshStateTests.swift */,
 			);
 			path = PeblarControlTests;
 			sourceTree = "<group>";
@@ -367,6 +372,7 @@
 			children = (
 				5574FD1F460A4A1495E07163 /* PeblarControlApp.swift */,
 				EE12B81001C044889E1CBB4D /* AppEnvironment.swift */,
+				7A7100000000000000000002 /* RefreshState.swift */,
 				A8F1E2D374564738B9CA0EB1 /* WidgetBackgroundRefresh.swift */,
 			);
 			path = App;
@@ -677,6 +683,7 @@
 				D3C4B5A6978890A1B2C3D4E1 /* PeblarMeterNumberFormat.swift in Sources */,
 				F7E8D9C0B1A243658190ABCD0 /* PeblarFeedbackReporter.swift in Sources */,
 				FDC8EA780D5944799FA118E2 /* AppEnvironment.swift in Sources */,
+				7A7100000000000000000001 /* RefreshState.swift in Sources */,
 				A8F1E2D374564738B9CA0EB2 /* WidgetBackgroundRefresh.swift in Sources */,
 				0C9140A23535428D98778DCE /* PeblarSession.swift in Sources */,
 				C1D2E3F405162738495A6B702 /* PeblarNetworkStatusWebSocket.swift in Sources */,
@@ -730,6 +737,7 @@
 				A1B2C3D4E5F67890123456782B /* PeblarSystemInformationDecodingTests.swift in Sources */,
 				B2C3D4E5F6A78901B2C3D4E6 /* FirmwareUpdateStatusTests.swift in Sources */,
 				C3D4E5F60718293A4B5C6D4F /* SmartChargingModeTests.swift in Sources */,
+				7A7100000000000000000003 /* RefreshStateTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -803,7 +811,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 108;
+				CURRENT_PROJECT_VERSION = 109;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				EXTENSION_SAFE_API_ONLY = YES;
 				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;
@@ -889,7 +897,7 @@
 				ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS = YES;
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControl.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 108;
+				CURRENT_PROJECT_VERSION = 109;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				INFOPLIST_FILE = PeblarControl/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -913,7 +921,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/PeblarControlDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 108;
+				CURRENT_PROJECT_VERSION = 109;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				INFOPLIST_FILE = PeblarControl/Info.plist;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
@@ -936,7 +944,7 @@
 				CODE_SIGN_ENTITLEMENTS = PeblarControl/Widgets/PeblarWidgets.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 108;
+				CURRENT_PROJECT_VERSION = 109;
 				DEVELOPMENT_TEAM = U3KK4K4J3V;
 				EXTENSION_SAFE_API_ONLY = YES;
 				INFOPLIST_FILE = PeblarControl/Widgets/PeblarWidgetsInfo.plist;

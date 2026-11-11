@@ -3,9 +3,9 @@ import SwiftUI
 struct ModbusView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @State private var refreshState = RefreshState()
     @State private var config: PeblarUserConfiguration?
     @State private var isLoading = false
-    @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var loadError: String?
@@ -14,7 +14,7 @@ struct ModbusView: View {
         List {
             if let err = loadError {
                 LoadErrorCallout(message: err) {
-                    Task { await load() }
+                    Task { await refresh() }
                 }
             }
             if let config {
@@ -32,7 +32,7 @@ struct ModbusView: View {
                         )) {
                             Text("Enabled")
                         }
-                        .disabled(isSaving)
+                        .disabled(refreshState.isBusy)
 
                         Toggle(isOn: Binding(
                             get: { config.modbusServerAccessMode == .readWrite },
@@ -40,7 +40,7 @@ struct ModbusView: View {
                         )) {
                             Text("Read/Write access")
                         }
-                        .disabled(isSaving)
+                        .disabled(refreshState.isBusy)
                     }
                 } else {
                     Section {
@@ -55,7 +55,7 @@ struct ModbusView: View {
                     .listRowBackground(Color.clear)
             }
 
-            if isSaving {
+            if refreshState.isMutating {
                 Section { ProgressView("Saving…").frame(maxWidth: .infinity, alignment: .center) }
             }
             if let error = errorMessage {
@@ -68,15 +68,19 @@ struct ModbusView: View {
         .navigationTitle("Modbus API")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await load() } } label: {
+                Button { Task { await refresh() } } label: {
                     Image(systemName: "arrow.clockwise")
                 }
             }
         }
         .refreshable {
-            await load()
+            await refresh()
         }
-        .task { await load() }
+        .task { await refresh() }
+    }
+
+    private func refresh() async {
+        await refreshState.refresh { await load() }
     }
 
     private func load() async {
@@ -93,8 +97,10 @@ struct ModbusView: View {
     }
 
     private func setEnabled(_ enabled: Bool) async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard let session = appEnv.session else { return }
-        isSaving = true
         errorMessage = nil
         successMessage = nil
         do {
@@ -106,12 +112,13 @@ struct ModbusView: View {
             PeblarErrorPresentation.log(error, context: "ModbusView.setEnabled")
             errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
-        isSaving = false
     }
 
     private func setAccessMode(_ mode: AccessMode) async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard let session = appEnv.session else { return }
-        isSaving = true
         errorMessage = nil
         successMessage = nil
         do {
@@ -123,6 +130,5 @@ struct ModbusView: View {
             PeblarErrorPresentation.log(error, context: "ModbusView.setAccessMode")
             errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
-        isSaving = false
     }
 }

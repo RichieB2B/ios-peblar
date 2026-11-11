@@ -95,16 +95,31 @@ final class PeblarControlUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["EV Status"].exists)
     }
 
-    func testUserConfigurationPullToRefreshKeepsForm() {
+    func testUserConfigurationPullToRefreshResynchronizesChargeLimit() {
         let app = launchInDemoMode()
         app.tabBars.buttons["Settings"].tap()
         app.buttons["User Configuration"].tap()
         XCTAssertTrue(app.navigationBars["User Configuration"].waitForExistence(timeout: 5))
 
+        let limit = app.sliders["userConfig.chargeLimit"]
+        let value = app.staticTexts["userConfig.chargeLimitValue"]
+        XCTAssertTrue(limit.waitForExistence(timeout: 5))
+        let ready = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "enabled == true"), object: limit
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [ready], timeout: 5), .completed)
+        XCTAssertEqual(value.label, "16 A")
+
+        // Demo mode has no write session, so editing changes only the local slider.
+        // A real refresh must restore the 16 A value held in the demo configuration.
+        limit.adjust(toNormalizedSliderPosition: 1)
+        XCTAssertEqual(value.label, "32 A")
         app.swipeDown()
 
-        XCTAssertTrue(app.navigationBars["User Configuration"].exists)
-        XCTAssertFalse(app.buttons["Save Charge Limit"].exists)
+        let restored = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "label == %@", "16 A"), object: value
+        )
+        XCTAssertEqual(XCTWaiter.wait(for: [restored], timeout: 5), .completed)
     }
 
     func testEVInterfaceControlPullToRefreshKeepsScreen() {

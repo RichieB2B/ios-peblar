@@ -3,16 +3,13 @@ import SwiftUI
 struct EVControlView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @State private var refreshState = RefreshState()
     @State private var chargeLimitAmps: Int = 16
     @State private var forceSinglePhase: Bool = false
-    @State private var isSaving = false
     @State private var isUnlockingChargePort = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var loadError: String?
-    /// Monotonic token so an in-flight `load()` can never overwrite state that a save (or a newer
-    /// load) has already committed.
-    @State private var loadGeneration = 0
 
     private let minAmps = 6
     private let maxAmps = 32
@@ -21,7 +18,7 @@ struct EVControlView: View {
         List {
             if let err = loadError {
                 LoadErrorCallout(message: err) {
-                    Task { await load() }
+                    Task { await refresh() }
                 }
             }
             // Current EV Status
@@ -44,7 +41,7 @@ struct EVControlView: View {
                                 Text("Unlock charge cable")
                             }
                         }
-                        .disabled(isUnlockingChargePort || isSaving || (!appEnv.isDemoMode && appEnv.apiClient == nil))
+                        .disabled(refreshState.isBusy || (!appEnv.isDemoMode && appEnv.apiClient == nil))
                     }
                 }
             }
@@ -81,7 +78,7 @@ struct EVControlView: View {
                             Task { await apply() }
                         }
                     )
-                    .disabled(isSaving)
+                    .disabled(refreshState.isBusy)
                 }
                 .padding(.vertical, 4)
             } header: {
@@ -102,7 +99,7 @@ struct EVControlView: View {
                         }
                     )
                 )
-                .disabled(isSaving)
+                .disabled(refreshState.isBusy)
             } footer: {
                 Text("When enabled, the charger uses only one phase even if three phases are available.")
             }
@@ -126,33 +123,34 @@ struct EVControlView: View {
         }
         .navigationTitle("EV Interface Control")
         .refreshable {
-            await load()
+            await refresh()
         }
-        .task { await load() }
+        .task { await refresh() }
+    }
+
+    private func refresh() async {
+        await refreshState.refresh { await load() }
     }
 
     private func load() async {
         guard let api = appEnv.apiClient else { return }
-        loadGeneration += 1
-        let generation = loadGeneration
         do {
             let ev = try await api.evInterface()
-            guard generation == loadGeneration else { return }
             appEnv.evInterface = ev
             chargeLimitAmps = max(minAmps, min(maxAmps, ev.chargeCurrentLimit / 1000))
             forceSinglePhase = ev.forceSinglePhase
             loadError = nil
         } catch {
-            guard generation == loadGeneration else { return }
             PeblarErrorPresentation.log(error, context: "EVControlView.load")
             loadError = PeblarErrorPresentation.userFacingMessage(for: error)
         }
     }
 
     private func apply() async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard let api = appEnv.apiClient else { return }
-        loadGeneration += 1 // Discard any in-flight load so a response from before the save cannot re-apply stale controls.
-        isSaving = true
         errorMessage = nil
         successMessage = nil
 
@@ -171,11 +169,12 @@ struct EVControlView: View {
             }
             await load()
         }
-
-        isSaving = false
     }
 
     private func unlockSocket() async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         errorMessage = nil
         successMessage = nil
 

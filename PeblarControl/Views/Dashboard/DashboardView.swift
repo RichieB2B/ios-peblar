@@ -5,7 +5,7 @@ import SwiftUI
 struct DashboardView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
-    @State private var isRefreshing = false
+    @State private var refreshState = RefreshState()
     @State private var lastRefresh: Date?
     @State private var showWebInterface = false
     @State private var isPreparingWebInterface = false
@@ -123,7 +123,7 @@ struct DashboardView: View {
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
-                    if isRefreshing {
+                    if refreshState.isRefreshing {
                         ProgressView().scaleEffect(0.7)
                     } else {
                         Button {
@@ -171,10 +171,10 @@ struct DashboardView: View {
     }
 
     private func refresh() async {
-        isRefreshing = true
-        await appEnv.refreshDashboard()
-        lastRefresh = Date()
-        isRefreshing = false
+        await refreshState.refresh {
+            await appEnv.refreshDashboard()
+            lastRefresh = Date()
+        }
     }
 
 }

@@ -3,10 +3,10 @@ import SwiftUI
 struct RESTAPIView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @State private var refreshState = RefreshState()
     @State private var config: PeblarUserConfiguration?
     @State private var token: String?
     @State private var isLoading = false
-    @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var showTokenCopied = false
@@ -17,7 +17,7 @@ struct RESTAPIView: View {
         List {
             if let err = loadError {
                 LoadErrorCallout(message: err) {
-                    Task { await load() }
+                    Task { await refresh() }
                 }
             }
             if let config {
@@ -50,7 +50,7 @@ struct RESTAPIView: View {
                         } label: {
                             Label("Regenerate Token", systemImage: "arrow.triangle.2.circlepath")
                         }
-                        .disabled(isSaving)
+                        .disabled(refreshState.isBusy)
                     } header: { Text("API Token") }
                 }
 
@@ -62,7 +62,7 @@ struct RESTAPIView: View {
                         )) {
                             Text("Enabled")
                         }
-                        .disabled(isSaving)
+                        .disabled(refreshState.isBusy)
 
                         Toggle(isOn: Binding(
                             get: { config.localRestApiAccessMode == .readWrite },
@@ -70,7 +70,7 @@ struct RESTAPIView: View {
                         )) {
                             Text("Read/Write access")
                         }
-                        .disabled(isSaving)
+                        .disabled(refreshState.isBusy)
                     }
                 }
             } else if isLoading {
@@ -79,7 +79,7 @@ struct RESTAPIView: View {
                     .listRowBackground(Color.clear)
             }
 
-            if isSaving {
+            if refreshState.isMutating {
                 Section { ProgressView("Saving…").frame(maxWidth: .infinity, alignment: .center) }
             }
             if let error = errorMessage {
@@ -92,7 +92,7 @@ struct RESTAPIView: View {
         .navigationTitle("Local REST API")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await load() } } label: {
+                Button { Task { await refresh() } } label: {
                     Image(systemName: "arrow.clockwise")
                 }
             }
@@ -121,9 +121,13 @@ struct RESTAPIView: View {
             Text("The existing token will be invalidated. Any apps using the old token will need to be updated.")
         }
         .refreshable {
-            await load()
+            await refresh()
         }
-        .task { await load() }
+        .task { await refresh() }
+    }
+
+    private func refresh() async {
+        await refreshState.refresh { await load() }
     }
 
     private func load() async {
@@ -148,8 +152,10 @@ struct RESTAPIView: View {
     }
 
     private func setEnabled(_ enabled: Bool) async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard let session = appEnv.session else { return }
-        isSaving = true
         errorMessage = nil
         successMessage = nil
         do {
@@ -161,12 +167,13 @@ struct RESTAPIView: View {
             PeblarErrorPresentation.log(error, context: "RESTAPIView.setEnabled")
             errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
-        isSaving = false
     }
 
     private func setAccessMode(_ mode: AccessMode) async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard let session = appEnv.session else { return }
-        isSaving = true
         errorMessage = nil
         successMessage = nil
         do {
@@ -178,12 +185,13 @@ struct RESTAPIView: View {
             PeblarErrorPresentation.log(error, context: "RESTAPIView.setAccessMode")
             errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
-        isSaving = false
     }
 
     private func regenerateToken() async {
+        guard refreshState.beginMutation() else { return }
+        defer { refreshState.endMutation() }
+
         guard let session = appEnv.session else { return }
-        isSaving = true
         errorMessage = nil
         successMessage = nil
         do {
@@ -193,6 +201,5 @@ struct RESTAPIView: View {
             PeblarErrorPresentation.log(error, context: "RESTAPIView.regenerateToken")
             errorMessage = PeblarErrorPresentation.userFacingMessage(for: error)
         }
-        isSaving = false
     }
 }

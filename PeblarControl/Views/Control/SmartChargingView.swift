@@ -22,11 +22,11 @@ private struct SmartChargingModeIcon: View {
 struct SmartChargingView: View {
 
     @Environment(AppEnvironment.self) private var appEnv
+    @State private var refreshState = RefreshState()
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     private let dismissAfterSuccessfulSelection: Bool
     @State private var selectedMode: SmartChargingMode?
-    @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var showingCustomEditor = false
@@ -75,7 +75,7 @@ struct SmartChargingView: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .disabled(isSaving)
+                        .disabled(refreshState.isBusy)
 
                         if mode == .customSolar {
                             Button {
@@ -85,7 +85,7 @@ struct SmartChargingView: View {
                                     .foregroundStyle(.tint)
                                     .accessibilityLabel("Edit \(mode.displayName) options")
                             }
-                            .disabled(isSaving)
+                            .disabled(refreshState.isBusy)
                         }
                     }
                 }
@@ -129,21 +129,27 @@ struct SmartChargingView: View {
     /// Loads `userConfig` from the charger. Not tied to a one-shot `.task` so restored navigation
     /// and foregrounding the app still show the current mode.
     private func loadCurrentModeFromCharger() async {
-        guard appEnv.isConnected else { return }
-        await appEnv.refreshUserConfig()
-        guard !appEnv.isDemoMode, let session = appEnv.session else { return }
-        if let versions = try? await session.currentVersions() {
-            firmwareVersion = versions.firmware
+        guard appEnv.isConnected, !showingCustomEditor else { return }
+        await refreshState.refresh {
+            await appEnv.refreshUserConfig()
+            guard !appEnv.isDemoMode, let session = appEnv.session else { return }
+            if let versions = try? await session.currentVersions() {
+                firmwareVersion = versions.firmware
+            }
         }
     }
 
     private func applyMode(_ mode: SmartChargingMode) async {
+        guard refreshState.beginMutation() else {
+            selectedMode = nil
+            return
+        }
+        defer { refreshState.endMutation() }
+
         if appEnv.isDemoMode {
-            isSaving = true
             errorMessage = nil
             successMessage = nil
             await showSuccessAndDismissIfNeeded(for: mode)
-            isSaving = false
             return
         }
 
@@ -151,10 +157,8 @@ struct SmartChargingView: View {
             selectedMode = nil
             return
         }
-        isSaving = true
         errorMessage = nil
         successMessage = nil
-        defer { isSaving = false }
 
         do {
             let request = PeblarSmartChargingRequest(mode: mode)
