@@ -25,16 +25,16 @@ Check the current value before editing — do not assume it is the one you saw e
 
 ## Test simulator (`xcodebuild test`)
 
-Run automated tests on **iPhone 18 Pro Max, iOS 27.0**:
+Run automated tests on **iPhone 18 Pro Max, iOS 27.2**:
 
 ```bash
 xcodebuild test -scheme PeblarControl \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.0' \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2' \
   CODE_SIGNING_ALLOWED=NO
 ```
 
-If that device is missing, fall back to any **iPhone** simulator on the **27.0** runtime
-(`xcrun simctl list devices available 'iOS 27.0'`). Do not silently drop to an older device or
+If that device is missing, fall back to any **iPhone** simulator on the **27.2** runtime
+(`xcrun simctl list devices available 'iOS 27.2'`). Do not silently drop to an older device or
 runtime. This does not change `IPHONEOS_DEPLOYMENT_TARGET`, which stays independent.
 
 ## Other rules
