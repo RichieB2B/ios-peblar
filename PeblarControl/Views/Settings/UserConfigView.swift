@@ -247,7 +247,10 @@ struct UserConfigView: View {
                     }
                 }
             } else {
-                ProgressView("Loading configuration…")
+                ScrollView {
+                    ProgressView("Loading configuration…")
+                        .containerRelativeFrame([.horizontal, .vertical])
+                }
             }
         }
         .navigationTitle("User Configuration")

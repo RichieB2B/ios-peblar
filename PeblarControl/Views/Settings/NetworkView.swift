@@ -163,13 +163,19 @@ struct NetworkView: View {
                     }
                 }
             } else if isLoading {
-                ProgressView("Loading network configuration…")
+                ScrollView {
+                    ProgressView("Loading network configuration…")
+                        .containerRelativeFrame([.horizontal, .vertical])
+                }
             } else {
-                ContentUnavailableView(
-                    "No Data",
-                    systemImage: "network",
-                    description: Text(errorMessage ?? "Pull to refresh or tap the refresh button.")
-                )
+                ScrollView {
+                    ContentUnavailableView(
+                        "No Data",
+                        systemImage: "network",
+                        description: Text(errorMessage ?? "Pull to refresh or tap the refresh button.")
+                    )
+                    .containerRelativeFrame([.horizontal, .vertical])
+                }
             }
         }
         .navigationTitle("Network")

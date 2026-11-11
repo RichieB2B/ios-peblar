@@ -26,7 +26,10 @@ struct HealthView: View {
                     }
                 }
             } else {
-                ProgressView("Loading health…")
+                ScrollView {
+                    ProgressView("Loading health…")
+                        .containerRelativeFrame([.horizontal, .vertical])
+                }
             }
         }
         .navigationTitle("API Health")

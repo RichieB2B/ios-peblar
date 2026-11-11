@@ -48,7 +48,10 @@ struct MeterView: View {
                     }
                 }
             } else {
-                ProgressView("Loading meter data…")
+                ScrollView {
+                    ProgressView("Loading meter data…")
+                        .containerRelativeFrame([.horizontal, .vertical])
+                }
             }
         }
         .navigationTitle("Meter")

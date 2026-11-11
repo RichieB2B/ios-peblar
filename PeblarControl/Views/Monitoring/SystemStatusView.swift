@@ -102,7 +102,10 @@ struct SystemStatusView: View {
                     }
                 }
             } else {
-                ProgressView("Loading system status…")
+                ScrollView {
+                    ProgressView("Loading system status…")
+                        .containerRelativeFrame([.horizontal, .vertical])
+                }
             }
         }
         .navigationTitle("System Status")

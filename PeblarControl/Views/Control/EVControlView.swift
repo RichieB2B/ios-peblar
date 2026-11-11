@@ -10,6 +10,9 @@ struct EVControlView: View {
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var loadError: String?
+    /// Monotonic token so an in-flight `load()` can never overwrite state that a save (or a newer
+    /// load) has already committed.
+    @State private var loadGeneration = 0
 
     private let minAmps = 6
     private let maxAmps = 32
@@ -130,13 +133,17 @@ struct EVControlView: View {
 
     private func load() async {
         guard let api = appEnv.apiClient else { return }
+        loadGeneration += 1
+        let generation = loadGeneration
         do {
             let ev = try await api.evInterface()
+            guard generation == loadGeneration else { return }
             appEnv.evInterface = ev
             chargeLimitAmps = max(minAmps, min(maxAmps, ev.chargeCurrentLimit / 1000))
             forceSinglePhase = ev.forceSinglePhase
             loadError = nil
         } catch {
+            guard generation == loadGeneration else { return }
             PeblarErrorPresentation.log(error, context: "EVControlView.load")
             loadError = PeblarErrorPresentation.userFacingMessage(for: error)
         }
@@ -144,6 +151,7 @@ struct EVControlView: View {
 
     private func apply() async {
         guard let api = appEnv.apiClient else { return }
+        loadGeneration += 1 // Discard any in-flight load so a response from before the save cannot re-apply stale controls.
         isSaving = true
         errorMessage = nil
         successMessage = nil

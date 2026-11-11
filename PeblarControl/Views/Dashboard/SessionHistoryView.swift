@@ -17,6 +17,9 @@ struct SessionHistoryView: View {
     @State private var tokenDescriptions: [String: String] = [:]
     @State private var isLoading = false
     @State private var errorMessage: String?
+    /// Monotonic token so a response from an earlier load (changed date range, pull during a load)
+    /// can never overwrite state belonging to a newer one.
+    @State private var historyLoadGeneration = 0
 
     private static let apiFormatter: ISO8601DateFormatter = {
         let f = ISO8601DateFormatter()
@@ -186,9 +189,12 @@ struct SessionHistoryView: View {
         guard let session = appEnv.session else { return }
         guard !dateRangeInvalid else { return }
 
+        historyLoadGeneration += 1
+        let generation = historyLoadGeneration
+
         isLoading = true
         errorMessage = nil
-        defer { isLoading = false }
+        defer { if generation == historyLoadGeneration { isLoading = false } }
 
         let calendar = Calendar.current
         let rangeStart = calendar.startOfDay(for: startDate)
@@ -199,20 +205,25 @@ struct SessionHistoryView: View {
         let stopISO = Self.apiFormatter.string(from: rangeEnd)
 
         do {
-            history = try await session.meterHistory(start: startISO, stop: stopISO)
+            let fetched = try await session.meterHistory(start: startISO, stop: stopISO)
+            guard generation == historyLoadGeneration else { return }
+            history = fetched
         } catch {
+            guard generation == historyLoadGeneration else { return }
             history = nil
             errorMessage = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
         }
 
         do {
             let tokens = try await session.rfidTokens()
+            guard generation == historyLoadGeneration else { return }
             var map: [String: String] = [:]
             for t in tokens {
                 map[t.rfidTokenUid] = t.rfidTokenDescription
             }
             tokenDescriptions = map
         } catch {
+            guard generation == historyLoadGeneration else { return }
             tokenDescriptions = [:]
         }
     }
