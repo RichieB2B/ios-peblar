@@ -73,6 +73,9 @@ struct ModbusView: View {
                 }
             }
         }
+        .refreshable {
+            await load()
+        }
         .task { await load() }
     }
 

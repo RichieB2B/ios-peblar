@@ -71,6 +71,9 @@ struct VersionsView: View {
                 }
             }
         }
+        .refreshable {
+            await load()
+        }
         .task { await load() }
     }
 

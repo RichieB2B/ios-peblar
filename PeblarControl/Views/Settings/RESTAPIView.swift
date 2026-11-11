@@ -120,6 +120,9 @@ struct RESTAPIView: View {
         } message: {
             Text("The existing token will be invalidated. Any apps using the old token will need to be updated.")
         }
+        .refreshable {
+            await load()
+        }
         .task { await load() }
     }
 

@@ -259,15 +259,23 @@ struct UserConfigView: View {
             }
         }
         .task {
-            await appEnv.refreshUserConfig()
-            if let limit = appEnv.userConfig?.userDefinedChargeLimitCurrent, limit > 0 {
-                chargeLimitAmps = min(32, max(6, limit))
-            }
-            syncHouseholdPowerLimitKwFromConfig()
+            await reload()
+        }
+        .refreshable {
+            await reload()
         }
         .onChange(of: appEnv.userConfig?.userDefinedHouseholdPowerLimit) { _, _ in
             syncHouseholdPowerLimitKwFromConfig()
         }
+    }
+
+    /// Loads user config from the charger and re-syncs the bound controls. Shared by `.task` and `.refreshable`.
+    private func reload() async {
+        await appEnv.refreshUserConfig()
+        if let limit = appEnv.userConfig?.userDefinedChargeLimitCurrent, limit > 0 {
+            chargeLimitAmps = min(32, max(6, limit))
+        }
+        syncHouseholdPowerLimitKwFromConfig()
     }
 
     /// Charge-limit feature allowed and a real household meter source is selected (not absent, `none`, or `notselected`).

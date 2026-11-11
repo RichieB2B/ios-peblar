@@ -180,6 +180,9 @@ struct NetworkView: View {
                 }
             }
         }
+        .refreshable {
+            await load()
+        }
         .task { await load() }
         .task(id: "\(appEnv.currentHost)_\(config != nil ? "1" : "0")") {
             guard config != nil else { return }
