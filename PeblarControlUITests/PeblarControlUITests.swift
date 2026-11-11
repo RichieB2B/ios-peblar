@@ -114,7 +114,13 @@ final class PeblarControlUITests: XCTestCase {
         // A real refresh must restore the 16 A value held in the demo configuration.
         limit.adjust(toNormalizedSliderPosition: 1)
         XCTAssertEqual(value.label, "32 A")
-        app.swipeDown()
+
+        // The default app swipe moves only 200 points on this simulator. A large
+        // navigation title can absorb that pull before the refresh threshold is crossed.
+        // Start on text rather than a slider, then pull through half the screen height.
+        let pullStart = value.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let pullEnd = pullStart.withOffset(CGVector(dx: 0, dy: app.frame.height * 0.5))
+        pullStart.press(forDuration: 0.1, thenDragTo: pullEnd)
 
         let restored = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "label == %@", "16 A"), object: value
