@@ -83,6 +83,58 @@ final class PeblarControlUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Smart Charging"].exists)
     }
 
+    // MARK: - Pull to refresh (demo mode)
+
+    func testDashboardPullToRefreshKeepsDashboard() {
+        let app = launchInDemoMode()
+        XCTAssertTrue(app.staticTexts["EV Status"].waitForExistence(timeout: 5))
+
+        app.swipeDown()
+
+        XCTAssertTrue(app.navigationBars["Dashboard"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["EV Status"].exists)
+    }
+
+    func testUserConfigurationPullToRefreshKeepsForm() {
+        let app = launchInDemoMode()
+        app.tabBars.buttons["Settings"].tap()
+        app.buttons["User Configuration"].tap()
+        XCTAssertTrue(app.navigationBars["User Configuration"].waitForExistence(timeout: 5))
+
+        app.swipeDown()
+
+        XCTAssertTrue(app.navigationBars["User Configuration"].exists)
+        XCTAssertFalse(app.buttons["Save Charge Limit"].exists)
+    }
+
+    func testEVInterfaceControlPullToRefreshKeepsScreen() {
+        let app = launchInDemoMode()
+        app.tabBars.buttons["Control"].tap()
+        app.buttons["EV Interface Control"].tap()
+        XCTAssertTrue(app.navigationBars["EV Interface Control"].waitForExistence(timeout: 5))
+
+        app.swipeDown()
+
+        XCTAssertTrue(app.navigationBars["EV Interface Control"].exists)
+        XCTAssertTrue(app.staticTexts["Current EV Status"].exists)
+    }
+
+    func testVersionsPullToRefreshKeepsVersions() {
+        let app = launchInDemoMode()
+        app.tabBars.buttons["Settings"].tap()
+        let versionsButton = app.buttons["Versions & Updates"]
+        if !versionsButton.isHittable { app.swipeUp() }
+        versionsButton.tap()
+        XCTAssertTrue(app.navigationBars["Versions & Updates"].waitForExistence(timeout: 5))
+
+        // Demo mode has no charger session: VersionsView.load() returns at its guard, so the pull
+        // exercises the early-return refresh path. Content stays empty; the screen must survive.
+        app.swipeDown()
+
+        XCTAssertTrue(app.navigationBars["Versions & Updates"].exists)
+        XCTAssertTrue(app.staticTexts["Versions & Updates"].exists)
+    }
+
     private func launchInDemoMode() -> XCUIApplication {
         let app = XCUIApplication()
         app.launch()
