@@ -71,6 +71,9 @@ struct MeterView: View {
         .onAppear {
             appEnv.beginDashboardAutoRefreshPause()
         }
+        .refreshable {
+            await load()
+        }
         .task {
             await load()
         }

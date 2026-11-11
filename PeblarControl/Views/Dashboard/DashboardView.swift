@@ -99,6 +99,9 @@ struct DashboardView: View {
             }
             .padding()
         }
+        .refreshable {
+            await refresh()
+        }
         .sheet(isPresented: $showWebInterface) {
             PeblarWebSheet(host: appEnv.currentHost)
         }
