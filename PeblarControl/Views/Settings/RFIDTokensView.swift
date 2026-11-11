@@ -86,6 +86,10 @@ struct RFIDTokensView: View {
                 Task { await add(uid: uid, description: description) }
             }
         }
+        .refreshable {
+            await appEnv.refreshUserConfig()
+            await load()
+        }
         .task {
             await appEnv.refreshUserConfig()
             await load()

@@ -139,6 +139,9 @@ struct SessionHistoryView: View {
         }
         .navigationTitle("Session history")
         .navigationBarTitleDisplayMode(.inline)
+        .refreshable {
+            await loadHistory()
+        }
         .task {
             await loadHistory()
         }
