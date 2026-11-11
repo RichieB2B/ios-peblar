@@ -39,6 +39,9 @@ struct HealthView: View {
                 }
             }
         }
+        .refreshable {
+            await load()
+        }
         .task { await load() }
     }
 

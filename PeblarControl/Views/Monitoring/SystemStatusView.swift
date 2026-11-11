@@ -115,6 +115,9 @@ struct SystemStatusView: View {
                 }
             }
         }
+        .refreshable {
+            await load()
+        }
         .task { await load() }
         .task(id: appEnv.currentHost) {
             networkStatusLive = [:]

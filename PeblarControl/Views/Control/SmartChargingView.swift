@@ -114,6 +114,9 @@ struct SmartChargingView: View {
         .sheet(isPresented: $showingCustomEditor) {
             SolarChargingCustomEditorView()
         }
+        .refreshable {
+            await loadCurrentModeFromCharger()
+        }
         .task(id: appEnv.isConnected) {
             await loadCurrentModeFromCharger()
         }

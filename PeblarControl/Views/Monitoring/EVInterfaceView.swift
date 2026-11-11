@@ -54,6 +54,9 @@ struct EVInterfaceView: View {
                 }
             }
         }
+        .refreshable {
+            await load()
+        }
         .task { await load() }
     }
 

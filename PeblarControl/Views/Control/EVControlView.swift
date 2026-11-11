@@ -122,6 +122,9 @@ struct EVControlView: View {
 
         }
         .navigationTitle("EV Interface Control")
+        .refreshable {
+            await load()
+        }
         .task { await load() }
     }
 
