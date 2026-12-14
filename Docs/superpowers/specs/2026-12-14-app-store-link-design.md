@@ -6,7 +6,7 @@ Status: approved by Richard in conversation ("Make it so")
 ## Intent
 
 EV Charge-R is approved and live on the App Store
-(https://apps.apple.com/nl/app/ev-charge-r/id6761141634 — free, iOS 17+,
+(https://apps.apple.com/app/ev-charge-r/id6761141634 — free, iOS 17+,
 Mount Knowledge B.V.). The landing site at peblarcontrol.com has no App Store
 link anywhere. Add one so visitors can install the app.
 
@@ -32,6 +32,10 @@ link anywhere. Add one so visitors can install the app.
   styles, dark mode via CSS variables.
 - Repo-only change → no build-number bump (AGENTS.md rule applies to app
   targets only).
+- App Store URL is country-less (`https://apps.apple.com/app/ev-charge-r/id6761141634`):
+  Apple redirects each visitor to their own storefront, so the listing shows in
+  the visitor's language (the `/nl` page is titled "EV Lader"). Richard's
+  decision, 2026-12-14, after the first commit.
 
 ## Approaches considered
 

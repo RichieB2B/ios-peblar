@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="AppIcon.png" />
   <title>EV Charge-R — iPhone companion for your Peblar EV charger</title>
   <meta name="description" content="EV Charge-R is a native iPhone app that puts every feature of your Peblar EV charger in your pocket — from live power monitoring to smart charging modes, RFID tags, firmware updates and Siri shortcuts." />
   <style>
@@ -12,6 +13,8 @@
     :root {
       --orange:    #F3920B;
       --orange-dk: #D97D08;
+      --orange-btn:    #B45F06;
+      --orange-btn-dk: #9C5304;
       --orange-lt: #FEF0DC;
       --ink:       #1A1A1A;
       --ink-soft:  #555;
@@ -124,8 +127,8 @@
       transition: transform .15s, box-shadow .15s;
     }
     .btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-lg); }
-    .btn-primary { background: var(--orange); color: white; }
-    .btn-primary:hover { background: var(--orange-dk); }
+    .btn-primary { background: var(--orange-btn); color: white; }
+    .btn-primary:hover { background: var(--orange-btn-dk); }
     .btn-secondary {
       background: var(--surface-2); color: var(--ink);
       border: 1px solid var(--border);
@@ -427,7 +430,7 @@
     <h1>Your Peblar charger,<br><span>in your pocket.</span></h1>
     <p>EV Charge-R is a native iPhone companion for Peblar EV chargers. Monitor live power data, switch smart charging modes, manage RFID tags, update firmware — all from a clean iOS interface.</p>
     <div class="hero-actions">
-      <a href="https://apps.apple.com/nl/app/ev-charge-r/id6761141634" class="btn btn-primary">
+      <a href="https://apps.apple.com/app/ev-charge-r/id6761141634" class="btn btn-primary">
         <!-- apple logo -->
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701z"/></svg>
         Download on the App Store
@@ -854,7 +857,7 @@
       Built with ♥ for Peblar owners ·
       <a href="privacy/">Privacy</a> ·
       <a href="support/">Support</a> ·
-      <a href="https://apps.apple.com/nl/app/ev-charge-r/id6761141634">App Store</a> ·
+      <a href="https://apps.apple.com/app/ev-charge-r/id6761141634">App Store</a> ·
       <a href="https://github.com/RichieB2B/ios-peblar">GitHub</a> ·
       <a href="https://github.com/frenck/python-peblar">python-peblar</a>
     </p>

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="../AppIcon.png" />
   <title>Support — EV Charge-R</title>
   <meta name="description" content="Get help with the EV Charge-R iPhone app. Contact support by email for questions about connecting to your charger, features, or troubleshooting." />
   <style>
@@ -11,6 +12,8 @@
     :root {
       --orange:    #F3920B;
       --orange-dk: #D97D08;
+      --orange-btn:    #B45F06;
+      --orange-btn-dk: #9C5304;
       --orange-lt: #FEF0DC;
       --ink:       #1A1A1A;
       --ink-soft:  #555;
@@ -127,12 +130,12 @@
       font-size: 16px;
       font-weight: 600;
       text-decoration: none;
-      background: var(--orange);
+      background: var(--orange-btn);
       color: white;
       transition: transform .15s, box-shadow .15s, background .15s;
     }
     .btn-email:hover {
-      background: var(--orange-dk);
+      background: var(--orange-btn-dk);
       transform: translateY(-1px);
       box-shadow: var(--shadow-lg);
     }
