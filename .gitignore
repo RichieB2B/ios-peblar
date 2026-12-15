@@ -27,3 +27,6 @@ build/
 .build/
 .swiftpm/
 .worktrees/
+
+# Machine-local SourceKit-LSP / xcode-build-server config (regenerated per machine)
+buildServer.json
