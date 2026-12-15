@@ -37,7 +37,17 @@ If that device is missing, fall back to any **iPhone** simulator on the **27.2**
 (`xcrun simctl list devices available 'iOS 27.2'`). Do not silently drop to an older device or
 runtime. This does not change `IPHONEOS_DEPLOYMENT_TARGET`, which stays independent.
 
-## Other rules
+## Screenshot redaction (`peblarcontrol.com/*.png`)
 
-`.cursor/rules/*.mdc` holds the remaining always-apply rules (screenshot redaction). Read them
-before working in those areas.
+To change the **AuthToken** hex on `peblarcontrol.com/screenshot-1.png`, use ImageMagick
+(`/opt/homebrew/bin/magick`): erase rectangle + Arial annotate. Documented parameters, sampling
+steps, and example command live in `Docs/peblarcontrol-screenshot-auth-token.md`.
+
+## Commit trailers
+
+When an LLM (AI assistant) contributes to a commit, always record it with a `Co-authored-by:`
+trailer naming the LLM used, in the style already present in history:
+
+```
+Co-authored-by: Cursor <cursoragent@cursor.com>
+```

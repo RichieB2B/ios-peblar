@@ -1,9 +1,0 @@
----
-description: Redacting AuthToken on peblarcontrol.com dashboard screenshot
-globs: peblarcontrol.com/*.png
-alwaysApply: false
----
-
-# Marketing screenshot AuthToken
-
-To change the **AuthToken** hex on **`peblarcontrol.com/screenshot-1.png`**, use **ImageMagick** at `/opt/homebrew/bin/magick` (erase rectangle + Arial annotate). Documented parameters, sampling steps, and example command live in **`Docs/peblarcontrol-screenshot-auth-token.md`**.
