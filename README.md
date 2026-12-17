@@ -28,7 +28,7 @@ The test suite runs on a simulator:
 
 ```bash
 xcodebuild test -scheme PeblarControl \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.2' \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro Max,OS=27.3' \
   CODE_SIGNING_ALLOWED=NO
 ```
 
