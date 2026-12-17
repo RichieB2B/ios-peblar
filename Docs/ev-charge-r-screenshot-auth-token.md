@@ -4,7 +4,7 @@ Use **ImageMagick** (`/opt/homebrew/bin/magick`) to replace the hex token on the
 
 ## Target file
 
-- `peblarcontrol.com/screenshot-1.png` (typically **1290×2796**)
+- `ev-charge-r.app/screenshot-1.png` (typically **1290×2796**)
 
 ## Technique
 
@@ -35,7 +35,7 @@ Use **ImageMagick** (`/opt/homebrew/bin/magick`) to replace the hex token on the
 ## Example command
 
 ```bash
-SRC=peblarcontrol.com/screenshot-1.png
+SRC=ev-charge-r.app/screenshot-1.png
 magick "$SRC" \
   -fill 'srgb(94.7265%,94.7265%,96.4843%)' \
   -draw "rectangle 100,931 724,997" \

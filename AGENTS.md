@@ -37,11 +37,11 @@ If that device is missing, fall back to any **iPhone** simulator on the **27.2**
 (`xcrun simctl list devices available 'iOS 27.2'`). Do not silently drop to an older device or
 runtime. This does not change `IPHONEOS_DEPLOYMENT_TARGET`, which stays independent.
 
-## Screenshot redaction (`peblarcontrol.com/*.png`)
+## Screenshot redaction (`ev-charge-r.app/*.png`)
 
-To change the **AuthToken** hex on `peblarcontrol.com/screenshot-1.png`, use ImageMagick
+To change the **AuthToken** hex on `ev-charge-r.app/screenshot-1.png`, use ImageMagick
 (`/opt/homebrew/bin/magick`): erase rectangle + Arial annotate. Documented parameters, sampling
-steps, and example command live in `Docs/peblarcontrol-screenshot-auth-token.md`.
+steps, and example command live in `Docs/ev-charge-r-screenshot-auth-token.md`.
 
 ## Commit trailers
 

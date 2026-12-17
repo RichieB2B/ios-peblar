@@ -49,8 +49,8 @@ emit_scaled 152 "${ICONSET}/AppIcon-76@2x.png"
 emit_scaled 167 "${ICONSET}/AppIcon-83.5@2x.png"
 cp "${MASTER}" "${ICONSET}/AppIcon-1024.png"
 
-cp "${ICONSET}/AppIcon-1024.png" "${ROOT}/peblarcontrol.com/AppIcon.png"
+cp "${ICONSET}/AppIcon-1024.png" "${ROOT}/ev-charge-r.app/AppIcon.png"
 
 rm -f "${TMP}" "${WHITE}" "${MASTER}"
 
-echo "Wrote ${ICONSET}/AppIcon-{60@2x,76@2x,83.5@2x,1024}.png and ${ROOT}/peblarcontrol.com/AppIcon.png"
+echo "Wrote ${ICONSET}/AppIcon-{60@2x,76@2x,83.5@2x,1024}.png and ${ROOT}/ev-charge-r.app/AppIcon.png"

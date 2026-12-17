@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Regression checks for the peblarcontrol.com landing page.
+# Regression checks for the ev-charge-r.app landing page.
 # Run from anywhere:  scripts/check-website.sh    (exit 0 = all pass)
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PAGE="$ROOT/peblarcontrol.com/index.html"
+PAGE="$ROOT/ev-charge-r.app/index.html"
 URL="https://apps.apple.com/app/ev-charge-r/id6761141634"
 fail=0
 
@@ -31,7 +31,7 @@ check "footer links to App Store"                1 "$(cnt "href=\"$URL\">App Sto
 
 # Favicon on every page (was a 404 before).
 for p in index.html support/index.html privacy/index.html; do
-  if grep -q -E 'rel="icon".*AppIcon\.png' "$ROOT/peblarcontrol.com/$p"; then
+  if grep -q -E 'rel="icon".*AppIcon\.png' "$ROOT/ev-charge-r.app/$p"; then
     echo "ok    favicon on $p"
   else
     echo "FAIL  favicon on $p"

@@ -2,7 +2,7 @@ import MessageUI
 import PeblarCore
 import SwiftUI
 
-private let supportEmailAddress = "support@peblarcontrol.com"
+private let supportEmailAddress = "support@ev-charge-r.app"
 private let supportEmailSubject = "Application logs"
 
 struct SupportView: View {

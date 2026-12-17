@@ -11,8 +11,8 @@ Bonjour, data via the charger's HTTP API and WebSocket, all LAN-only.
 - Home-screen widgets (small, medium, large) and App Intents / Siri Shortcuts
 - Demo mode with synthetic data; English and Dutch localization
 
-More info: [peblarcontrol.com](https://peblarcontrol.com) · Support:
-help@peblarcontrol.com
+More info: [ev-charge-r.app](https://ev-charge-r.app) · Support:
+help@ev-charge-r.app
 
 ## Requirements
 
@@ -34,7 +34,7 @@ xcodebuild test -scheme PeblarControl \
 
 ## License
 
-Copyright 2026 Richard van den Berg. Licensed under the Apache License,
+Copyright 2026 Mount Knowledge B.V. Licensed under the Apache License,
 Version 2.0 — see [LICENSE](LICENSE).
 
 ### Third-party notices
